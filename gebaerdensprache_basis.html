@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mit den Händen sprechen · Basismodul Gebärdensprache</title>
+<style>
+:root{
+  --bg:#eef2f1; --surface:#ffffff; --ink:#17302b; --muted:#5b6e69; --line:#d4dedb;
+  --brand:#0b3d36; --brand-soft:#e3eeeb; --ok:#1f7a4d; --ok-soft:#e2f3ea; --bad:#b03a2e; --bad-soft:#f8e4e1;
+  --mid:#9a6b00; --mid-soft:#fbf0d6;
+  --f:"Aptos","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#101716; --surface:#18211f; --ink:#e3ece9; --muted:#9bb0aa; --line:#2c3a37;
+  --brand:#7fc4b6; --brand-soft:#1f2e2b; --ok:#6fd19c; --ok-soft:#163327; --bad:#f08a7e; --bad-soft:#3a1f1c;
+  --mid:#e8c46a; --mid-soft:#352c14; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.5}
+.wrap{padding:24px 16px 48px;display:flex;justify-content:center}
+body.eingebettet .wrap{padding:8px 6px 24px}
+.karte{background:var(--surface);max-width:900px;width:100%;border-radius:14px;box-shadow:0 2px 14px rgba(0,0,0,.07);padding:24px 28px 20px;min-width:0}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header img{height:34px}
+@media (prefers-color-scheme: dark){header img{filter:brightness(0) invert(1)}}
+h1{font-size:24px;margin:0 0 2px;line-height:1.2;text-wrap:balance}
+h2{font-size:20px;margin:0 0 8px;line-height:1.25}
+h3{font-size:16px;margin:18px 0 6px}
+p{margin:0 0 10px}
+.sub{color:var(--muted);margin:0;font-size:15px}
+.stand{margin:14px 0 4px}
+.balken{height:10px;background:var(--brand-soft);border-radius:6px;overflow:hidden}
+.balken i{display:block;height:100%;width:0;background:var(--brand);transition:width .4s}
+.stand small{color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 16px}
+nav button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:20px;padding:5px 13px;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--brand);border-color:var(--brand);color:var(--surface);font-weight:600}
+nav button.fertig::after{content:" ✓"}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+section{display:none}
+section.aktiv{display:block}
+.box{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.info{background:var(--brand-soft);border:0}
+.info b{color:var(--brand)}
+ul{margin:0 0 10px;padding-left:22px}
+li{margin:3px 0}
+a{color:var(--brand);font-weight:600}
+.aussage{border-top:1px solid var(--line);padding:12px 0}
+.aussage:first-of-type{border-top:0}
+.aussage p{margin:0 0 8px;font-size:16.5px}
+.rf{display:flex;gap:8px;flex-wrap:wrap}
+.wahl{font:inherit;font-weight:600;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 16px;cursor:pointer}
+.wahl[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+.wahl.richtig{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.wahl.falsch{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.mc{display:flex;flex-direction:column;gap:7px}
+.mc .wahl{text-align:left;font-weight:500}
+.fb{display:none;margin-top:8px;border-radius:8px;padding:8px 12px;font-size:15px}
+.fb.zeig{display:block}
+.fb.gut{background:var(--ok-soft);color:var(--ok)}
+.fb.schlecht{background:var(--bad-soft);color:var(--bad)}
+.gruppe{margin:16px 0 6px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.gitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.geb{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.geb.kann{border-color:var(--ok);background:var(--ok-soft)}
+.geb b{font-size:17px;letter-spacing:.03em}
+.geb span{font-size:14px;color:var(--muted)}
+.geb .unten{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto}
+.geb a{font-size:14.5px}
+.geb label{font-size:14px;display:flex;align-items:center;gap:6px;cursor:pointer}
+.geb input{width:18px;height:18px;accent-color:var(--ok)}
+.zeile{display:flex;gap:8px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding:8px 0}
+.zeile:first-child{border-top:0}
+.zeile .t{flex:1 1 260px}
+.zeile .k{display:flex;gap:5px;flex-wrap:wrap}
+.zeile .k button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:5px 9px;cursor:pointer}
+.zeile .k button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--surface);font-weight:600}
+.zeile.ok .t::after{content:" ✓";color:var(--ok);font-weight:700}
+.zeile.nok .t::after{content:" ✗";color:var(--bad);font-weight:700}
+.btn{font:inherit;font-weight:600;border:2px solid var(--brand);background:var(--surface);color:var(--brand);border-radius:10px;padding:8px 16px;cursor:pointer}
+.btn.voll{background:var(--brand);color:var(--surface)}
+.btn.leise{border-color:var(--line);color:var(--muted);font-weight:500}
+.weiter{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+.haken{display:flex;gap:8px;align-items:flex-start;margin:8px 0;cursor:pointer}
+.haken input{width:19px;height:19px;margin-top:3px;accent-color:var(--ok);flex:none}
+textarea,input[type=text]{font:inherit;width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface);color:var(--ink)}
+textarea{min-height:92px;resize:vertical}
+.dialog{font-size:16.5px;line-height:1.9}
+.dialog b{background:var(--brand-soft);color:var(--brand);border-radius:6px;padding:1px 7px;letter-spacing:.03em}
+footer{margin-top:18px;border-top:1px solid var(--line);padding-top:12px;font-size:13.5px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.quellen{font-size:13px;color:var(--muted);margin-top:10px}
+.quellen a{font-weight:500}
+#druck{display:none}
+#pdflink{font-size:13.5px}
+@media (max-width:560px){.karte{padding:18px 16px 16px}h1{font-size:21px}}
+@media print{
+  body{background:#fff}.wrap{padding:0}.karte{box-shadow:none;max-width:none;padding:0}
+  .stand,nav,section,footer{display:none!important}
+  #druck{display:block}
+  #druck h2{font-size:15px;margin:12px 0 4px}
+  #druck .dk{border:1px solid #999;border-radius:8px;padding:8px 12px;line-height:1.55}
+  #druck p,#druck li{font-size:13px}
+}
+</style>
+</head>
+<body>
+<script>if(window.self!==window.top){document.body.classList.add("eingebettet");}</script>
+<div class="wrap"><div class="karte">
+<header>
+  <div>
+    <h1>Mit den Händen sprechen</h1>
+    <p class="sub">Basismodul Gebärdensprache · Vorbereitung auf den Workshop Gehörlosigkeit · rund 20 Minuten</p>
+  </div>
+  <img src="hkv_logo.png" alt="HKV Aarau" onerror="this.style.display='none'">
+</header>
+
+<div class="stand">
+  <div class="balken"><i id="balken"></i></div>
+  <small id="standtext" aria-live="polite"></small>
+</div>
+
+<nav role="tablist" aria-label="Stationen" id="nav"></nav>
+
+<!-- ================= Station 1 ================= -->
+<section id="s1" role="tabpanel">
+  <h2>1 · Was stimmt eigentlich?</h2>
+  <p>In diesem Modul lernen Sie in rund 20 Minuten, was Gebärdensprache ist, wie das Fingeralphabet funktioniert, wie Sie 17 erste Gebärden ausführen und worauf Sie im Gespräch mit gehörlosen Menschen achten. So kommen Sie vorbereitet in den Workshop.</p>
+  <p>Zuerst zu Ihrem Vorwissen: Entscheiden Sie bei jeder Aussage, ob sie richtig oder falsch ist. Die Erklärung erscheint sofort.</p>
+  <div class="box" id="rfbox"></div>
+  <div class="box info">
+    <b>Die richtigen Wörter.</b> Die Sprache heisst <b>Gebärdensprache</b>, nicht «Gehörlosensprache» oder «Zeichensprache». In der Deutschschweiz ist es die <b>Deutschschweizer Gebärdensprache, kurz DSGS</b>. Menschen, die nicht hören, nennt man <b>gehörlos</b>. Das Wort «taubstumm» gilt als veraltet und wird von vielen als abwertend empfunden: Gehörlose Menschen sind nicht stumm, sie haben eine Sprache.
+  </div>
+  <div class="weiter"><span></span><button class="btn voll" data-geh="s2" type="button">Weiter zum Fingeralphabet →</button></div>
+</section>
+
+<!-- ================= Station 2 ================= -->
+<section id="s2" role="tabpanel">
+  <h2>2 · Das Fingeralphabet</h2>
+  <p>Mit dem Fingeralphabet buchstabieren Sie Wörter mit der Hand, Buchstabe für Buchstabe. Gebraucht wird es vor allem für <b>Namen</b> und <b>Fremdwörter</b> und dann, wenn es für einen Begriff noch keine Gebärde gibt. In der Apotheke ist das praktisch: Medikamentennamen sind Eigennamen.</p>
+  <ul>
+    <li>Das Fingeralphabet ersetzt die Gebärdensprache nicht. Ganze Sätze buchstabiert niemand.</li>
+    <li>In der Deutschschweiz haben <b>CH</b> und <b>SCH</b> ein eigenes Zeichen, damit es schneller geht.</li>
+    <li>Ein Pfeil auf der Tafel bedeutet: Der Finger bewegt sich in Pfeilrichtung.</li>
+  </ul>
+  <div class="box">
+    <p><a href="https://www.sgb-fss.ch/content/uploads/2024/01/fingeralphabet-dsgs.pdf" target="_blank" rel="noopener">Fingeralphabet der Deutschschweiz öffnen (PDF des Schweizerischen Gehörlosenbunds)</a></p>
+    <p><a href="https://www.sgb-fss.ch/de/gebaerdensprachen/fingeralphabet/" target="_blank" rel="noopener">Seite mit Video zum Fingeralphabet</a></p>
+    <p style="margin:0;font-size:14px;color:var(--muted)">Die Links öffnen in einem neuen Tab. Lassen Sie die Tafel offen, während Sie üben.</p>
+  </div>
+  <h3>Üben Sie</h3>
+  <label class="haken"><input type="checkbox" data-haken="fa1"> <span>Ich habe meinen <b>Vornamen</b> mit dem Fingeralphabet buchstabiert, zuerst langsam mit der Tafel, dann ohne.</span></label>
+  <label class="haken"><input type="checkbox" data-haken="fa2"> <span>Ich habe das Wort <b>APOTHEKE</b> buchstabiert.</span></label>
+  <label class="haken"><input type="checkbox" data-haken="fa3"> <span>Ich habe einen <b>Medikamentennamen</b> aus meinem Lehrbetrieb buchstabiert, zum Beispiel DAFALGAN.</span></label>
+  <label class="haken"><input type="checkbox" data-haken="fa4"> <span>Ich habe ein Wort mit <b>SCH</b> oder <b>CH</b> buchstabiert, zum Beispiel SCHULE oder BUCH, und dafür das eigene Zeichen benutzt.</span></label>
+  <div class="weiter"><button class="btn leise" data-geh="s1" type="button">← Zurück</button><button class="btn voll" data-geh="s3" type="button">Weiter zu den Gebärden →</button></div>
+</section>
+
+<!-- ================= Station 3 ================= -->
+<section id="s3" role="tabpanel">
+  <h2>3 · Erste Gebärden</h2>
+  <p>Jede Karte führt zu einem kurzen Video im Gebärdensprach-Lexikon des Schweizerischen Gehörlosenbunds. Gebärdet wird von Menschen, deren Sprache die DSGS ist. So gehen Sie vor:</p>
+  <ul>
+    <li>Video ansehen, mitmachen, zweimal wiederholen. Dann das Häkchen «Kann ich» setzen.</li>
+    <li>Achten Sie nicht nur auf die Hände: <b>Mimik und Mundbild</b> gehören zur Gebärde.</li>
+    <li>Die DSGS kennt fünf Dialekte (Basel, Bern, Luzern, St. Gallen, Zürich). Manche Einträge zeigen deshalb mehrere Varianten. Eine genügt.</li>
+  </ul>
+  <div id="gebaerden"></div>
+  <div class="box">
+    <h3 style="margin-top:0">Ein Mini-Dialog</h3>
+    <p class="dialog"><b>HALLO</b> · <b>GUTEN TAG</b> · Ihren Vornamen buchstabieren · <b>DANKE</b> · <b>TSCHAU</b></p>
+    <label class="haken"><input type="checkbox" data-haken="dialog"> <span>Ich habe den Mini-Dialog einmal ohne Hilfe gebärdet.</span></label>
+  </div>
+  <div class="box">
+    <h3 style="margin-top:0">Selbst nachschlagen</h3>
+    <p>Suchen Sie im <a href="https://www.sgb-fss.ch/signsuisse/" target="_blank" rel="noopener">Gebärdensprach-Lexikon</a> drei Gebärden, die auf den Karten fehlen: <b>JA</b>, <b>MEDIKAMENT</b> und <b>VERSTEHEN</b>. Das Lexikon enthält fast 20’000 Gebärden als Video.</p>
+    <label class="haken"><input type="checkbox" data-haken="lexikon"> <span>Ich habe die drei Gebärden gefunden und ausprobiert.</span></label>
+  </div>
+  <div class="weiter"><button class="btn leise" data-geh="s2" type="button">← Zurück</button><button class="btn voll" data-geh="s4" type="button">Weiter zu den Gesprächsregeln →</button></div>
+</section>
+
+<!-- ================= Station 4 ================= -->
+<section id="s4" role="tabpanel">
+  <h2>4 · So klappt das Gespräch</h2>
+  <p>Sie müssen keine Gebärdensprache können, um eine gehörlose Kundin gut zu bedienen. Fünf Regeln helfen:</p>
+  <ul>
+    <li><b>Zuerst der Blickkontakt.</b> Machen Sie auf sich aufmerksam, bevor Sie sprechen. Drehen Sie Ihr Gesicht zum Licht, damit Lippen und Mimik gut zu sehen sind.</li>
+    <li><b>Hochdeutsch, normale Stimme, ruhiger Rhythmus.</b> Klare Ausdrücke, pro Satz nur ein Gedanke. Ihre natürliche Mimik und Gestik dürfen Sie einsetzen.</li>
+    <li><b>Nicht verstanden?</b> Sagen Sie es mit anderen Wörtern. Namen und Fachausdrücke schreiben Sie auf.</li>
+    <li><b>Technik nutzen.</b> E-Mail, SMS oder Nachrichten-App, Videotelefonie, Telefonvermittlung.</li>
+    <li><b>Dolmetschende beiziehen</b>, wenn es um viel geht. Sie sprechen trotzdem mit der gehörlosen Person, nicht mit der Dolmetscherin.</li>
+  </ul>
+  <div class="box info"><b>Lippenlesen hat Grenzen.</b> Vom Mund ablesen hilft nur teilweise. Viele Laute sehen gleich aus. Ein Gespräch ganz ohne Hindernisse ist allein damit nicht möglich.</div>
+  <h3>In der Apotheke: hilfreich oder nicht?</h3>
+  <p>Eine gehörlose Kundin holt ein Medikament ab. Ordnen Sie jedes Verhalten zu und klicken Sie dann auf «Prüfen».</p>
+  <div class="box" id="zubox"></div>
+  <button class="btn voll" id="zupruef" type="button">Prüfen</button>
+  <div class="fb" id="zufb" role="status" aria-live="polite"></div>
+  <div class="weiter"><button class="btn leise" data-geh="s3" type="button">← Zurück</button><button class="btn voll" data-geh="s5" type="button">Weiter zum Abschluss →</button></div>
+</section>
+
+<!-- ================= Station 5 ================= -->
+<section id="s5" role="tabpanel">
+  <h2>5 · Bereit für den Workshop?</h2>
+  <p>Sechs Fragen zum Schluss. Wählen Sie jeweils eine Antwort.</p>
+  <div id="quiz"></div>
+  <div class="fb" id="quizfb" role="status" aria-live="polite"></div>
+  <div class="box">
+    <h3 style="margin-top:0">Ihre Fragen für den Workshop</h3>
+    <p>Im Workshop treffen Sie eine gehörlose Fachperson. Was möchten Sie wissen? Notieren Sie ein bis zwei Fragen und bringen Sie sie mit.</p>
+    <label for="fragen" style="font-size:14px;color:var(--muted)">Meine Fragen</label>
+    <textarea id="fragen" maxlength="600"></textarea>
+  </div>
+  <div class="box">
+    <h3 style="margin-top:0">Nachweis als PDF</h3>
+    <label for="pdfname" style="font-size:14px;color:var(--muted)">Ihr Name für das PDF</label>
+    <input id="pdfname" type="text" maxlength="60" autocomplete="off">
+    <p style="margin:10px 0 0"><button class="btn voll" id="pdfgo" type="button">Als PDF speichern</button>
+    <a id="pdflink" target="_blank" rel="noopener" hidden>Öffnet sich kein Druckfenster? Hier in eigenem Tab öffnen</a></p>
+    <p style="margin:8px 0 0;font-size:13.5px;color:var(--muted)">Wählen Sie im Druckfenster «Als PDF sichern». Ihr Name und Ihre Fragen bleiben auf diesem Gerät.</p>
+  </div>
+  <div class="weiter"><button class="btn leise" data-geh="s4" type="button">← Zurück</button><span></span></div>
+</section>
+
+<footer>
+  <span id="speicher">Ihr Stand bleibt in diesem Browser gespeichert.</span>
+  <button class="btn leise" id="reset" type="button">Alles zurücksetzen</button>
+</footer>
+<p class="quellen">Quellen: Schweizerischer Gehörlosenbund SGB-FSS (<a href="https://www.sgb-fss.ch/signsuisse/" target="_blank" rel="noopener">Gebärdensprach-Lexikon</a>, <a href="https://www.sgb-fss.ch/de/gebaerdensprachen/fingeralphabet/" target="_blank" rel="noopener">Fingeralphabet</a>, <a href="https://www.sgb-fss.ch/content/uploads/2024/01/flyer-kommunikation-d-lang.pdf" target="_blank" rel="noopener">Flyer «Wie mit Gehörlosen kommunizieren?»</a>); Zahl der Gebärdensprachigen laut Bundesrat (SRF, 27.5.2022). Stand Dezember 2026. S. Mollet, HKV Aarau.</p>
+<div id="druck"></div>
+</div></div>
+
+<script>
+(function(){
+"use strict";
+var KEY = "hkv_gebaerden_basis_v1";
+var L = "https://www.sgb-fss.ch/signsuisse/lexikon/";
+var STATIONEN = [["s1","1 · Was stimmt?"],["s2","2 · Fingeralphabet"],["s3","3 · Erste Gebärden"],["s4","4 · Gesprächsregeln"],["s5","5 · Abschluss"]];
+var RF = [
+  {id:"a", q:"Die Gebärdensprache ist auf der ganzen Welt gleich.", ans:"F",
+   lo:"Sie ist nicht international: Jedes Land hat seine eigene Gebärdensprache. Die Schweiz hat sogar drei, die Deutschschweizer (DSGS), die französische (LSF) und die italienische (LIS). In der DSGS gibt es zudem fünf Dialekte."},
+  {id:"b", q:"Die Gebärdensprache ist eine vollwertige Sprache mit eigener Grammatik.", ans:"R",
+   lo:"Sie ist eine eigenständige Sprache mit einer vollständigen, komplexen Grammatik. Sie ist nicht einfach Deutsch mit den Händen."},
+  {id:"c", q:"Gehörlose Menschen können alles von den Lippen ablesen.", ans:"F",
+   lo:"Das Ablesen vom Mund hilft zusammen mit der Mimik nur teilweise. Ein Gespräch ganz ohne Hindernisse ist damit allein nicht möglich."},
+  {id:"d", q:"Mit einer gehörlosen Person spricht man am besten besonders laut.", ans:"F",
+   lo:"Lautstärke nützt nichts. Hilfreich sind Blickkontakt, Hochdeutsch, eine normale Stimme und ein ruhiger Rhythmus."},
+  {id:"e", q:"Rund 10’000 gehörlose Menschen in der Schweiz benutzen eine Gebärdensprache als Erstsprache.", ans:"R",
+   lo:"So viele sind es laut Bundesrat. Dazu kommen Hörende, die gebärden: Angehörige, Dolmetschende, Lernende in Kursen."},
+  {id:"f", q:"Wer im Gespräch mit einer gehörlosen Person seine Mimik und Gestik einsetzt, wirkt unhöflich.", ans:"F",
+   lo:"Im Gegenteil: Natürliche Mimik und Körpersprache helfen beim Verstehen. In der Gebärdensprache gehört die Mimik sogar zur Grammatik dazu."}
+];
+var GEB = [
+  ["Begrüssen und verabschieden", [
+    ["HALLO","Begrüssung, nicht förmlich","126283/hallo"],
+    ["GUTEN TAG","Gruss am Tag","127570/guten-tag"],
+    ["GUTEN MORGEN","Gruss am Morgen","126917/guten-morgen"],
+    ["TSCHAU","Abschiedsgruss","126737/tschau"]]],
+  ["Höflich sein", [
+    ["DANKE","sich bedanken","128441/danke"],
+    ["BITTEN","höflich um etwas bitten","114991/bitten"],
+    ["ENTSCHULDIGUNG","um Verzeihung bitten","129604/entschuldigung"]]],
+  ["Antworten", [
+    ["NEIN","verneinen","125228/nein"],
+    ["EINVERSTANDEN","zustimmen, Ja sagen","111756/einverstanden"]]],
+  ["Rund ums Hören", [
+    ["GEHÖRLOS","nicht hören","112543/gehoerlos"],
+    ["SCHWERHÖRIG","schlecht hören","112662/schwerhoerig"],
+    ["GEBÄRDENSPRACHE","die Sprache selbst","112840/gebaerdensprache"]]],
+  ["In der Apotheke", [
+    ["APOTHEKE","Ihr Arbeitsort","117840/apotheke"],
+    ["SCHMERZEN","Schmerzen haben","113265/schmerzen"],
+    ["ARZT","Ärztin oder Arzt","126687/arzt"],
+    ["WARTEN","einen Moment Geduld haben","113408/warten"],
+    ["GUTE BESSERUNG","Wunsch zum Abschied","113837/gute-besserung"]]]
+];
+var ZU = [
+  ["Sie warten, bis die Kundin Sie ansieht, und sprechen erst dann.",0],
+  ["Sie sprechen deutlich lauter als sonst.",1],
+  ["Sie sprechen Hochdeutsch in normalem Tempo.",0],
+  ["Sie schreiben den Namen des Medikaments und die Dosierung auf.",0],
+  ["Sie sprechen mit der Begleitperson statt mit der Kundin.",1],
+  ["Sie erklären die Einnahme, während Sie sich zum Regal drehen.",1],
+  ["Sie stellen sich so hin, dass Licht auf Ihr Gesicht fällt.",0],
+  ["Sie packen alles Wichtige in einen einzigen langen Satz.",1]
+];
+var ZUKAT = ["Hilfreich","Nicht hilfreich"];
+var QUIZ = [
+  {q:"Wie heisst die Sprache, die gehörlose Menschen in der Deutschschweiz gebärden?",
+   o:["Gehörlosensprache","Deutschschweizer Gebärdensprache (DSGS)","Internationale Zeichensprache","Taubstummensprache"], a:1,
+   lo:"Die Sprache heisst Deutschschweizer Gebärdensprache, kurz DSGS. International ist sie nicht."},
+  {q:"Wozu dient das Fingeralphabet?",
+   o:["Um ganze Sätze Buchstabe für Buchstabe zu gebärden.","Es ist die Gebärdensprache für Anfängerinnen und Anfänger.","Um Namen und Fremdwörter zu buchstabieren, oder wenn eine Gebärde fehlt.","Um Zahlen und Preise zu zeigen."], a:2,
+   lo:"Mit dem Fingeralphabet buchstabiert man vor allem Namen und Fremdwörter. Die Gebärdensprache ersetzt es nicht."},
+  {q:"Eine gehörlose Kundin kommt mit einer Gebärdensprachdolmetscherin in die Apotheke. Mit wem sprechen Sie?",
+   o:["Mit der Kundin: Sie ist meine Ansprechperson.","Mit der Dolmetscherin: Sie hört mich ja.","Mit beiden abwechselnd, damit sich niemand ausgeschlossen fühlt.","Mit niemandem; ich schreibe alles auf."], a:0,
+   lo:"Die gehörlose Person bleibt die Ansprechperson. Sie sehen sie an und sprechen mit ihr; die Dolmetscherin übersetzt."},
+  {q:"Sie müssen erklären: «Dafalgan, dreimal täglich eine Tablette.» Die Kundin hat Sie nicht verstanden. Was hilft am meisten?",
+   o:["Den Satz lauter wiederholen.","Den Satz in Mundart wiederholen.","Den Namen und die Dosierung aufschreiben.","Die Packung wortlos über die Theke schieben."], a:2,
+   lo:"Eigennamen und Fachausdrücke schreibt man auf. Das gilt für Medikamentennamen und Dosierungen ganz besonders."},
+  {q:"Wie beginnen Sie das Gespräch mit einer gehörlosen Person richtig?",
+   o:["Ich rufe ihren Namen, bis sie reagiert.","Ich fange einfach an zu sprechen.","Ich sorge zuerst für Blickkontakt und spreche erst dann.","Ich spreche zuerst mit der Person, die neben ihr steht."], a:2,
+   lo:"Ohne Blickkontakt kommt nichts an. Machen Sie zuerst auf sich aufmerksam und sprechen Sie erst, wenn die Person Sie ansieht."},
+  {q:"Was stimmt über das Lippenlesen?",
+   o:["Geübte lesen jedes Wort vom Mund ab.","Es hilft nur teilweise; ein Gespräch ganz ohne Hindernisse ist damit allein nicht möglich.","Es klappt nur in Mundart.","Es funktioniert nur, wenn man sehr langsam und übertrieben spricht."], a:1,
+   lo:"Ablesen vom Mund hilft, aber nur teilweise. Darum sind Blickkontakt, klare Sätze, Aufschreiben und bei Bedarf Dolmetschende so wichtig."}
+];
+var HAKEN = ["fa1","fa2","fa3","fa4","dialog","lexikon"];
+
+/* ---------- Zustand ---------- */
+var S = {pos:"s1", rf:{}, kann:{}, hak:{}, zu:{}, zuOk:null, quiz:{}, fragen:"", name:""};
+var speicherOk = true, ausHash = false;
+function laden(){
+  var m = /^#s=(.+)$/.exec(location.hash);
+  if(m){ try{ var o = JSON.parse(decodeURIComponent(m[1])); if(o && o.rf){ S = o; ausHash = true; return; } }catch(e){} }
+  try{ var s = localStorage.getItem(KEY); if(s){ var p = JSON.parse(s); if(p && p.rf) S = p; } }catch(e){ speicherOk = false; }
+}
+function sichern(){ if(ausHash) return; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ speicherOk = false; } }
+laden();
+["rf","kann","hak","zu","quiz"].forEach(function(k){ if(!S[k]) S[k] = {}; });
+function el(tag, cls, txt){ var e = document.createElement(tag); if(cls) e.className = cls; if(txt!==undefined) e.textContent = txt; return e; }
+var ALLE_GEB = []; GEB.forEach(function(g){ g[1].forEach(function(x){ ALLE_GEB.push(x); }); });
+
+/* ---------- Fortschritt ---------- */
+function teile(){
+  var rf = RF.filter(function(a){ return S.rf[a.id]; }).length;
+  var fa = ["fa1","fa2","fa3","fa4"].filter(function(h){ return S.hak[h]; }).length;
+  var kann = ALLE_GEB.filter(function(x){ return S.kann[x[2]]; }).length;
+  var s3x = (S.hak.dialog?1:0) + (S.hak.lexikon?1:0);
+  var quiz = QUIZ.filter(function(_,i){ return S.quiz[i]!==undefined; }).length;
+  var richtig = QUIZ.filter(function(q,i){ return S.quiz[i]===q.a; }).length;
+  return {rf:rf, fa:fa, kann:kann, s3x:s3x, zu:S.zuOk===null?0:1, quiz:quiz, richtig:richtig,
+    fertig:{s1:rf===RF.length, s2:fa>=2, s3:kann>=12, s4:S.zuOk!==null, s5:quiz===QUIZ.length}};
+}
+function fortschritt(){
+  var t = teile();
+  var gemacht = t.rf + t.fa + t.kann + t.s3x + t.zu + t.quiz, total = RF.length + 4 + ALLE_GEB.length + 2 + 1 + QUIZ.length;
+  document.getElementById("balken").style.width = (100*gemacht/total)+"%";
+  var n = STATIONEN.filter(function(s){ return t.fertig[s[0]]; }).length;
+  document.getElementById("standtext").textContent = n+" von 5 Stationen abgeschlossen · "+t.kann+" von "+ALLE_GEB.length+" Gebärden geübt";
+  document.querySelectorAll("#nav button").forEach(function(b){ b.classList.toggle("fertig", !!t.fertig[b.dataset.t]); });
+}
+
+/* ---------- Navigation ---------- */
+var nav = document.getElementById("nav");
+STATIONEN.forEach(function(s){
+  var b = el("button","",s[1]); b.type = "button"; b.setAttribute("role","tab"); b.dataset.t = s[0];
+  b.addEventListener("click", function(){ gehe(s[0], false); }); nav.appendChild(b);
+});
+function gehe(id, rollen){
+  S.pos = id; sichern();
+  STATIONEN.forEach(function(s){ document.getElementById(s[0]).classList.toggle("aktiv", s[0]===id); });
+  nav.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-selected", String(b.dataset.t===id)); });
+  if(rollen){ var k = document.querySelector(".karte"); if(k.scrollIntoView) k.scrollIntoView({block:"start"}); }
+}
+document.querySelectorAll("[data-geh]").forEach(function(b){ b.addEventListener("click", function(){ gehe(b.dataset.geh, true); }); });
+
+/* ---------- Station 1: richtig oder falsch ---------- */
+var rfbox = document.getElementById("rfbox");
+RF.forEach(function(a){
+  var d = el("div","aussage"); d.appendChild(el("p","",a.q));
+  var r = el("div","rf"), fb = el("div","fb"); fb.setAttribute("role","status"); fb.setAttribute("aria-live","polite");
+  function zeig(){
+    var w = S.rf[a.id]; if(!w) return;
+    r.querySelectorAll(".wahl").forEach(function(x){ x.setAttribute("aria-pressed", String(x.dataset.w===w));
+      x.classList.toggle("richtig", x.dataset.w===a.ans); x.classList.toggle("falsch", x.dataset.w===w && w!==a.ans); });
+    fb.className = "fb zeig " + (w===a.ans ? "gut" : "schlecht");
+    fb.textContent = (w===a.ans ? "Richtig. " : "Nicht ganz. ") + "Die Aussage ist " + (a.ans==="R" ? "richtig. " : "falsch. ") + a.lo;
+  }
+  [["R","Richtig"],["F","Falsch"]].forEach(function(o){
+    var b = el("button","wahl",o[1]); b.type = "button"; b.dataset.w = o[0]; b.setAttribute("aria-pressed","false");
+    b.addEventListener("click", function(){ S.rf[a.id] = o[0]; sichern(); zeig(); fortschritt(); });
+    r.appendChild(b);
+  });
+  d.appendChild(r); d.appendChild(fb); rfbox.appendChild(d); zeig();
+});
+
+/* ---------- Häkchen ---------- */
+document.querySelectorAll("[data-haken]").forEach(function(c){
+  c.checked = !!S.hak[c.dataset.haken];
+  c.addEventListener("change", function(){ S.hak[c.dataset.haken] = c.checked; sichern(); fortschritt(); });
+});
+
+/* ---------- Station 3: Gebärdenkarten ---------- */
+var gbox = document.getElementById("gebaerden");
+GEB.forEach(function(g){
+  gbox.appendChild(el("div","gruppe",g[0]));
+  var gi = el("div","gitter");
+  g[1].forEach(function(x){
+    var k = el("div","geb"); k.appendChild(el("b","",x[0])); k.appendChild(el("span","",x[1]));
+    var u = el("div","unten"), a = el("a","","Video ansehen"); a.href = L + x[2]; a.target = "_blank"; a.rel = "noopener";
+    a.setAttribute("aria-label","Video zur Gebärde "+x[0]+" ansehen, öffnet in einem neuen Tab");
+    var lab = el("label"), c = el("input"); c.type = "checkbox"; c.checked = !!S.kann[x[2]];
+    lab.appendChild(c); lab.appendChild(document.createTextNode("Kann ich"));
+    k.classList.toggle("kann", c.checked);
+    c.addEventListener("change", function(){ S.kann[x[2]] = c.checked; k.classList.toggle("kann", c.checked); sichern(); fortschritt(); });
+    u.appendChild(a); u.appendChild(lab); k.appendChild(u); gi.appendChild(k);
+  });
+  gbox.appendChild(gi);
+});
+
+/* ---------- Station 4: zuordnen ---------- */
+var zubox = document.getElementById("zubox"), zufb = document.getElementById("zufb");
+function zuZeichnen(markieren){
+  zubox.textContent = "";
+  ZU.forEach(function(it, i){
+    var z = el("div","zeile"); z.appendChild(el("div","t",it[0]));
+    var k = el("div","k");
+    ZUKAT.forEach(function(name, ki){
+      var b = el("button","",name); b.type = "button"; b.setAttribute("aria-pressed", String(S.zu[i]===ki));
+      b.addEventListener("click", function(){ S.zu[i] = ki; sichern(); zuZeichnen(false); });
+      k.appendChild(b);
+    });
+    if(markieren && S.zu[i]!==undefined) z.classList.add(S.zu[i]===it[1] ? "ok" : "nok");
+    z.appendChild(k); zubox.appendChild(z);
+  });
+}
+function zuPruefen(still){
+  var offen = ZU.filter(function(_,i){ return S.zu[i]===undefined; }).length;
+  if(offen){ if(!still){ zufb.className = "fb zeig schlecht"; zufb.textContent = "Ordnen Sie zuerst jedes Verhalten zu."; } return; }
+  var ok = ZU.filter(function(it,i){ return S.zu[i]===it[1]; }).length;
+  S.zuOk = ok; sichern(); zuZeichnen(true);
+  zufb.className = "fb zeig " + (ok===ZU.length ? "gut" : "schlecht");
+  zufb.textContent = (ok===ZU.length ? "Alles richtig. " : ok+" von "+ZU.length+" richtig. Ändern Sie die markierten Zeilen und prüfen Sie nochmals. ") +
+    "Hilfreich sind Blickkontakt, Hochdeutsch in normalem Tempo, Licht auf dem Gesicht und Aufschreiben. Lautstärke, weggedrehtes Gesicht, lange Sätze und das Gespräch über den Kopf der Kundin hinweg helfen nicht.";
+  fortschritt();
+}
+zuZeichnen(false);
+document.getElementById("zupruef").addEventListener("click", function(){ zuPruefen(false); });
+if(S.zuOk!==null && S.zuOk!==undefined) zuPruefen(true); else S.zuOk = null;
+
+/* ---------- Station 5: Quiz ---------- */
+var qbox = document.getElementById("quiz"), quizfb = document.getElementById("quizfb");
+function quizStand(){
+  var t = teile(); if(t.quiz < QUIZ.length){ quizfb.className = "fb"; return; }
+  quizfb.className = "fb zeig " + (t.richtig>=5 ? "gut" : "schlecht");
+  quizfb.textContent = t.richtig+" von "+QUIZ.length+" richtig. " + (t.richtig>=5 ? "Sie sind bereit für den Workshop." : "Lesen Sie die Erklärungen und schauen Sie nochmals in Station 4.");
+}
+QUIZ.forEach(function(q, qi){
+  var d = el("div","box"); d.appendChild(el("p","", (qi+1)+". "+q.q));
+  var m = el("div","mc"), fb = el("div","fb"); fb.setAttribute("role","status"); fb.setAttribute("aria-live","polite");
+  function zeig(){
+    var w = S.quiz[qi]; if(w===undefined) return;
+    m.querySelectorAll(".wahl").forEach(function(x, xi){ x.setAttribute("aria-pressed", String(xi===w)); x.disabled = true;
+      x.classList.toggle("richtig", xi===q.a); x.classList.toggle("falsch", xi===w && w!==q.a); });
+    fb.className = "fb zeig " + (w===q.a ? "gut" : "schlecht"); fb.textContent = (w===q.a ? "Richtig. " : "Nicht ganz. ") + q.lo;
+  }
+  q.o.forEach(function(o, oi){
+    var b = el("button","wahl",o); b.type = "button"; b.setAttribute("aria-pressed","false");
+    b.addEventListener("click", function(){ if(S.quiz[qi]!==undefined) return; S.quiz[qi] = oi; sichern(); zeig(); quizStand(); fortschritt(); });
+    m.appendChild(b);
+  });
+  d.appendChild(m); d.appendChild(fb); qbox.appendChild(d); zeig();
+});
+quizStand();
+
+/* ---------- Fragen und Name ---------- */
+var fr = document.getElementById("fragen"), pn = document.getElementById("pdfname");
+fr.value = S.fragen || ""; pn.value = S.name || "";
+fr.addEventListener("input", function(){ S.fragen = fr.value; sichern(); });
+pn.addEventListener("input", function(){ S.name = pn.value; sichern(); });
+
+/* ---------- PDF ---------- */
+var dr = document.getElementById("druck"), pl = document.getElementById("pdflink");
+function zwei(n){ return (n<10?"0":"")+n; }
+function jetzt(){ var d = new Date(); return zwei(d.getDate())+"."+zwei(d.getMonth()+1)+"."+d.getFullYear()+", "+zwei(d.getHours())+":"+zwei(d.getMinutes())+" Uhr"; }
+function bericht(){
+  var t = teile(); dr.textContent = "";
+  dr.appendChild(el("h2","","Mit den Händen sprechen · Basismodul Gebärdensprache"));
+  var dk = el("div","dk"); dk.appendChild(el("b","","Name: "+((S.name||"").trim()||"______________________"))); dk.appendChild(document.createElement("br"));
+  dk.appendChild(document.createTextNode("Stand vom "+jetzt())); dr.appendChild(dk);
+  dr.appendChild(el("h2","","Stationen"));
+  var ul = el("ul");
+  ul.appendChild(el("li","","1 · Was stimmt? "+t.rf+" von "+RF.length+" Aussagen beurteilt"));
+  ul.appendChild(el("li","","2 · Fingeralphabet: "+t.fa+" von 4 Übungen erledigt"));
+  ul.appendChild(el("li","","3 · Erste Gebärden: "+t.kann+" von "+ALLE_GEB.length+" geübt · Mini-Dialog "+(S.hak.dialog?"erledigt":"offen")+" · Lexikon "+(S.hak.lexikon?"erledigt":"offen")));
+  ul.appendChild(el("li","","4 · Gesprächsregeln: "+(S.zuOk===null ? "offen" : S.zuOk+" von "+ZU.length+" richtig zugeordnet")));
+  ul.appendChild(el("li","","5 · Abschluss: "+(t.quiz<QUIZ.length ? t.quiz+" von "+QUIZ.length+" Fragen beantwortet" : t.richtig+" von "+QUIZ.length+" Fragen richtig")));
+  dr.appendChild(ul);
+  dr.appendChild(el("h2","","Geübte Gebärden"));
+  var g = ALLE_GEB.filter(function(x){ return S.kann[x[2]]; }).map(function(x){ return x[0]; });
+  dr.appendChild(el("p","", g.length ? g.join(" · ") : "Noch keine."));
+  dr.appendChild(el("h2","","Meine Fragen für den Workshop"));
+  dr.appendChild(el("p","", (S.fragen||"").trim() || "Keine Fragen notiert."));
+}
+function adresse(){ return location.href.split("#")[0]+"#s="+encodeURIComponent(JSON.stringify(S)); }
+function drucken(){
+  bericht(); pl.href = adresse(); pl.hidden = !(window.self !== window.top);
+  try{ window.print(); }catch(e){ pl.hidden = false; }
+}
+document.getElementById("pdfgo").addEventListener("click", drucken);
+pl.addEventListener("click", function(){ pl.href = adresse(); });
+
+/* ---------- Zurücksetzen (zweistufig, ohne Dialogfenster) ---------- */
+var rs = document.getElementById("reset"), rsT = null;
+rs.addEventListener("click", function(){
+  if(rs.dataset.sicher==="1"){ try{ localStorage.removeItem(KEY); }catch(e){} location.hash = ""; location.reload(); return; }
+  rs.dataset.sicher = "1"; rs.textContent = "Wirklich alles löschen? Nochmals klicken";
+  clearTimeout(rsT); rsT = setTimeout(function(){ rs.dataset.sicher = ""; rs.textContent = "Alles zurücksetzen"; }, 4000);
+});
+
+/* ---------- Start ---------- */
+if(!document.getElementById(S.pos)) S.pos = "s1";
+gehe(S.pos, false); fortschritt();
+try{ localStorage.setItem(KEY+"_t","1"); localStorage.removeItem(KEY+"_t"); }catch(e){ speicherOk = false; }
+if(ausHash){ document.getElementById("speicher").textContent = "Das ist Ihr Stand aus kv digital. Gehen Sie zu Station 5 und klicken Sie auf «Als PDF speichern»."; gehe("s5", false); }
+else if(!speicherOk) document.getElementById("speicher").textContent = "Speichern ist in diesem Rahmen blockiert: Ihr Stand gilt nur, solange die Seite offen ist.";
+window.__geb = {S:function(){ return S; }, RF:RF, ZU:ZU, QUIZ:QUIZ, GEB:ALLE_GEB};
+})();
+</script>
+</body>
+</html>
