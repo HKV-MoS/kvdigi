@@ -224,6 +224,14 @@
   @media (prefers-reduced-motion: reduce){
     .buehne img.foto, .dunkel, .lampe, .schild{ transition:none !important; }
   }
+
+  /* Handybreite: nichts ragt seitlich hinaus */
+  .wrap > *{ min-width:0; }
+  @media (max-width:560px){
+    .wrap{ padding:12px; }
+    .modus{ display:flex; flex-wrap:wrap; }
+    .modus button{ white-space:normal; flex:1 1 auto; padding:6px 9px; }
+  }
 </style>
 <style>
 html.eingebettet body{ zoom:.82; }
@@ -318,7 +326,7 @@ html.eingebettet body{ zoom:.82; }
 
     <div style="margin-top:14px;padding-top:12px;border-top:1px solid #EAF0F5;display:flex;gap:6px;flex-wrap:wrap;">
       <button class="btn geist" id="b-quiz">Quiz</button>
-      <button class="btn geist" id="b-recht">Deine Rechte</button>
+      <button class="btn geist" id="b-recht">Ihre Rechte</button>
       <button class="btn geist" id="b-falle">Die Unterschrift-Falle</button>
       <button class="btn geist" id="b-quellen">Zahlen &amp; Quellen</button>
     </div>
@@ -331,11 +339,11 @@ html.eingebettet body{ zoom:.82; }
 </div>
 
 <!-- Overlay: Rechte -->
-<div class="overlay" id="ov-recht" role="dialog" aria-modal="true" aria-label="Deine Rechte beim Leasing">
+<div class="overlay" id="ov-recht" role="dialog" aria-modal="true" aria-label="Ihre Rechte beim Leasing">
   <div class="modal">
     <button class="modal-x" data-zu="ov-recht" aria-label="Schliessen">×</button>
-    <h3>Deine Rechte beim Leasing</h3>
-    <p class="unter">Autoleasing ist rechtlich ein Konsumkredit. Das Konsumkreditgesetz (KKG) schützt dich – wenn du weisst, wie.</p>
+    <h3>Ihre Rechte beim Leasing</h3>
+    <p class="unter">Autoleasing ist rechtlich ein Konsumkredit. Das Konsumkreditgesetz (KKG) schützt Sie – wenn Sie wissen, wie.</p>
     <table class="tab" id="rechtetabelle"></table>
   </div>
 </div>
@@ -345,23 +353,23 @@ html.eingebettet body{ zoom:.82; }
   <div class="modal">
     <button class="modal-x" data-zu="ov-quellen" aria-label="Schliessen">×</button>
     <h3>Zahlen &amp; Quellen</h3>
-    <p class="unter">Stand August 2026. Wo eine Zahl eine Annahme ist, steht es dabei.</p>
+    <p class="unter">Stand August 2026, inhaltlich überprüft am 1. Dezember 2026. Wo eine Zahl eine Annahme ist, steht es dabei.</p>
     <ul class="qliste" id="quellenliste"></ul>
   </div>
 </div>
 
 <!-- Overlay: Unterschrift-Falle -->
-<div class="overlay" id="ov-falle" role="dialog" aria-modal="true" aria-label="Wenn dich jemand fragt, ob du unterschreibst">
+<div class="overlay" id="ov-falle" role="dialog" aria-modal="true" aria-label="Wenn Sie jemand fragt, ob Sie unterschreiben">
   <div class="modal">
     <button class="modal-x" data-zu="ov-falle" aria-label="Schliessen">&times;</button>
-    <h3>Wenn dich jemand fragt, ob du unterschreibst</h3>
+    <h3>Wenn Sie jemand fragt, ob Sie unterschreiben</h3>
     <p class="unter">Eine Betrugsmasche, vor der die Polizei seit 2026 warnt – betroffen sind vor allem
       junge Erwachsene. Sie zeigt, was «Vertragspartnerin sein» wirklich heisst.</p>
 
     <div class="fakt warnung" style="margin-bottom:14px">
-      <b>So läuft es ab.</b> Jemand bietet dir mehrere hundert Franken im Monat, wenn du einen
-      Leasingvertrag auf deinen Namen unterschreibst. Das Auto fährt eine andere Person.
-      Zu Beginn heisst es, alles sei legal, es brauche ja nur deinen Namen.
+      <b>So läuft es ab.</b> Jemand bietet Ihnen mehrere hundert Franken im Monat, wenn Sie einen
+      Leasingvertrag auf Ihren Namen unterschreiben. Das Auto fährt eine andere Person.
+      Zu Beginn heisst es, alles sei legal, es brauche ja nur Ihren Namen.
     </div>
 
     <table class="tab" id="fallentabelle"></table>
@@ -378,7 +386,7 @@ html.eingebettet body{ zoom:.82; }
   <div class="modal">
     <button class="modal-x" data-zu="ov-quiz" aria-label="Schliessen">×</button>
     <h3>Quiz: Leasing</h3>
-    <p class="unter">Zehn Fragen zu Kosten, Verpflichtungen und Rechten.</p>
+    <p class="unter">13 Fragen zur Unterschrift-Falle, zu Kosten, Verpflichtungen und Rechten.</p>
     <div id="quizkoerper"></div>
     <div class="qerg" id="quizergebnis" hidden></div>
   </div>
@@ -395,7 +403,7 @@ var AUTO = {
   monate:        48,
   kmVertrag:  10000,   /* im Leasingvertrag inbegriffen */
   zins:         0.9,   /* effektiver Jahreszins in Prozent, Aktionszins */
-  restwert:   14300    /* Schaetzung nach 48 Monaten */
+  restwert:   14335    /* Schaetzung nach 48 Monaten */
 };
 
 var KOSTEN = {
@@ -423,12 +431,12 @@ var SCHRITTE = [
   { was:'Leasingrate',            fr: 299,                          pos:[6,15],
     auge:'Schritt 1 von 7', titel:'Die Rate aus der Werbung',
     text:'CHF 299.– pro Monat, 48 Monate lang. Das ist die Zahl, die gross auf dem Plakat steht. Sie ist nicht gelogen – sie ist nur nicht die ganze Rechnung.',
-    fakt:'Damit die Rate so tief ist, braucht es eine <b>Sonderzahlung von 20 Prozent</b>, eine Laufzeit von <b>48 Monaten</b> und einen <b>Aktionszins von 0.9 %</b>.',
+    fakt:'Damit die Rate so tief ist, braucht es eine <b>Sonderzahlung von 20 Prozent</b>, eine Laufzeit von <b>48 Monaten</b> und einen <b>Aktionszins von 0,9 %</b>.',
     q:'Warum wirbt ein Autohaus mit der Monatsrate und nicht mit dem Preis?' },
 
   { was:'Sonderzahlung',          fr: 6980/48,                      pos:[6,29],
     auge:'Schritt 2 von 7', titel:'Die Sonderzahlung',
-    text:'Bevor du losfährst, willst du CHF 6’980.– auf den Tisch legen – 20 Prozent des Kaufpreises. Dieses Geld ist weg. Rechnet man es auf die 48 Monate um, sind es CHF 145.40 pro Monat, die in der Werbung fehlen.',
+    text:'Bevor Sie losfahren, müssen Sie CHF 6’980.– auf den Tisch legen – 20 Prozent des Kaufpreises. Dieses Geld ist weg. Rechnet man es auf die 48 Monate um, sind es CHF 145.40 pro Monat, die in der Werbung fehlen.',
     fakt:'Ohne Sonderzahlung wäre die Rate rund <b>CHF 448.–</b> statt 299. Die tiefe Rate ist erkauft.',
     q:'Woher nimmt eine 19-jährige Person CHF 6’980.– für die Sonderzahlung?' },
 
@@ -440,7 +448,7 @@ var SCHRITTE = [
 
   { was:'Verkehrssteuer',         fr: 291/12,                       pos:[6,63],
     auge:'Schritt 4 von 7', titel:'Verkehrssteuer Kanton Aargau',
-    text:'Jedes Jahr im Frühling kommt die Rechnung vom Strassenverkehrsamt. Seit dem 1. Januar 2026 rechnet der Aargau technologieneutral: nach Gewicht und nach Leistung, nicht mehr nach Hubraum.',
+    text:'Die Rechnung vom Strassenverkehrsamt wird jeweils im November für das folgende Jahr erstellt und ist bis Ende Januar zu bezahlen. Seit dem 1. Januar 2026 rechnet der Aargau technologieneutral: nach Gewicht und nach Leistung, nicht mehr nach Hubraum.',
     fakt:'Offizielles Beispiel des Kantons: 2’120 kg und 110 kW ergeben <b>CHF 291.– im Jahr</b>. Elektroautos bekommen 20 % Abzug beim Gewicht und 30 % bei der Leistung.',
     q:'Weshalb besteuert der Kanton neu Gewicht und Leistung statt Hubraum?' },
 
@@ -453,20 +461,20 @@ var SCHRITTE = [
   { was:'Treibstoff',             fr: treibstoffMt,                 pos:[64,64],
     auge:'Schritt 6 von 7', titel:'Treibstoff',
     text:'10’000 Kilometer im Jahr bei 6 Litern auf 100 Kilometer sind 600 Liter. Bei CHF 1.97 pro Liter macht das CHF 1’182.– im Jahr – und die Preise schwanken.',
-    fakt:'Benzin 95 kostet aktuell <b>CHF 1.97</b> pro Liter, Diesel <b>CHF 2.22</b>. Haushaltsstrom liegt bei <b>27,7 Rappen</b> pro Kilowattstunde.',
+    fakt:'Benzin 95 kostete im August 2026 <b>CHF 1.97</b> pro Liter, Diesel <b>CHF 2.22</b>. Haushaltsstrom liegt 2026 bei <b>27,7 Rappen</b> pro Kilowattstunde.',
     q:'Wie viel würde dasselbe Auto als Elektroauto an Energie kosten?' },
 
   { was:'Mehrkilometer',          fr: mehrkmMt,                     pos:[34,82], art:'rot',
     auge:'Schritt 7 von 7', titel:'Die Kilometerfalle',
     text:'Im Vertrag stehen 10’000 Kilometer pro Jahr. Wer pendelt, Kollegen besucht und in die Ferien fährt, kommt schnell auf 15’000. Jeder Kilometer darüber wird bei der Rückgabe nachverrechnet – und zwar auf einen Schlag.',
-    fakt:'Die Ansätze reichen von 5 bis fast 40 Rappen pro Kilometer. Hier gerechnet mit <b>25 Rappen</b>: 5’000 Mehrkilometer pro Jahr kosten über vier Jahre <b>CHF 5’000.–</b>.',
-    q:'Wie viele Kilometer fährst du realistisch in einem Jahr?' }
+    fakt:'Die Ansätze reichen von 5 bis fast 40 Rappen pro Kilometer. Hier gerechnet mit <b>25 Rappen</b>: 5’000 Mehrkilometer pro Jahr kosten über vier Jahre <b>CHF 5’000.–</b>. Dazu kommt der Treibstoff für die zusätzlichen Kilometer, rund CHF 49.– im Monat.',
+    q:'Wie viele Kilometer fahren Sie realistisch in einem Jahr?' }
 ];
 
 var ANFANG = {
   auge:'Die Werbung',
   titel:'CHF 299.– pro Monat',
-  text:'Ein Neuwagen für CHF 34’900.–, und unten am Plakat steht klein: «Leasing ab CHF 299.– im Monat». Das sind etwa zwei Abende Ausgang. Klingt machbar. Klicken Sie auf «Weiter» – mit jedem Schritt geht im Showroom ein Licht an, und es kommt eine Zahl dazu, die auf dem Plakat nicht steht.',
+  text:'Ein Neuwagen für CHF 34’900.–, und unten am Plakat steht klein: «Leasing ab CHF 299.– im Monat». Das klingt machbar. Klicken Sie auf «Weiter» – mit jedem Schritt geht im Showroom ein Licht an, und es kommt eine Zahl dazu, die auf dem Plakat nicht steht.',
   fakt:'Nach sieben Schritten wissen Sie, was das Auto <b>wirklich</b> pro Monat kostet.',
   q:'Was schätzen Sie: Wie viel kostet dieses Auto tatsächlich pro Monat?'
 };
@@ -474,27 +482,27 @@ var ANFANG = {
 var SCHLUSS = {
   auge:'Ergebnis',
   titel:'Aus CHF 299.– werden CHF 971.–',
-  text:'Wer die vereinbarten 10’000 Kilometer einhält, zahlt CHF 867.15 im Monat. Wer wie die meisten 15’000 fährt, CHF 971.35. Das ist mehr als das Dreifache der beworbenen Rate – und über die ganze Laufzeit sind es CHF 53’600.–, Sonderzahlung eingerechnet.',
-  fakt:'Wichtig: Keine dieser Zahlen ist unfair oder versteckt. Sie stehen alle im Vertrag. Sie stehen nur nicht <b>auf dem Plakat</b>.',
+  text:'Wer die vereinbarten 10’000 Kilometer einhält, zahlt CHF 867.15 im Monat. Wer 15’000 fährt, wie es viele tun, zahlt CHF 971.35, den zusätzlichen Treibstoff noch nicht gerechnet. Das ist mehr als das Dreifache der beworbenen Rate – und über die ganze Laufzeit sind es rund CHF 46’600.–, Sonderzahlung eingerechnet.',
+  fakt:'Wichtig: Keine dieser Zahlen ist unfair oder versteckt. Sonderzahlung, Kilometer und Pflichten stehen im Vertrag; Versicherung, Steuer und Treibstoff kommen bei jedem Auto dazu. Sie stehen nur nicht <b>auf dem Plakat</b>.',
   q:'Bei welchem Nettolohn könnten Sie sich CHF 900.– im Monat für ein Auto leisten?'
 };
 
 /* --- Warnkarten --- */
 var WARNKARTEN = [
-  { sym:'🚗', titel:'Das Auto gehört dir nicht', art:'warn',
-    text:'Eigentümerin bleibt während der ganzen Laufzeit die Leasinggesellschaft. Im Fahrzeugausweis stehst du nur als Halter oder Halterin – zusammen mit dem Sperrvermerk Code 178, «Halterwechsel verboten».',
+  { sym:'🚗', titel:'Das Auto gehört Ihnen nicht', art:'warn',
+    text:'Eigentümerin bleibt während der ganzen Laufzeit die Leasinggesellschaft. Im Fahrzeugausweis stehen Sie nur als Halter oder Halterin – zusammen mit dem Sperrvermerk Code 178, «Halterwechsel verboten».',
     zahl:'Code 178 im Fahrzeugausweis' },
   { sym:'🛣️', titel:'Mehr Kilometer gefahren', art:'warn',
-    text:'Jeder Kilometer über der vereinbarten Zahl wird bei der Rückgabe nachverrechnet. Die Ansätze reichen von 5 bis fast 40 Rappen. Ein realer Fall aus dem Kassensturz: 12’000 Mehrkilometer.',
-    zahl:'über CHF 5’000.– nachgezahlt' },
+    text:'Jeder Kilometer über der vereinbarten Zahl wird bei der Rückgabe nachverrechnet. Die Ansätze liegen meist zwischen 5 und 40 Rappen. Ein realer Fall aus dem Kassensturz (2014): 12’000 Mehrkilometer.',
+    zahl:'rund CHF 5’000.– nachgezahlt' },
   { sym:'💸', titel:'Rate nicht mehr bezahlbar', art:'warn',
-    text:'Aussteigen geht – aber teuer. Bei vorzeitiger Rückgabe werden alle bisherigen Raten rückwirkend zum höheren Satz der kürzeren Laufzeit neu berechnet. Im Kassensturz-Fall wurde ein Auto nach gut einem statt vier Jahren zurückgegeben.',
+    text:'Aussteigen geht – aber teuer. Bei vorzeitiger Rückgabe werden alle bisherigen Raten rückwirkend zum höheren Satz der kürzeren Laufzeit neu berechnet. In einem Kassensturz-Fall von 2014 wurde ein Auto nach gut einem statt vier Jahren zurückgegeben.',
     zahl:'CHF 9’766.30 Schlussrechnung' },
   { sym:'🩹', titel:'Kratzer bei der Rückgabe', art:'warn',
     text:'Bei der Rückgabe wird das Fahrzeug protokolliert. Normale Gebrauchsspuren sind in Ordnung, alles darüber wird verrechnet – Dellen, Kratzer, Steinschläge in der Scheibe, Brandlöcher im Sitz.',
     zahl:'Fotografieren Sie das Auto bei Übernahme' },
   { sym:'🛡️', titel:'Vollkasko ist Pflicht – vertraglich', art:'warn',
-    text:'Gesetzlich vorgeschrieben ist nur die Haftpflicht. Die Vollkasko verlangt der Leasingvertrag, weil das Auto der Gesellschaft gehört. Die Schadenansprüche musst du an sie abtreten.',
+    text:'Gesetzlich vorgeschrieben ist nur die Haftpflicht. Die Vollkasko verlangt der Leasingvertrag, weil das Auto der Gesellschaft gehört. Die Schadenansprüche müssen Sie an sie abtreten.',
     zahl:'grösster Posten nach der Rate' },
   { sym:'🔧', titel:'Service nach Vorschrift', art:'warn',
     text:'Der Vertrag schreibt in der Regel den Service beim Markenvertreter vor, in festen Intervallen. Wer die günstigere Garage nimmt oder einen Service auslässt, riskiert Abzüge bei der Rückgabe.',
@@ -502,30 +510,30 @@ var WARNKARTEN = [
   { sym:'📋', titel:'Der Vertrag wird registriert', art:'warn',
     text:'Jeder Leasingvertrag wird der Zentralstelle für Kreditinformation ZEK gemeldet. Auch ein abgelehnter Antrag wird eingetragen – und bleibt zwei Jahre stehen. Zahlungsrückstände fünf Jahre.',
     zahl:'beeinflusst spätere Kredite' },
-  { sym:'🔞', titel:'Unter 18 geht gar nichts', art:'warn',
+  { sym:'🔞', titel:'Unter 18 nur mit Zustimmung', art:'warn',
     text:'Ein Leasingvertrag ist weder ein unentgeltlicher Vorteil noch ein geringfügiges Alltagsgeschäft. Minderjährige brauchen nach ZGB Artikel 19 zwingend die Zustimmung der gesetzlichen Vertretung.',
     zahl:'ZGB Art. 19' },
   { sym:'✅', titel:'14 Tage Widerrufsrecht', art:'gut',
-    text:'Du kannst den Vertrag innerhalb von 14 Tagen schriftlich widerrufen – ohne Begründung. Der Leasingvertrag muss dich auf dieses Recht hinweisen.',
+    text:'Sie können den Vertrag innerhalb von 14 Tagen schriftlich widerrufen – ohne Begründung. Der Leasingvertrag muss Sie auf dieses Recht hinweisen.',
     zahl:'KKG Art. 16' },
   { sym:'✅', titel:'Höchstzins 10 Prozent', art:'gut',
     text:'Seit dem 1. Januar 2026 darf beim Leasing höchstens ein effektiver Jahreszins von 10 Prozent verlangt werden. Vorher waren es 11 Prozent.',
     zahl:'Verordnung des EJPD' },
   { sym:'✅', titel:'Die Firma muss rechnen', art:'gut',
-    text:'Bevor sie dir ein Leasing gibt, muss die Gesellschaft prüfen, ob du es dir leisten kannst – inklusive Versicherung, Treibstoff und Service. Fehlt diese Prüfung, ist der Vertrag nichtig.',
+    text:'Bevor sie Ihnen ein Leasing gibt, muss die Gesellschaft prüfen, ob Sie die Raten bezahlen können, ohne Ihr Existenzminimum anzutasten. Prüft sie nicht oder nur oberflächlich, verliert sie den Anspruch auf Zinsen und Kosten, bei einem schweren Verstoss auch auf die Kreditsumme.',
     zahl:'KKG Art. 28–32' }
 ];
 
 /* --- Quiz --- */
 var QUIZ = [
-  { grp:'Die Unterschrift-Falle', q:'Jemand bietet dir CHF 400.– pro Monat, wenn du einen Leasingvertrag auf deinen Namen unterschreibst. Das Auto fährt er. Wer schuldet der Leasinggesellschaft die Raten?',
-    opts:['Die Person, die das Auto fährt','Du – du hast unterschrieben','Beide je zur Hälfte'], r:1,
+  { grp:'Die Unterschrift-Falle', q:'Jemand bietet Ihnen CHF 400.– pro Monat, wenn Sie einen Leasingvertrag auf Ihren Namen unterschreiben. Das Auto fährt er. Wer schuldet der Leasinggesellschaft die Raten?',
+    opts:['Die Person, die das Auto fährt','Sie – Sie haben unterschrieben','Beide je zur Hälfte'], r:1,
     fb:'Vertragspartei ist, wer unterschreibt. Wer fährt, spielt für die Leasinggesellschaft keine Rolle.' },
   { grp:'Die Unterschrift-Falle', q:'Mit dem Auto wird zu schnell gefahren und geblitzt. Wer bekommt die Busse?',
-    opts:['Die Person am Steuer, die Polizei ermittelt sie','Du als Halter oder Halterin','Niemand, das Auto gehört ja der Leasinggesellschaft'], r:1,
-    fb:'Die Busse geht an die Halterin oder den Halter – also an die Person im Fahrzeugausweis. Das bist du.' },
-  { grp:'Die Unterschrift-Falle', q:'«Ich habe ja nur meinen Namen gegeben.» Schützt dich das vor Strafverfolgung?',
-    opts:['Ja, du bist eindeutig Opfer','Nein, es können Ermittlungen wegen Veruntreuung laufen','Ja, sofern du das Geld zurückgibst'], r:1,
+    opts:['Die Person am Steuer, die Polizei ermittelt sie','Sie als Halterin oder Halter','Niemand, das Auto gehört ja der Leasinggesellschaft'], r:1,
+    fb:'Die Busse wird der Halterin oder dem Halter zugestellt – also der Person im Fahrzeugausweis. Das sind Sie. Können Sie nicht belegen, wer gefahren ist, bleibt sie an Ihnen hängen.' },
+  { grp:'Die Unterschrift-Falle', q:'«Ich habe ja nur meinen Namen gegeben.» Schützt Sie das vor Strafverfolgung?',
+    opts:['Ja, Sie sind eindeutig Opfer','Nein, es können Ermittlungen wegen Veruntreuung laufen','Ja, sofern Sie das Geld zurückgeben'], r:1,
     fb:'Betroffene sind Opfer und können zugleich beschuldigt werden. Der Name allein ist keine Entlastung.' },
   { grp:'Die Kosten', q:'Die Werbung nennt CHF 299.– pro Monat. Was kostet das Auto tatsächlich pro Monat, wenn Sie die vereinbarten 10’000 km einhalten?',
     opts:['Etwa CHF 400.–','Etwa CHF 870.–','Etwa CHF 1’500.–'], r:1,
@@ -537,39 +545,39 @@ var QUIZ = [
     opts:['Sie senkt die Monatsrate','Sie ist eine Kaution und kommt zurück','Sie ersetzt die Vollkasko'], r:0,
     fb:'Sie drückt die beworbene Rate. Ohne sie wären es rund CHF 448.– statt 299. Zurück kommt sie nicht.' },
   { grp:'Die Verpflichtungen', q:'Wem gehört das Auto während der Leasingdauer?',
-    opts:['Dir, sobald die erste Rate bezahlt ist','Der Leasinggesellschaft','Je zur Hälfte beiden'], r:1,
+    opts:['Ihnen, sobald die erste Rate bezahlt ist','Der Leasinggesellschaft','Je zur Hälfte beiden'], r:1,
     fb:'Eigentümerin bleibt die Leasinggesellschaft. Im Fahrzeugausweis steht Code 178, Halterwechsel verboten.' },
-  { grp:'Die Verpflichtungen', q:'Du fährst 15’000 statt der vereinbarten 10’000 Kilometer pro Jahr. Was passiert?',
+  { grp:'Die Verpflichtungen', q:'Sie fahren 15’000 statt der vereinbarten 10’000 Kilometer pro Jahr. Was passiert?',
     opts:['Nichts, die Zahl ist nur ein Richtwert','Die Mehrkilometer werden bei der Rückgabe verrechnet','Der Vertrag verlängert sich automatisch'], r:1,
     fb:'Bei 25 Rappen pro Kilometer sind das über vier Jahre CHF 5’000.– auf einen Schlag.' },
   { grp:'Die Verpflichtungen', q:'Ist die Vollkasko beim Leasing gesetzlich vorgeschrieben?',
     opts:['Ja, das Strassenverkehrsgesetz verlangt sie','Nein, aber der Leasingvertrag verlangt sie','Nein, sie ist völlig freiwillig'], r:1,
     fb:'Gesetzlich Pflicht ist nur die Haftpflicht. Die Vollkasko verlangt der Vertrag, weil das Auto der Gesellschaft gehört.' },
-  { grp:'Deine Rechte', q:'Wie lange kannst du einen Leasingvertrag widerrufen?',
+  { grp:'Ihre Rechte', q:'Wie lange können Sie einen Leasingvertrag widerrufen?',
     opts:['7 Tage','14 Tage','30 Tage'], r:1,
-    fb:'14 Tage, schriftlich und ohne Begründung. Der Vertrag muss dich darauf hinweisen. KKG Artikel 16.' },
-  { grp:'Deine Rechte', q:'Wie hoch darf der effektive Jahreszins beim Leasing höchstens sein?',
+    fb:'14 Tage, schriftlich und ohne Begründung. Der Vertrag muss Sie darauf hinweisen. KKG Artikel 16.' },
+  { grp:'Ihre Rechte', q:'Wie hoch darf der effektive Jahreszins beim Leasing höchstens sein?',
     opts:['5 Prozent','10 Prozent','15 Prozent'], r:1,
     fb:'Seit dem 1. Januar 2026 sind es 10 Prozent. Davor waren 11 Prozent erlaubt.' },
-  { grp:'Deine Rechte', q:'Du bist 17 und möchtest ein Auto leasen. Geht das?',
+  { grp:'Ihre Rechte', q:'Sie sind 17 und möchten ein Auto leasen. Geht das?',
     opts:['Ja, mit einem eigenen Lohnausweis','Nein, nur mit Zustimmung der Eltern','Ja, ab dem Führerausweis'], r:1,
     fb:'ZGB Artikel 19: Ein Leasingvertrag ist kein geringfügiges Alltagsgeschäft. Ohne Zustimmung ist er unwirksam.' },
-  { grp:'Deine Rechte', q:'Du kannst die Rate nicht mehr zahlen und gibst das Auto vorzeitig zurück. Was gilt?',
-    opts:['Du zahlst nur die bisherigen Raten','Alle Raten werden rückwirkend höher berechnet','Der Vertrag endet ohne Kosten'], r:1,
-    fb:'Genau das macht es teuer. Im Kassensturz-Fall ergab das eine Schlussrechnung von CHF 9’766.30.' }
+  { grp:'Ihre Rechte', q:'Sie können die Rate nicht mehr zahlen und geben das Auto vorzeitig zurück. Was gilt?',
+    opts:['Sie zahlen nur die bisherigen Raten','Alle Raten werden rückwirkend höher berechnet','Der Vertrag endet ohne Kosten'], r:1,
+    fb:'Genau das macht es teuer. In einem Kassensturz-Fall von 2014 ergab das eine Schlussrechnung von CHF 9’766.30.' }
 ];
 
 var FALLE = [
-  ['Die Raten bleibst du schuldig',
-   'Die versprochene monatliche Zahlung hört irgendwann auf. Dann meldet sich die Leasinggesellschaft – bei dir, nicht bei der Person, die fährt. Du hast unterschrieben, du zahlst.',
+  ['Die Raten bleiben Sie schuldig',
+   'Die versprochene monatliche Zahlung hört irgendwann auf. Dann meldet sich die Leasinggesellschaft – bei Ihnen, nicht bei der Person, die fährt. Sie haben unterschrieben, Sie zahlen.',
    'Vertragsrecht / KKG'],
   ['Das Auto ist weg',
-   'Das Fahrzeug verschwindet in der Regel in kriminellen Netzwerken. Zurückgeben kannst du also nichts, die Verpflichtung bleibt trotzdem bestehen.',
+   'Das Fahrzeug verschwindet in der Regel in kriminellen Netzwerken. Zurückgeben können Sie also nichts, die Verpflichtung bleibt trotzdem bestehen.',
    'Polizeiliche Fallbeschreibung'],
   ['Bussen kommen dazu',
-   'Verkehrsdelikte, die mit dem Auto begangen werden, landen bei der Halterin oder dem Halter – also bei dir.',
+   'Verkehrsdelikte, die mit dem Auto begangen werden, landen bei der Halterin oder dem Halter – also bei Ihnen.',
    'SVG / Halterhaftung'],
-  ['Du bist nicht nur Opfer',
+  ['Sie sind nicht nur Opfer',
    'Gegen Betroffene können Ermittlungen wegen Veruntreuung laufen. Wer wissentlich einen Vertrag für Dritte unterschreibt, macht sich unter Umständen selbst strafbar.',
    'StGB Art. 138'],
   ['Wer ist betroffen',
@@ -579,21 +587,22 @@ var FALLE = [
 
 var RECHTE = [
   ['Autoleasing ist ein Konsumkredit','Das Konsumkreditgesetz gilt, wenn es um eine bewegliche Sache für den privaten Gebrauch geht und der Vertrag bei vorzeitiger Auflösung höhere Raten vorsieht. Praktisch alle Privatleasingverträge erfüllen das.','KKG Art. 1 Abs. 2 lit. a'],
-  ['14 Tage Widerruf','Schriftlich, ohne Begründung. Der Vertrag muss dich auf dieses Recht und die Frist hinweisen.','KKG Art. 16'],
+  ['14 Tage Widerruf','Schriftlich, ohne Begründung. Der Vertrag muss Sie auf dieses Recht und die Frist hinweisen.','KKG Art. 16'],
   ['Höchstzins 10 Prozent','Seit 1.1.2026. Für Kreditkarten und Überziehungskredite sind es 12 Prozent.','Verordnung des EJPD über den Höchstzinssatz'],
-  ['Kreditfähigkeitsprüfung','Die Gesellschaft muss prüfen, ob du die Raten aus dem pfändbaren Teil deines Einkommens zahlen kannst – Betriebskosten wie Versicherung, Treibstoff und Service eingerechnet. Fehlt die Prüfung, ist der Vertrag nichtig.','KKG Art. 28–32'],
+  ['Kreditfähigkeitsprüfung','Die Gesellschaft muss prüfen, ob Sie die Raten aus dem pfändbaren Teil Ihres Einkommens zahlen können. Zum geschützten Existenzminimum zählen dabei Mietzins, Steuern und bereits gemeldete Kredite. Prüft sie nicht oder nur oberflächlich, bleibt der Vertrag gültig, aber sie verliert den Anspruch auf Zinsen und Kosten, bei einem schweren Verstoss auch auf die Kreditsumme.','KKG Art. 28–32'],
   ['Vorzeitige Rückgabe','Kündigung jederzeit mit 30 Tagen Frist auf Ende einer dreimonatigen Leasingdauer. Geschuldet ist die rückwirkende Neuberechnung zum höheren Satz – plus Mehrkilometer und Schäden.','KKG Art. 17 Abs. 3'],
-  ['Minderjährige','Ohne Zustimmung der gesetzlichen Vertretung ist der Vertrag unwirksam; erhaltene Leistungen sind zurückzuerstatten.','ZGB Art. 19'],
-  ['Eigentum','Eigentümerin bleibt die Leasinggesellschaft. Du bist Halter oder Halterin; im Fahrzeugausweis steht Code 178, Halterwechsel verboten.','SVG / Fahrzeugausweis'],
+  ['Minderjährige','Ohne Zustimmung der gesetzlichen Vertretung ist der Vertrag unwirksam; erhaltene Leistungen sind zurückzuerstatten.','ZGB Art. 19–19b'],
+  ['Eigentum','Eigentümerin bleibt die Leasinggesellschaft. Sie sind Halter oder Halterin; im Fahrzeugausweis steht Code 178, Halterwechsel verboten.','SVG / Fahrzeugausweis'],
   ['ZEK-Eintrag','Der Vertrag wird der Zentralstelle für Kreditinformation gemeldet. Ein abgelehnter Antrag bleibt 2 Jahre gespeichert, ein Zahlungsrückstand 5 Jahre.','ZEK']
 ];
 
 var QUELLEN = [
-  ['Betrugsmasche «Leasing für Dritte»: Polizei warnt, vor allem junge Erwachsene betroffen; Fälle im Jura, in Genf und Neuenburg','SRF News, 2026','https://www.srf.ch/news/dialog/neue-betrugsmasche-polizei-warnt-vor-leasingfalle-vor-allem-junge-betroffen'],
+  ['Betrugsmasche «Leasing für Dritte»: Polizei warnt, vor allem junge Erwachsene betroffen; Fälle im Jura, in Genf und Neuenburg','SRF News / RTS, 28.8.2026','https://www.srf.ch/news/dialog/neue-betrugsmasche-polizei-warnt-vor-leasingfalle-vor-allem-junge-betroffen'],
   ['Höchstzinssatz Leasing 10 % seit 1.1.2026 (vorher 11 %); 12 % nur für Überziehungs- und Kartenkredite','Verordnung des EJPD über den Höchstzinssatz für Konsumkredite, Art. 1','https://www.admin.ch/de/newnsb/DDMAgqQLfpn8NHgjWIIrt'],
   ['Konsumkreditgesetz: Geltung für Leasing, Widerrufsrecht 14 Tage, Kreditfähigkeitsprüfung, vorzeitige Rückgabe','KKG, SR 221.214.1','https://www.schuldeninfo.ch/files/_documents/stichwoerter/2022-02%20stichwort%20leasing.pdf'],
-  ['Vorzeitige Rückgabe: realer Fall mit Schlussrechnung CHF 9’766.30 (CHF 3’500 Auflösung, über CHF 5’000 für 12’000 Mehrkilometer)','SRF Kassensturz','https://www.srf.ch/sendungen/kassensturz-espresso/konsum-leasing-bei-vorzeitiger-rueckgabe-schnappt-die-schuldenfalle-zu'],
-  ['Verkehrssteuer Aargau seit 1.1.2026 nach Gewicht und Leistung; Beispiel 2’120 kg / 110 kW = CHF 291 pro Jahr','Kanton Aargau','https://www.ag.ch/de/themen/mobilitaet-verkehr/strassenverkehr/steuern-gebuehren/neue-verkehrssteuer-2026'],
+  ['Kreditfähigkeitsprüfung: Folgen bei einem Verstoss (KKG Art. 32). Der Vertrag bleibt bestehen; die Kreditgeberin verliert Zinsen und Kosten, bei schwerem Verstoss auch die Kreditsumme','law.ch','https://law.ch/lawinfo/konsumentenschutz-konsumentenrecht/konsumkreditrecht/kreditfaehigkeitspruefung'],
+  ['Vorzeitige Rückgabe: realer Fall mit Schlussrechnung CHF 9’766.30 (rund CHF 3’500 Auflösung, rund CHF 5’000 für 12’000 Mehrkilometer)','SRF Kassensturz Espresso, 21.11.2014','https://www.srf.ch/sendungen/kassensturz-espresso/konsum-leasing-bei-vorzeitiger-rueckgabe-schnappt-die-schuldenfalle-zu'],
+  ['Verkehrssteuer Aargau seit 1.1.2026 nach Gewicht und Leistung; Beispiel 2’120 kg / 110 kW = CHF 291 pro Jahr; Rechnung jeweils im November für das Folgejahr, zahlbar bis 31. Januar','Kanton Aargau','https://www.ag.ch/de/themen/mobilitaet-verkehr/strassenverkehr/steuern-gebuehren/neue-verkehrssteuer-2026'],
   ['Vollkasko beim Leasing vertraglich verlangt, nicht gesetzlich; Selbstbehalt CHF 1’000 für Junglenkende unter 25','TCS','https://www.tcs.ch/de/testberichte-ratgeber/ratgeber/versicherungen/auto/fahranfaenger.php'],
   ['Kilometerkosten 2026: 74 Rappen pro km, CHF 11’112 pro Jahr; Kaskoprämien +14 %','TCS, Medienmitteilung 6.1.2026','https://www.tcs.ch/assets/docs/presse/2026/250106-medienmitteilung-kilometerkosten.pdf'],
   ['Treibstoffpreise August 2026: Benzin 95 CHF 1.97, Diesel CHF 2.22 pro Liter','TCS','https://www.tcs.ch/de/camping-reisen/reiseinformationen/wissenswertes/fahrkosten-gebuehren/benzinpreise.php'],
@@ -746,7 +755,7 @@ buehne.addEventListener('click', function(){
 var V = { anzahlung:20, monate:48, kmJahr:10000, zins:0.9 };
 
 function restwertVon(preis, monate, kmJahr){
-  var basis = preis * Math.exp(-0.0185 * monate);
+  var basis = preis * Math.exp(-0.018537 * monate);
   var korr  = 1 - Math.max(0, (kmJahr - 10000) / 1000) * 0.008;
   return Math.max(preis * 0.12, basis * korr);
 }
@@ -782,20 +791,20 @@ function vergleichZeichnen(){
        '<div><dt>Kaufpreis</dt><dd>' + frGanz(AUTO.preis) + '</dd></div>' +
        '<div><dt>Wert nach ' + jahre + ' Jahren</dt><dd>' + frGanz(rw) + '</dd></div>' +
        '<div><dt>Wertverlust</dt><dd>' + frGanz(kaufVerlust) + '</dd></div>' +
-       '<div><dt>Auto danach</dt><dd>gehört dir</dd></div>' +
+       '<div><dt>Auto danach</dt><dd>gehört Ihnen</dd></div>' +
        '</dl><div class="gross">CHF ' + frGanz(kaufVerlust) + '</div></div>';
   h += '</div>';
 
   if (Math.abs(unterschied) < 1200){
     h += '<div class="urteil gleich">Bei diesem Zins kostet Leasen <b>etwa gleich viel</b> wie Kaufen – der Unterschied beträgt nur CHF ' +
-         frGanz(Math.abs(unterschied)) + '. Der Haken liegt woanders: Beim Kauf haben Sie am Schluss ein Auto im Wert von CHF ' +
-         frGanz(rw) + ', beim Leasing nichts. Dafür brauchen Sie beim Kauf CHF ' + frGanz(AUTO.preis) + ' sofort.</div>';
+         frGanz(Math.abs(unterschied)) + '. Der Restwert des gekauften Autos von CHF ' +
+         frGanz(rw) + ' ist dabei schon eingerechnet. Der eigentliche Unterschied: Beim Kauf brauchen Sie CHF ' + frGanz(AUTO.preis) + ' sofort, beim Leasing zahlen Sie in Raten und sind dafür an den Vertrag gebunden.</div>';
   } else if (unterschied > 0){
-    h += '<div class="urteil teuer">Leasen kostet hier <b>CHF ' + frGanz(unterschied) + ' mehr</b> als Kaufen – und am Schluss haben Sie kein Auto. ' +
+    h += '<div class="urteil teuer">Leasen kostet hier <b>CHF ' + frGanz(unterschied) + ' mehr</b> als Kaufen. Der Restwert des gekauften Autos ist dabei schon eingerechnet. ' +
          'Bei ' + V.zins.toFixed(1).replace('.', ',') + ' % Zins zahlen Sie den Preis für die Bequemlichkeit, nicht CHF ' + frGanz(AUTO.preis) + ' auf einmal aufbringen zu müssen.</div>';
   } else {
     h += '<div class="urteil gleich">In dieser Konstellation ist Leasen sogar <b>CHF ' + frGanz(-unterschied) + ' günstiger</b> als Kaufen. ' +
-         'Das kommt bei Aktionszinsen vor. Beachten Sie aber: Das Auto gehört Ihnen am Schluss trotzdem nicht.</div>';
+         'Das kommt bei Aktionszinsen vor. Der Restwert des gekauften Autos ist dabei schon eingerechnet. Gebunden sind Sie beim Leasing trotzdem: an Kilometer, Service und Laufzeit.</div>';
   }
   h += '<div class="fakt" style="margin-top:12px">Versicherung, Steuer, Service und Treibstoff fallen in <b>beiden</b> Fällen an – rund CHF ' +
        fr((KOSTEN.vollkaskoJahr + KOSTEN.steuerJahr + KOSTEN.serviceJahr + V.kmJahr * KOSTEN.verbrauch / 100 * KOSTEN.benzin) / 12) +
@@ -808,7 +817,7 @@ function vergleichZeichnen(){
   h += '<div class="regler"><label>Kilometer pro Jahr <span class="wert" id="w-km">' + frGanz(V.kmJahr) + ' km</span></label>' +
        '<input type="range" id="r-km" min="5000" max="30000" step="2500" value="' + V.kmJahr + '"><div class="hinweis">Mehr Kilometer drücken den Restwert – und damit steigt die Rate.</div></div>';
   h += '<div class="regler"><label>Effektiver Jahreszins <span class="wert" id="w-zins">' + V.zins.toFixed(1).replace('.', ',') + ' %</span></label>' +
-       '<input type="range" id="r-zins" min="0" max="10" step="0.1" value="' + V.zins + '"><div class="hinweis">0.9 % ist ein Aktionszins. Erlaubt sind höchstens 10 %. Schieben Sie ihn hoch.</div></div>';
+       '<input type="range" id="r-zins" min="0" max="10" step="0.1" value="' + V.zins + '"><div class="hinweis">0,9 % ist ein Aktionszins. Erlaubt sind höchstens 10 %. Schieben Sie ihn hoch.</div></div>';
 
   pInhalt.innerHTML = h;
 
@@ -889,20 +898,20 @@ function setzeBereich(b){
       auge:'Leasen oder kaufen',
       titel:'Dasselbe Auto, zwei Wege',
       text:'Links leasen, rechts bar kaufen – derselbe Wagen für CHF 34’900.–. Verschieben Sie Sonderzahlung, Laufzeit, Kilometer und Zins und schauen Sie zu, wie sich das Verhältnis dreht. Der spannendste Regler ist der letzte.',
-      fakt:'Beim <b>Aktionszins von 0.9 %</b> kostet Leasen etwa gleich viel wie Kaufen. Ab rund <b>3 %</b> kippt es deutlich.',
+      fakt:'Beim <b>Aktionszins von 0,9 %</b> kostet Leasen etwa gleich viel wie Kaufen. Ab rund <b>3 %</b> kippt es deutlich.',
       q:'Warum bieten Autohäuser überhaupt Aktionszinsen unter 1 Prozent an?'
     });
     vergleichZeichnen();
   } else {
-    tippEl.textContent = 'Rot: Verpflichtungen · Grün: deine Rechte';
+    tippEl.textContent = 'Rot: Verpflichtungen · Grün: Ihre Rechte';
     zeigeText({
       auge:'Was viele vergessen',
       titel:'Es geht nicht nur ums Geld',
-      text:'Ein Leasingvertrag bindet dich vier Jahre lang. In dieser Zeit gehört das Auto nicht dir, du darfst nicht beliebig viel fahren, nicht in jede Garage, und aussteigen ist teuer. Die roten Karten zeigen die Verpflichtungen, die grünen deine Rechte.',
+      text:'Ein Leasingvertrag bindet Sie vier Jahre lang. In dieser Zeit gehört das Auto nicht Ihnen, Sie dürfen nicht beliebig viel fahren, nicht in jede Garage, und aussteigen ist teuer. Die roten Karten zeigen die Verpflichtungen, die grünen Ihre Rechte.',
       fakt:'Und trotzdem: Leasing ist nicht per se schlecht. Es ist <b>planbar</b> – wenn man weiss, worauf man sich einlässt.',
       q:'Welche der elf Karten hat Sie am meisten überrascht?'
     });
-    pInhalt.innerHTML = '<div class="urteil gleich">Merksatz für die Prüfung: <b>Leasing kann planbar sein – entscheidend ist, dass du die Gesamtkosten und die Verpflichtungen kennst.</b></div>';
+    pInhalt.innerHTML = '<div class="urteil gleich">Merksatz für die Prüfung: <b>Leasing kann planbar sein – entscheidend ist, dass Sie die Gesamtkosten und die Verpflichtungen kennen.</b></div>';
     kartenBauen();
   }
   kopfhoeheSetzen();
@@ -936,7 +945,7 @@ rechteTab.innerHTML = '<tr><th>Thema</th><th>Was gilt</th><th>Grundlage</th></tr
   RECHTE.map(function(r){ return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }).join('');
 
 var falleTab = document.getElementById('fallentabelle');
-falleTab.innerHTML = '<tr><th>Was passiert</th><th>Warum es dich trifft</th><th>Grundlage</th></tr>' +
+falleTab.innerHTML = '<tr><th>Was passiert</th><th>Warum es Sie trifft</th><th>Grundlage</th></tr>' +
   FALLE.map(function(r){ return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }).join('');
 
 var quellenListe = document.getElementById('quellenliste');
