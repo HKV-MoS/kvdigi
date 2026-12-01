@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zusammenleben und Recht, Teil 1 · Training II</title>
+<style>
+:root{
+  --bg:#eef2f1; --surface:#ffffff; --ink:#17302b; --muted:#5b6e69; --line:#d4dedb;
+  --brand:#0b3d36; --brand-soft:#e3eeeb; --ok:#1f7a4d; --ok-soft:#e2f3ea; --bad:#b03a2e; --bad-soft:#f8e4e1;
+  --mid:#9a6b00; --mid-soft:#fbf0d6;
+  --f:"Aptos","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#101716; --surface:#18211f; --ink:#e3ece9; --muted:#9bb0aa; --line:#2c3a37;
+  --brand:#7fc4b6; --brand-soft:#1f2e2b; --ok:#6fd19c; --ok-soft:#163327; --bad:#f08a7e; --bad-soft:#3a1f1c;
+  --mid:#e8c46a; --mid-soft:#352c14; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.5}
+.wrap{padding:24px 16px 48px;display:flex;justify-content:center}
+.karte{background:var(--surface);max-width:960px;width:100%;border-radius:14px;box-shadow:0 2px 14px rgba(0,0,0,.07);padding:24px 28px 20px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header img{height:34px}
+@media (prefers-color-scheme: dark){header img{filter:brightness(0) invert(1)}}
+h1{font-size:24px;margin:0 0 2px;line-height:1.2}
+.sub{color:var(--muted);margin:0;font-size:15px}
+.stand{margin:14px 0 4px}
+.balken{height:10px;background:var(--brand-soft);border-radius:6px;overflow:hidden}
+.balken i{display:block;height:100%;width:0;background:var(--brand);transition:width .4s}
+.stand small{color:var(--muted)}
+.filter{display:flex;flex-wrap:wrap;gap:6px 14px;margin:14px 0 10px;align-items:center}
+.filter .gr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.filter b{font-size:13px;color:var(--muted);font-weight:600;margin-right:2px}
+.chip{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:20px;padding:4px 12px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--surface);font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:5px;margin:6px 0 4px}
+.kachel{font:inherit;font-size:13px;font-variant-numeric:tabular-nums;height:32px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--muted);cursor:pointer;padding:0}
+.kachel.r{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:600}
+.kachel.f{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);font-weight:600}
+.kachel.x{background:var(--mid-soft);border-color:var(--mid);color:var(--mid);font-weight:600}
+.kachel.akt{outline:3px solid var(--brand);outline-offset:1px;color:var(--ink)}
+.legende{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 14px}
+.legende i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid var(--line)}
+.legende .r{background:var(--ok-soft);border-color:var(--ok)}.legende .x{background:var(--mid-soft);border-color:var(--mid)}.legende .f{background:var(--bad-soft);border-color:var(--bad)}
+.aufgabe{border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.kopf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.kopf strong{margin-right:6px}
+.marke{font-size:12.5px;border-radius:6px;padding:2px 8px;background:var(--brand-soft);color:var(--brand);font-weight:600}
+.marke.lv1{background:var(--ok-soft);color:var(--ok)}.marke.lv2{background:var(--mid-soft);color:var(--mid)}.marke.lv3{background:var(--bad-soft);color:var(--bad)}
+.frage{font-size:17px;margin:0 0 14px}
+.rf{display:flex;gap:10px;flex-wrap:wrap}
+.wahl{font:inherit;font-weight:600;min-width:120px;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:10px 16px;cursor:pointer}
+.wahl[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+.zeile{display:flex;gap:8px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding:8px 0}
+.zeile:first-child{border-top:0}
+.zeile .t{flex:1 1 260px}
+.zeile .k{display:flex;gap:5px;flex-wrap:wrap}
+.zeile .k button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:5px 9px;cursor:pointer;text-align:left}
+.zeile .k button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--surface);font-weight:600}
+.reihe{list-style:none;margin:0;padding:0;counter-reset:n}
+.reihe li{counter-increment:n;display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:7px 10px;margin-bottom:6px;background:var(--surface)}
+.reihe li::before{content:counter(n) ".";color:var(--muted);font-weight:600;min-width:22px}
+.reihe li span{flex:1}
+.reihe button{font:inherit;width:36px;height:32px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);cursor:pointer}
+.reihe button:disabled{opacity:.35;cursor:default}
+.feld{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.feld label{flex:1 1 220px}
+.feld input{font:inherit;width:150px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--bg);color:var(--ink);text-align:right}
+.feld .e{min-width:46px;color:var(--muted)}
+.knoepfe{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.btn{font:inherit;font-weight:600;font-size:15px;border-radius:9px;padding:8px 14px;cursor:pointer;border:1px solid var(--brand);background:var(--surface);color:var(--brand)}
+.btn.voll{background:var(--brand);color:var(--surface)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn.leise{border-color:var(--line);color:var(--muted);font-weight:500}
+.fb{display:none;margin-top:12px;border-radius:8px;padding:8px 12px}
+.fb.zeig{display:block}.fb.gut{background:var(--ok-soft)}.fb.schlecht{background:var(--bad-soft)}
+.loes{display:none;margin-top:12px;background:var(--bg);border-left:4px solid var(--brand);border-radius:6px;padding:10px 14px}
+.loes.zeig{display:block}
+.loes h3{font-size:15px;margin:0 0 6px;color:var(--brand)}
+.loes ul,.loes ol{margin:0 0 8px;padding-left:22px}
+.loes p{margin:0}
+.loes .zu b{font-weight:600}
+.blaettern{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
+footer{margin-top:18px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+body.eingebettet .wrap{padding:0}
+body.eingebettet .karte{max-width:none;border-radius:0;box-shadow:none;padding:16px 18px}
+@media (max-width:520px){.karte{padding:18px 14px}.wahl{flex:1}.feld input{width:120px}}
+
+.pdfpanel{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:10px 0 0;padding:10px 14px;border:1px solid var(--line);border-radius:6px}
+.pdfpanel[hidden],.pdfhinweis[hidden],#pdflink[hidden]{display:none}
+.pdfpanel input{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:4px;min-width:200px;flex:1 1 200px;max-width:320px}
+.pdfpanel small{flex-basis:100%;font-size:12px;opacity:.75}
+.pdfpanel a{font-size:13px}
+.pdfhinweis{margin:10px 0 0;padding:8px 12px;border-radius:6px;background:#FBF3DC;color:#3a2f00;font-size:14px}
+#pdfkopf{display:none}
+.pdfpanel input{background:var(--bg);color:var(--ink)}
+.pdfhinweis{background:var(--mid-soft);color:var(--ink)}
+#druck{display:none;margin-top:14px}
+#druck h2{font-size:17px;margin:16px 0 6px}
+#druck .dk{border:1px solid var(--line);border-radius:8px;padding:8px 12px;line-height:1.55}
+#druck table{border-collapse:collapse;width:100%;margin:4px 0 6px;font-size:14px}
+#druck th,#druck td{border:1px solid var(--line);padding:4px 8px;text-align:center}
+#druck th:first-child,#druck td:first-child{text-align:left}
+#druck .gitter{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;font-size:13px;font-variant-numeric:tabular-nums}
+#druck .gitter span{border:1px solid var(--line);border-radius:5px;padding:3px 4px;text-align:center;white-space:nowrap}
+#druck .leg{font-size:12.5px;color:var(--muted);margin:0 0 6px}
+body.nurpdf #druck{display:block}
+body.nurpdf .stand,body.nurpdf .filter,body.nurpdf .kacheln,body.nurpdf .legende,body.nurpdf .aufgabe,body.nurpdf #reset,body.nurpdf #speicher,body.nurpdf #pdfbtn{display:none}
+@media print{
+  body{background:#fff}
+  .wrap{padding:0}.karte{box-shadow:none;max-width:none;padding:0}
+  .stand,.filter,.kacheln,.legende,.aufgabe,footer,.pdfpanel,.pdfhinweis{display:none!important}
+  #druck{display:block;margin-top:8px}
+  #druck h2{font-size:14px;margin:10px 0 4px}
+  #druck table{font-size:12px}#druck th,#druck td{padding:2px 6px}
+  #druck .gitter{font-size:11.5px;gap:3px}#druck .gitter span{padding:1px 3px}
+  #druck .dk{font-size:13px;padding:6px 10px}
+  h1{font-size:20px}header img{height:28px}
+  #druck .gitter span,#druck tr{break-inside:avoid}
+}
+.mc{display:flex;flex-direction:column;gap:8px}
+.mc .wahl{flex:none;min-width:0;text-align:left;font-weight:500}
+.rech{margin:-4px 0 14px;padding:8px 12px;border:1px dashed var(--line);border-radius:8px;background:var(--brand-soft);font-size:14.5px;overflow-wrap:anywhere}
+.rech a{color:var(--brand);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="karte">
+<header>
+  <div>
+    <h1>Zusammenleben und Recht, Teil 1 · Training II</h1>
+    <p class="sub">100 Zusatzaufgaben für die Prüfung · knifflige Fälle, Ausgefallenes und Recherche im Internet</p>
+  </div>
+  <img src="hkv_logo.png" alt="HKV Aarau">
+</header>
+
+<div class="stand">
+  <div class="balken"><i id="balken"></i></div>
+  <small id="standtext" aria-live="polite"></small>
+</div>
+
+<div class="filter">
+  <div class="gr" id="fStufe"><b>Art</b></div>
+  <div class="gr" id="fStation"><b>Station</b></div>
+</div>
+<div class="kacheln" id="kacheln"></div>
+<p class="legende"><span><i class="r"></i>auf Anhieb richtig</span><span><i class="x"></i>später oder mit Lösung richtig</span><span><i class="f"></i>noch falsch</span><span><i></i>offen</span></p>
+
+<div class="aufgabe" id="aufgabe"></div>
+
+<footer>
+  <span id="speicher">Ihr Stand bleibt in diesem Browser gespeichert. Die Lösung lässt sich jeweils nach 60 Sekunden öffnen. Bei den Rechercheaufgaben dürfen und sollen Sie das Internet benutzen.</span>
+  <span><button class="btn" id="pdfbtn" type="button">Als PDF speichern</button> <button class="btn leise" id="reset" type="button">Alles zurücksetzen</button></span>
+</footer>
+<div class="pdfpanel" id="pdfpanel" hidden>
+  <label for="pdfname">Ihr Name für das PDF</label>
+  <input id="pdfname" type="text" maxlength="60" autocomplete="off">
+  <button type="button" id="pdfgo">PDF erstellen</button>
+  <a id="pdflink" target="_blank" rel="noopener" hidden>Öffnet sich kein Druckfenster? Hier in eigenem Tab öffnen</a>
+  <small>Wählen Sie im Druckfenster «Als PDF sichern». Ihr Name bleibt auf diesem Gerät.</small>
+</div>
+<p class="pdfhinweis" id="pdfhinweis" hidden></p>
+<div id="druck"></div>
+</div></div>
+
+<script>
+(function(){
+"use strict";
+if (window.self !== window.top) document.body.classList.add("eingebettet");
+var T = [{"id":"k01","lv":1,"st":1,"typ":"mc","q":"Jana und Miro leben seit neun Jahren unverheiratet zusammen. Miro verunfallt tödlich. Ein Testament gibt es nicht, Kinder hat er keine. Er hinterlässt seine Eltern und einen Bruder. Wer erbt?","opts":["Die Eltern erben; Jana erhält nichts.","Jana erbt die Hälfte, die Eltern die andere Hälfte.","Jana erbt alles, weil sie am längsten mit ihm zusammengelebt hat.","Der Kanton erbt, weil Miro nicht verheiratet war."],"ans":0,"lo":"Ohne Testament oder Erbvertrag erbt die Konkubinatspartnerin nichts, egal wie lange das Paar zusammengelebt hat. Es erben die gesetzlichen Erben: Weil Miro keine Kinder hat, sind das seine Eltern. Der Bruder käme erst zum Zug, wenn ein Elternteil schon gestorben wäre."},{"id":"k02","lv":1,"st":1,"typ":"re","q":"Noa und Fabio leben im Konkubinat und kaufen ein Auto für CHF 18’000. Noa bezahlt CHF 12’000, Fabio CHF 6’000. Sie halten schriftlich fest, dass ihnen das Auto im Verhältnis ihrer Zahlungen gehört. Bei der Trennung ist das Auto noch CHF 9’000 wert. Fabio behält es. Wie viel zahlt er Noa aus?","felder":[["Fabio zahlt an Noa",6000,"CHF"]],"lo":"Noa hat 12’000 von 18’000 bezahlt, ihr gehören also zwei Drittel des Autos. Zwei Drittel des heutigen Werts: 9’000 × 2/3 = CHF 6’000. Massgebend ist der Wert bei der Trennung, nicht der Kaufpreis."},{"id":"k03","lv":1,"st":1,"typ":"zu","q":"Die Partnerin oder der Partner stirbt. Was erhält die überlebende Person nur in der Ehe von Gesetzes wegen, und was kann auch ein Konkubinatspaar erreichen, wenn es vorgesorgt hat?","kat":["Von Gesetzes wegen nur in der Ehe","Im Konkubinat möglich, wenn das Paar vorgesorgt hat"],"items":[["Witwen- oder Witwerrente der AHV",0],["Gesetzlicher Erbteil mit Pflichtteil",0],["Erbschaft dank einem Testament",1],["Kapital aus der Säule 3a dank einer Begünstigung",1],["Leistung der Pensionskasse, wenn das Reglement sie vorsieht und die Person gemeldet ist",1]],"lo":"Eine Rente der AHV und ein gesetzliches Erbrecht mit Pflichtteil hat die Partnerin oder der Partner nur in der Ehe. Ein Konkubinatspaar muss selbst handeln: Testament oder Erbvertrag, Begünstigung in der Säule 3a und Anmeldung bei der Pensionskasse, falls deren Reglement Leistungen an Lebenspartner vorsieht."},{"id":"k04","lv":1,"st":1,"typ":"rf","q":"Ein Konkubinatspaar hat den Mietvertrag gemeinsam unterschrieben. Zieht eine Person aus und bezahlt nichts mehr, kann der Vermieter die ganze Miete von der anderen verlangen.","ans":"R","lo":"Wer gemeinsam mietet, haftet in der Regel solidarisch: Der Vermieter kann die ganze Miete von jeder der beiden Personen verlangen. Der Vorteil des gemeinsamen Vertrags: Beide haben ein eigenes Recht an der Wohnung."},{"id":"k05","lv":1,"st":1,"typ":"mc","q":"Selma und Ruedi leben im Konkubinat und haben eine Tochter. Ruedi hat sie beim Zivilstandsamt anerkannt. Eine gemeinsame Erklärung zur elterlichen Sorge haben die beiden nie abgegeben. Nun muss die Tochter operiert werden, und die Eltern sind sich nicht einig. Wer entscheidet?","opts":["Beide gemeinsam, weil Ruedi das Kind anerkannt hat.","Selma, weil sie die elterliche Sorge allein hat.","Ruedi, weil er als Vater das letzte Wort hat.","Der Kinderarzt, weil die Eltern nicht verheiratet sind."],"ans":1,"lo":"Die Anerkennung macht Ruedi rechtlich zum Vater, bringt ihm aber nicht die elterliche Sorge. Die gemeinsame elterliche Sorge entsteht bei unverheirateten Eltern erst mit der gemeinsamen Erklärung. Bis dahin hat die Mutter sie allein."},{"id":"k06","lv":1,"st":1,"typ":"re","q":"Im Konkubinatsvertrag von Aline und Jon steht: «Miete und Nebenkosten von zusammen CHF 2’100 pro Monat teilen wir im Verhältnis unserer Nettolöhne.» Aline verdient CHF 5’600, Jon CHF 2’800. Wie viel bezahlt jede Person?","felder":[["Aline bezahlt",1400,"CHF"],["Jon bezahlt",700,"CHF"]],"lo":"Die Löhne stehen im Verhältnis 2 : 1 (5’600 : 2’800). Aline trägt zwei Drittel, Jon einen Drittel: 2’100 × 2/3 = CHF 1’400 und 2’100 × 1/3 = CHF 700."},{"id":"k07","lv":1,"st":1,"typ":"rf","q":"Elif hat jahrelang unentgeltlich im Geschäft ihres Konkubinatspartners Dario mitgearbeitet. Nach der Trennung hat sie von Gesetzes wegen Anspruch auf die Hälfte seines Geschäftsvermögens.","ans":"F","lo":"Im Konkubinat gibt es kein Güterrecht und damit keine hälftige Teilung. Elif kann höchstens Ansprüche aus einem Vertrag geltend machen, zum Beispiel aus einem Arbeitsvertrag oder aus einer einfachen Gesellschaft, und muss sie beweisen. Darum gehört so etwas in den Konkubinatsvertrag."},{"id":"k08","lv":1,"st":1,"typ":"rf","q":"Karin zieht zu ihrem Freund in dessen Eigentumswohnung und zahlt ihm jeden Monat CHF 800 an die Wohnkosten. Nach sechs Jahren trennen sich die beiden. Wegen ihrer Zahlungen gehört Karin jetzt ein Teil der Wohnung.","ans":"F","lo":"Beiträge an die Wohnkosten machen niemanden zur Miteigentümerin. Die Wohnung gehört weiterhin allein dem Freund, der als Eigentümer eingetragen ist. Was mit solchen Zahlungen bei einer Trennung geschehen soll, regelt das Paar am besten im Konkubinatsvertrag."},{"id":"a01","lv":2,"st":1,"typ":"zu","q":"Stammtisch-Weisheiten zum Konkubinat: Stimmt das, oder ist es ein Mythos?","kat":["Stimmt","Mythos"],"items":[["«Nach fünf Jahren Zusammenleben gilt man automatisch als verheiratet.»",1],["«Wenn wir ein gemeinsames Kind haben, erbt mein Partner auch ohne Testament von mir.»",1],["«Für das gemeinsame Kind ist Unterhalt geschuldet, auch wenn die Eltern nie verheiratet waren.»",0],["«Die AHV zahlt meiner Konkubinatspartnerin keine Witwenrente.»",0],["«Im Spital darf mein Konkubinatspartner auf keinen Fall für mich entscheiden.»",1]],"lo":"Ein Konkubinat wird nie von selbst zur Ehe, und ein gemeinsames Kind macht den Partner nicht zum Erben. Unterhalt für das Kind ist dagegen immer geschuldet, und die AHV kennt keine Rente für Konkubinatspartner. Im Spital kann der Partner entscheiden, wenn er mit der Person einen gemeinsamen Haushalt führt und ihr regelmässig Beistand leistet (Art. 378 ZGB)."},{"id":"a02","lv":2,"st":1,"typ":"mc","q":"Das Gesetz regelt das Konkubinat nicht. Wenn sich ein Paar über ein gemeinsames Vorhaben streitet, zum Beispiel über ein gemeinsam geführtes Café, greifen die Gerichte deshalb oft zu Regeln aus einem ganz anderen Rechtsgebiet. Zu welchen?","opts":["Zum Mietrecht, weil das Paar zusammen wohnt.","Zum Güterrecht der Ehe, das sinngemäss angewendet wird.","Zu den Regeln über die einfache Gesellschaft im Obligationenrecht.","Zum Erbrecht, weil es um Vermögen geht."],"ans":2,"lo":"Verfolgen zwei Personen gemeinsam einen Zweck mit gemeinsamen Mitteln, bilden sie eine einfache Gesellschaft (Art. 530 ff. OR), auch ohne es zu wissen. Das Güterrecht der Ehe gilt für Konkubinatspaare nicht, auch nicht sinngemäss."},{"id":"a03","lv":2,"st":1,"typ":"re","q":"Fehlersuche: Wie viele dieser fünf Aussagen über das Konkubinat sind falsch? (1) Ein Konkubinatsvertrag muss vom Notar beurkundet werden. (2) Ohne Testament erbt die Partnerin nichts. (3) Nach zehn Jahren Zusammenleben zahlt die AHV eine Witwenrente. (4) Jede Person füllt ihre eigene Steuererklärung aus. (5) Für gemeinsame Kinder ist Unterhalt geschuldet.","felder":[["Anzahl falsche Aussagen",2,""]],"lo":"Falsch sind (1) und (3). Der Konkubinatsvertrag ist formfrei; schriftlich lässt er sich aber beweisen. Die AHV zahlt Konkubinatspartnern keine Hinterlassenenrente, egal nach wie vielen Jahren. Die Aussagen (2), (4) und (5) stimmen."},{"id":"a04","lv":2,"st":1,"typ":"rh","q":"Wie stark sind zwei Menschen rechtlich miteinander verbunden? Ordnen Sie von der schwächsten zur stärksten Bindung.","steps":["Zwei Kolleginnen in einer Wohngemeinschaft mit getrennten Mietverträgen","Konkubinatspaar ohne Vertrag und ohne Testament","Konkubinatspaar mit Konkubinatsvertrag, Testament und Vorsorgeauftrag","Ehepaar"],"start":[2,3,0,1],"lo":"Zwischen WG-Kolleginnen bestehen kaum rechtliche Bande. Ein Konkubinatspaar ohne Dokumente gilt rechtlich weitgehend als zwei Einzelpersonen; immerhin kann der Partner im Spital vertreten (Art. 378 ZGB). Mit Vertrag, Testament und Vorsorgeauftrag sichert es sich teilweise ab. Die Ehe bringt von Gesetzes wegen die stärksten gegenseitigen Rechte und Pflichten."},{"id":"a05","lv":2,"st":1,"typ":"mc","q":"Erfundene Schlagzeile: «Nach 20 Jahren ohne Trauschein: Sängerin fordert Unterhalt von ihrem Ex-Partner!» Das Paar hatte keinen Vertrag. Wie stehen ihre Chancen vor einem Schweizer Gericht?","opts":["Gut: Nach 20 Jahren wird ein Konkubinat wie eine Ehe behandelt.","Gut, wenn sie beweist, dass er die Trennung verschuldet hat.","Schlecht, aber nur, weil sie berühmt ist und selbst gut verdient.","Schlecht: Zwischen Konkubinatspartnern gibt es keinen gesetzlichen Unterhalt."],"ans":3,"lo":"Zwischen Konkubinatspartnern gibt es keine Unterhaltspflicht, weder während der Beziehung noch nach der Trennung, auch nicht nach 20 Jahren. Einen Anspruch hätte sie nur, wenn die beiden Unterhalt vertraglich vereinbart hätten. Das Verschulden spielt keine Rolle."},{"id":"a06","lv":2,"st":1,"typ":"zu","q":"Was gehört in einen Konkubinatsvertrag, und was lässt sich damit gar nicht erreichen?","kat":["Lässt sich im Vertrag regeln","Lässt sich so nicht erreichen"],"items":[["Wer bei einer Trennung die Katze behält",0],["Ausgleich für die Person, die wegen der Kinder Teilzeit arbeitet",0],["Witwenrente der AHV für die Partnerin",1],["Aufteilung von Miete und Haushaltskosten",0],["Gemeinsame Steuerveranlagung wie bei einem Ehepaar",1],["Pflichtteil der Partnerin am Erbe",1]],"lo":"Der Konkubinatsvertrag regelt, was zwischen den beiden gilt: Kosten, Eigentum, Ausgleich, Trennung. Was das Gesetz an die Ehe knüpft, lässt sich vertraglich nicht herbeiführen: Rente der AHV, gemeinsame Besteuerung, Pflichtteil. Erben kann die Partnerin mit einem Testament, einen Pflichtteil erhält sie dadurch aber nicht."},{"id":"r01","lv":3,"st":1,"typ":"re","q":"Recherche: Das Zusammenleben ohne Trauschein war in vielen Kantonen lange verboten. Finden Sie heraus, in welchem Jahr der Kanton Zürich und in welchem Jahr der Kanton Wallis das Konkubinatsverbot aufgehoben haben.","felder":[["Kanton Zürich, Jahr",1972,""],["Kanton Wallis, Jahr",1995,""]],"link":["law.ch: Geschichte des Konkubinats","https://law.ch/lawinfo/konkubinat/history/"],"tipp":"Suchbegriffe: Konkubinatsverbot Schweiz Kantone aufgehoben","lo":"Zürich hob das Verbot 1972 auf, das Wallis erst 1995. Dass das Gesetz das Konkubinat bis heute kaum regelt, hat auch mit dieser Geschichte zu tun."},{"id":"r02","lv":3,"st":1,"typ":"re","q":"Recherche im Gesetz: Art. 378 ZGB zählt auf, wer eine urteilsunfähige Person bei medizinischen Massnahmen vertreten darf. An wievielter Stelle stehen diese Personen?","felder":[["Ehegattin oder Ehegatte, Stelle",3,""],["Person im gemeinsamen Haushalt (zum Beispiel der Konkubinatspartner), Stelle",4,""],["Geschwister, Stelle",7,""]],"link":["Zivilgesetzbuch (ZGB) auf Fedlex","https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de"],"tipp":"Suchen Sie auf der Seite nach «Art. 378».","lo":"Die Reihenfolge nach Art. 378 ZGB: (1) Person aus Patientenverfügung oder Vorsorgeauftrag, (2) Beistand, (3) Ehegatte oder eingetragener Partner, (4) Person im gemeinsamen Haushalt, (5) Nachkommen, (6) Eltern, (7) Geschwister. Bei den Stellen 4 bis 7 gilt: nur wer der Person regelmässig und persönlich Beistand leistet."},{"id":"r03","lv":3,"st":1,"typ":"zu","q":"Recherche im Gesetz: Welche Form verlangt das Gesetz für das Dokument? Schlagen Sie nach: Vorsorgeauftrag Art. 361 ZGB, Patientenverfügung Art. 371 ZGB, eigenhändiges Testament Art. 505 ZGB.","kat":["Ganz von Hand geschrieben, datiert und unterschrieben (oder öffentlich beurkundet)","Schriftlich, datiert und unterschrieben","Keine Form vorgeschrieben"],"items":[["Vorsorgeauftrag",0],["Patientenverfügung",1],["Testament",0],["Konkubinatsvertrag",2],["Verlobung",2]],"link":["Zivilgesetzbuch (ZGB) auf Fedlex","https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de"],"lo":"Vorsorgeauftrag und Testament müssen von Anfang bis Ende von Hand geschrieben, datiert und unterschrieben oder öffentlich beurkundet sein. Für die Patientenverfügung genügt die Schriftform mit Datum und Unterschrift; ein ausgefülltes Formular reicht also. Konkubinatsvertrag und Verlobung sind formfrei."},{"id":"r04","lv":3,"st":1,"typ":"mc","q":"Recherche im Gesetz: In welchem Artikel des ZGB steht, dass unverheiratete Eltern die gemeinsame elterliche Sorge mit einer gemeinsamen Erklärung erhalten?","opts":["Art. 298a ZGB","Art. 252 ZGB","Art. 160 ZGB","Art. 378 ZGB"],"ans":0,"link":["Zivilgesetzbuch (ZGB) auf Fedlex","https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de"],"tipp":"Suchen Sie auf der Seite nach «gemeinsame Erklärung».","lo":"Art. 298a ZGB regelt die Erklärung der Eltern. Art. 160 betrifft den Namen der Ehegatten, Art. 252 die Entstehung des Kindesverhältnisses und Art. 378 die Vertretung bei medizinischen Massnahmen."},{"id":"k09","lv":1,"st":2,"typ":"mc","q":"Dana und Kai sind verlobt. Im Vertrauen auf die Hochzeit zügelt Kai von Bern zu Dana nach Chur und bezahlt dafür CHF 3’000 Umzugskosten. Kurz darauf löst Dana die Verlobung auf. Was kann Kai verlangen?","opts":["Dass Dana ihn trotzdem heiratet.","Einen angemessenen Beitrag an die Auslagen, die er im Vertrauen auf die Hochzeit hatte.","Vollen Lohnersatz, bis er wieder eine Stelle in Bern hat.","Nichts: Eine Verlobung hat keine rechtlichen Folgen."],"ans":1,"lo":"Eine Klage auf Heirat gibt es nicht. Wer aber im Vertrauen auf die Hochzeit Geld ausgegeben hat, kann vom anderen einen angemessenen Beitrag verlangen, wenn das nach den Umständen nicht unbillig ist. Ein voller Schadenersatz ist das nicht."},{"id":"k10","lv":1,"st":2,"typ":"re","q":"Die Verlobung von Sarah und Emre wird am 14. Februar 2026 aufgelöst. Emre möchte den Verlobungsring zurück. Bis zu welchem Monat und Jahr kann er ihn noch zurückfordern?","felder":[["Monat (als Zahl)",2,""],["Jahr",2027,""]],"lo":"Die Ansprüche aus der Verlobung verjähren ein Jahr nach der Auflösung (Art. 93 ZGB). Die Frist läuft am 14. Februar 2027 ab, also im Monat 2 des Jahres 2027."},{"id":"a07","lv":2,"st":2,"typ":"rf","q":"«Willst du mich heiraten?» – «Ja!» Zwei Volljährige, die sich das per WhatsApp schreiben und es ernst meinen, sind rechtlich gültig verlobt.","ans":"R","lo":"Die Verlobung ist das gegenseitige Versprechen, einander zu heiraten. Sie braucht keine Form: kein Ring, kein Papier, keine Zeugen. Auch zwei ernst gemeinte Chatnachrichten genügen."},{"id":"a08","lv":2,"st":2,"typ":"zu","q":"Die Verlobung von Lia und Tom ist geplatzt, beide leben. Was muss zurückgegeben werden, wenn die andere Person es verlangt?","kat":["Geht zurück","Darf behalten werden"],"items":[["E-Bike, das Tom Lia zur Verlobung geschenkt hat",0],["Familienschmuck der Grossmutter, als Verlobungsgeschenk überreicht",0],["Adventskalender mit Schokolade",1],["Einladung zum Znacht am Jahrestag",1],["Verlobungsring",0]],"lo":"Verlobungsgeschenke können beide Seiten zurückfordern, auch wertvolle. Gewöhnliche Gelegenheitsgeschenke wie ein Adventskalender oder eine Einladung zum Essen bleiben, wo sie sind."},{"id":"r05","lv":3,"st":2,"typ":"re","q":"Recherche im Gesetz: Mit welchem Artikel beginnt im ZGB das Eherecht, also der Abschnitt über das Verlöbnis? Und welcher Artikel regelt die Verjährung der Ansprüche aus dem Verlöbnis?","felder":[["Verlöbnis, Artikel",90,""],["Verjährung, Artikel",93,""]],"link":["Zivilgesetzbuch (ZGB) auf Fedlex","https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de"],"tipp":"Suchen Sie auf der Seite nach «Verlöbnis».","lo":"Das Eherecht beginnt mit Art. 90 ZGB (Verlöbnis). Art. 91 regelt die Geschenke, Art. 92 die Beitragspflicht und Art. 93 die Verjährung nach einem Jahr."},{"id":"r06","lv":3,"st":2,"typ":"rf","q":"Recherche im Gesetz: Lesen Sie Art. 90 ZGB. Stimmt die Aussage? «Eine 17-Jährige wird durch ihre Verlobung nur verpflichtet, wenn ihre gesetzliche Vertretung zustimmt.»","ans":"R","link":["Zivilgesetzbuch (ZGB) auf Fedlex","https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de"],"lo":"Art. 90 Abs. 2 ZGB: Minderjährige werden ohne Zustimmung der gesetzlichen Vertretung durch ihre Verlobung nicht verpflichtet. Heiraten kann man ohnehin erst mit 18."},{"id":"k11","lv":1,"st":3,"typ":"zu","q":"Darf das Paar heiraten? Alle Personen sind urteilsfähig.","kat":["Ja","Nein"],"items":[["Tante und Neffe, 41 und 33 Jahre alt, beide ledig",0],["Adoptivvater und seine volljährige Adoptivtochter",1],["Zwei Personen, die letzte Woche 18 geworden sind",0],["Ein Mann, dessen Scheidungsurteil seit gestern rechtskräftig ist, und seine neue Partnerin",0],["Eine Frau und der Witwer ihrer verstorbenen Schwester",0],["Zwei Halbbrüder mit derselben Mutter",1]],"lo":"Verboten ist die Heirat zwischen Verwandten in gerader Linie und zwischen Geschwistern oder Halbgeschwistern, auch wenn das Verhältnis auf einer Adoption beruht. Tante und Neffe oder Schwager und Schwägerin dürfen heiraten. Nach einer rechtskräftigen Scheidung gibt es keine Wartefrist."},{"id":"k12","lv":1,"st":3,"typ":"re","q":"Rea kauft auf Rechnung Winterkleider für die Kinder (CHF 480). Die Rechnung bleibt offen, und der Laden verlangt den ganzen Betrag von Rea. Sie bezahlt. Mit ihrem Ehemann hat sie vereinbart, dass er drei Viertel der Familienkosten trägt und sie einen Viertel. Wie viel kann Rea von ihm zurückverlangen?","felder":[["Rea erhält von ihrem Mann",360,"CHF"]],"lo":"Kinderkleider gehören zu den laufenden Bedürfnissen der Familie. Gegenüber dem Laden haften beide Ehegatten solidarisch, er kann also alles von Rea verlangen. Untereinander gilt die Abmachung: Der Mann trägt drei Viertel, 480 × 3/4 = CHF 360."},{"id":"k13","lv":1,"st":3,"typ":"mc","q":"Ben verdient das Geld, Zoe führt den Haushalt und betreut die drei Kinder. Ben sagt: «Mein Lohn ist mein Geld. Du bekommst, was es für den Haushalt braucht.» Was sagt das Eherecht dazu?","opts":["Ben hat recht: Wer verdient, bestimmt allein.","Zoe gehört während der Ehe automatisch die Hälfte seines Lohns.","Zoe hat Anspruch auf einen angemessenen Betrag zur freien Verfügung.","Zoe muss eine Stelle suchen, wenn sie eigenes Geld will."],"ans":2,"lo":"Wer den Haushalt führt und die Kinder betreut, leistet seinen Beitrag an den Unterhalt und hat Anspruch darauf, dass der andere ihm regelmässig einen angemessenen Betrag zur freien Verfügung ausrichtet (Art. 164 ZGB). Die Hälfte des Lohns gehört Zoe während der Ehe aber nicht."},{"id":"k14","lv":1,"st":3,"typ":"rf","q":"Milo will wissen, wie viel seine Ehefrau verdient und ob sie Schulden hat. Sie findet, das gehe ihn nichts an. Das Gesetz gibt ihr recht.","ans":"F","lo":"Jeder Ehegatte kann vom anderen Auskunft über dessen Einkommen, Vermögen und Schulden verlangen (Art. 170 ZGB). Notfalls verpflichtet das Gericht den Ehegatten zur Auskunft."},{"id":"k15","lv":1,"st":3,"typ":"mc","q":"Das Haus, in dem Familie Graf wohnt, gehört laut Grundbuch allein Urs Graf. Er will es verkaufen und mit der Familie in eine Mietwohnung ziehen. Seine Ehefrau ist dagegen. Was gilt?","opts":["Urs darf verkaufen: Das Haus gehört ihm allein.","Der Verkauf ist erst möglich, wenn die Kinder volljährig sind.","Urs darf verkaufen, muss seiner Frau aber die Hälfte des Erlöses geben.","Urs braucht die ausdrückliche Zustimmung seiner Ehefrau."],"ans":3,"lo":"Die Wohnung der Familie ist besonders geschützt: Ein Ehegatte kann sie nur mit der ausdrücklichen Zustimmung des anderen kündigen oder verkaufen, auch wenn sie ihm allein gehört (Art. 169 ZGB)."},{"id":"k16","lv":1,"st":3,"typ":"zu","q":"Ein Ehegatte hat allein bestellt und nicht bezahlt. Kann der Gläubiger das Geld auch vom anderen Ehegatten verlangen?","kat":["Ja, beide haften solidarisch","Nein, nur wer bestellt hat"],"items":[["Rechnung der Kita",0],["Zahnarztrechnung des Sohnes",0],["Spielschulden aus dem Online-Casino",1],["Winterjacke für die Tochter",0],["Anzahlung für ein Motorboot",1],["Luxusferien für CHF 15’000, ohne Wissen des anderen gebucht",1]],"lo":"Für die laufenden Bedürfnisse der Familie vertritt jeder Ehegatte die Gemeinschaft, und beide haften solidarisch (Art. 166 ZGB): Kita, Zahnarzt, Kinderkleider. Was darüber hinausgeht, braucht die Zustimmung des anderen; sonst haftet nur, wer die Schuld gemacht hat."},{"id":"k17","lv":1,"st":3,"typ":"rh","q":"Vom Gesuch bis zum Fest: Bringen Sie die Schritte in die richtige Reihenfolge.","steps":["Das Paar stellt beim Zivilstandsamt am Wohnort das Gesuch und erklärt, dass es die Voraussetzungen erfüllt","Das Zivilstandsamt prüft die Unterlagen und teilt mit, dass das Vorbereitungsverfahren abgeschlossen ist","Innerhalb von drei Monaten: Das Paar erscheint mit zwei Zeugen im Trauungslokal, und beide antworten einzeln mit Ja","Die Zivilstandsbeamtin erklärt das Paar für verheiratet","Hochzeitsfest mit kirchlicher Feier"],"start":[2,0,4,1,3],"lo":"Nach dem Abschluss des Vorbereitungsverfahrens hat das Paar drei Monate Zeit für die Trauung (Art. 100 ZGB). Verheiratet ist es erst, wenn die Zivilstandsbeamtin das nach dem doppelten Ja erklärt. Eine kirchliche Feier darf nur danach stattfinden."},{"id":"k18","lv":1,"st":3,"typ":"rf","q":"Lena ist Schweizerin und heiratet Samir, der aus dem Ausland kommt. Mit der Heirat erhält Samir automatisch und für immer das Recht, in der Schweiz zu leben.","ans":"F","lo":"Die Ehe kann unter gesetzlichen Voraussetzungen den Familiennachzug und den Aufenthalt ermöglichen. Automatisch und für immer ist das nicht: Es braucht eine Bewilligung, und diese ist an Bedingungen geknüpft."},{"id":"a09","lv":2,"st":3,"typ":"rf","q":"Ein Stiefvater und seine erwachsene Stieftochter, die nicht von ihm adoptiert wurde, dürfen heute in der Schweiz heiraten.","ans":"R","lo":"Stiefeltern und Stiefkinder sind nicht blutsverwandt. Das frühere Eheverbot zwischen ihnen wurde 2006 aufgehoben. Anders wäre es nach einer Adoption: Dann gelten sie als Verwandte in gerader Linie."},{"id":"a10","lv":2,"st":3,"typ":"mc","q":"Zeitreise ins Jahr 1987, kurz bevor das heutige Eherecht in Kraft trat. Was galt damals für Ehefrauen?","opts":["Die Ehefrau brauchte grundsätzlich die Zustimmung ihres Mannes, um einen Beruf auszuüben.","Frauen durften erst mit 25 Jahren heiraten.","Die Ehefrau musste ein eigenes Bankkonto führen.","Der Mann musste bei der Heirat den Namen der Frau annehmen."],"ans":0,"lo":"Bis Ende 1987 war der Ehemann das «Haupt der Gemeinschaft»: Er bestimmte die Wohnung, und die Ehefrau brauchte grundsätzlich seine Zustimmung, um berufstätig zu sein. Seit 1988 sind die Ehegatten gleichberechtigt; jeder darf einen Beruf ausüben und nimmt dabei Rücksicht auf die Familie."},{"id":"a11","lv":2,"st":3,"typ":"re","q":"Kopfrechnen im Trauungslokal: Wie viele Personen müssen bei einer zivilen Trauung mindestens anwesend sein, damit sie gültig ist?","felder":[["Mindestens",5,"Personen"]],"lo":"Zwei Brautleute, zwei volljährige und urteilsfähige Zeuginnen oder Zeugen und die Zivilstandsbeamtin oder der Zivilstandsbeamte: 2 + 2 + 1 = 5 Personen (Art. 102 ZGB). Gäste braucht es nicht."},{"id":"a12","lv":2,"st":3,"typ":"rf","q":"Die Braut arbeitet gerade in Tokio. Sie kann sich per Videoanruf ins Trauungslokal in Aarau zuschalten lassen und so gültig heiraten.","ans":"F","lo":"Beide Verlobten müssen persönlich im Trauungslokal anwesend sein und der Zivilstandsbeamtin einzeln mit Ja antworten. Eine Trauung per Video oder durch eine Stellvertretung gibt es in der Schweiz nicht."},{"id":"a13","lv":2,"st":3,"typ":"rf","q":"Zwei Schweizer Touristen heiraten spontan in einer Hochzeitskapelle in Las Vegas. Ist die Ehe dort gültig geschlossen, wird sie grundsätzlich auch in der Schweiz anerkannt.","ans":"R","lo":"Eine im Ausland gültig geschlossene Ehe wird in der Schweiz grundsätzlich anerkannt. Das Paar muss sie den Schweizer Behörden melden, damit sie ins Zivilstandsregister eingetragen wird. Die Heirat in Las Vegas hat also alle Folgen einer Ehe, bis hin zum Güterrecht."},{"id":"a14","lv":2,"st":3,"typ":"mc","q":"Tim und Ole leben seit 2019 in einer eingetragenen Partnerschaft. Was gilt für sie seit dem 1. Juli 2022?","opts":["Ihre Partnerschaft wurde von Gesetzes wegen automatisch zur Ehe.","Sie können ihre Partnerschaft mit einer Erklärung beim Zivilstandsamt in eine Ehe umwandeln.","Sie müssen die Partnerschaft auflösen, wenn sie heiraten wollen.","Für sie ändert sich nichts; die Ehe steht nur neuen Paaren offen."],"ans":1,"lo":"Seit der Ehe für alle können keine neuen eingetragenen Partnerschaften mehr begründet werden. Bestehende Partnerschaften bleiben gültig, und das Paar kann sie mit einer gemeinsamen Erklärung beim Zivilstandsamt in eine Ehe umwandeln. 2025 haben das rund 200 Paare getan."},{"id":"a15","lv":2,"st":3,"typ":"zu","q":"Rund ums Heiraten: Stimmt das, oder ist es ein Mythos?","kat":["Stimmt","Mythos"],"items":[["«Der Pfarrer kann ein Paar rechtsgültig trauen.»",1],["«Trauzeugen müssen volljährig sein.»",0],["«Wer heiratet, haftet für alle Schulden des anderen.»",1],["«Trauzeugen müssen mit dem Brautpaar verwandt sein.»",1],["«Mit der Heirat gehört das Bankkonto des einen automatisch auch dem anderen.»",1],["«Das Paar kann wählen, in welchem Zivilstandskreis es sich trauen lässt.»",0]],"lo":"Rechtlich gültig ist nur die zivile Trauung. Die beiden Zeugen müssen volljährig und urteilsfähig sein, verwandt sein müssen sie nicht. Solidarisch haften Ehegatten nur für die laufenden Bedürfnisse der Familie, und jeder verwaltet sein Vermögen selbst. Den Ort der Trauung kann das Paar wählen (Art. 101 ZGB)."},{"id":"r07","lv":3,"st":3,"typ":"re","q":"Recherche im Gesetz: Das Zivilstandsamt teilt einem Paar mit, dass das Vorbereitungsverfahren abgeschlossen ist. Innerhalb von wie vielen Monaten kann die Trauung stattfinden? Lesen Sie Art. 100 ZGB.","felder":[["Frist",3,"Monate"]],"link":["Zivilgesetzbuch (ZGB) auf Fedlex","https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de"],"tipp":"Suchen Sie auf der Seite nach «Art. 100».","lo":"Die Trauung kann innerhalb von drei Monaten stattfinden, nachdem der Abschluss des Vorbereitungsverfahrens mitgeteilt wurde (Art. 100 ZGB). Verpasst das Paar die Frist, muss es das Verfahren wiederholen."},{"id":"r08","lv":3,"st":3,"typ":"rf","q":"Recherche im Gesetz: Lesen Sie Art. 101 ZGB. Stimmt die Aussage? «Ein Paar aus Aarau kann sich auch im Trauungslokal eines Zivilstandsamts im Tessin trauen lassen.»","ans":"R","link":["Zivilgesetzbuch (ZGB) auf Fedlex","https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de"],"lo":"Die Trauung findet im Trauungslokal des Zivilstandskreises statt, den das Brautpaar gewählt hat (Art. 101 ZGB). Das Vorbereitungsverfahren läuft am Wohnort; für die Trauung an einem anderen Ort stellt das Amt eine Trauungsermächtigung aus."},{"id":"r09","lv":3,"st":3,"typ":"re","q":"Recherche in der Statistik: Wie viele Ehen wurden 2025 in der Schweiz geschlossen, und wie viele davon von gleichgeschlechtlichen Paaren? Runden Sie auf Hundert.","felder":[["Eheschliessungen 2025",35900,"",150],["davon gleichgeschlechtliche Paare",800,"",60]],"link":["Medienmitteilung des Bundesamts für Statistik vom 18. Juni 2026","https://www.efd.admin.ch/de/newnsb/yANNV2HjVdl3TBRnObUA6"],"lo":"Laut Bundesamt für Statistik wurden 2025 rund 35’900 Ehen geschlossen, 2,3 % weniger als im Vorjahr. Rund 800 davon schlossen gleichgeschlechtliche Paare."},{"id":"r10","lv":3,"st":3,"typ":"re","q":"Recherche: Wann hat das Volk über die «Ehe für alle» abgestimmt, und wie viele Prozent stimmten Ja? Runden Sie auf eine ganze Zahl.","felder":[["Jahr der Abstimmung",2021,""],["Ja-Anteil",64,"%",0.6]],"tipp":"Suchbegriffe: Ehe für alle Abstimmung Resultat","lo":"Am 26. September 2021 nahmen die Stimmberechtigten die «Ehe für alle» mit 64,1 % Ja an. In Kraft ist sie seit dem 1. Juli 2022."},{"id":"r11","lv":3,"st":3,"typ":"mc","q":"Recherche: Welches Land hat 2001 als erstes der Welt die Ehe für gleichgeschlechtliche Paare geöffnet?","opts":["Schweden","Kanada","Die Niederlande","Spanien"],"ans":2,"tipp":"Suchbegriffe: erstes Land gleichgeschlechtliche Ehe 2001","lo":"Die Niederlande öffneten die Ehe am 1. April 2001 als erstes Land der Welt. Die Schweiz folgte am 1. Juli 2022."},{"id":"r12","lv":3,"st":3,"typ":"re","q":"Recherche: Heute müssen beide Brautleute 18 Jahre alt sein. Bis Ende 1995 galten für Männer und Frauen verschiedene Mindestalter. Welche?","felder":[["Bräutigam, mindestens",20,"Jahre"],["Braut, mindestens",18,"Jahre"]],"tipp":"Suchbegriffe: Ehemündigkeit Schweiz bis 1995 Mindestalter","lo":"Bis Ende 1995 musste der Bräutigam 20 und die Braut 18 Jahre alt sein. Seit 1996 liegt die Volljährigkeit bei 18 Jahren, und für beide gilt dasselbe Mindestalter."},{"id":"r13","lv":3,"st":3,"typ":"re","q":"Recherche: In welchem Jahr trat das heutige Eherecht in Kraft, das Mann und Frau in der Ehe gleichstellt? Und wie viele Prozent der Stimmenden hatten es 1985 angenommen? Runden Sie auf eine ganze Zahl.","felder":[["In Kraft seit",1988,""],["Ja-Anteil 1985",55,"%",0.6]],"tipp":"Suchbegriffe: neues Eherecht Abstimmung 1985 Ja-Anteil","lo":"Das neue Eherecht wurde am 22. September 1985 mit 54,7 % Ja angenommen und trat am 1. Januar 1988 in Kraft. Seither sind die Ehegatten gleichberechtigt, und der ordentliche Güterstand ist die Errungenschaftsbeteiligung."},{"id":"k19","lv":1,"st":4,"typ":"zu","q":"Mila Graf und Yann Sutter heiraten im März 2027. Welchen amtlichen Namen kann Mila nach der Heirat tragen?","kat":["Möglich","Nicht möglich"],"items":[["Graf",0],["Sutter",0],["Graf Sutter",0],["Graf-Sutter",0],["Graf Sutter Meier, mit dem Ledignamen ihrer Mutter",1],["Grutter, ein neu erfundener gemeinsamer Name",1]],"lo":"Mila kann ihren Namen behalten oder den Namen von Yann als gemeinsamen Familiennamen tragen. Ab dem 1. Januar 2027 sind zusätzlich amtliche Doppelnamen möglich, mit oder ohne Bindestrich, aus höchstens zwei Namen. Drei Namen oder ein erfundener Name sind nicht möglich."},{"id":"k20","lv":1,"st":4,"typ":"mc","q":"Lou Baumann und Remo Vogt sind nicht verheiratet. Ihre Tochter kommt zur Welt, bevor die beiden eine Erklärung zur gemeinsamen elterlichen Sorge abgegeben haben. Wie heisst die Tochter?","opts":["Vogt, weil ein Kind den Namen des Vaters erhält.","Die Eltern können den Namen frei wählen.","Baumann Vogt, weil die Eltern verschieden heissen.","Baumann, weil die Mutter die elterliche Sorge allein hat."],"ans":3,"lo":"Hat bei unverheirateten Eltern nur ein Elternteil die elterliche Sorge, erhält das Kind dessen Ledignamen. Ohne gemeinsame Erklärung ist das die Mutter. Einen Doppelnamen gibt es für Kinder nicht."},{"id":"k21","lv":1,"st":4,"typ":"rf","q":"Frau Wyss hat bei der Heirat den Namen ihres Mannes angenommen. Nach seinem Tod kann sie beim Zivilstandsamt erklären, dass sie wieder ihren Ledignamen tragen will.","ans":"R","lo":"Wer bei der Heirat den Namen gewechselt hat, behält ihn nach dem Tod des Ehegatten zunächst. Die Rückkehr zum Ledignamen ist jederzeit mit einer Erklärung beim Zivilstandsamt möglich (Art. 30a ZGB). Dasselbe gilt nach einer Scheidung."},{"id":"k22","lv":1,"st":4,"typ":"zu","q":"Ist das Kind von Geburt an Schweizerin oder Schweizer?","kat":["Ja","Nein"],"items":[["Mutter Schweizerin, Vater Brasilianer, die Eltern sind nicht verheiratet",0],["Vater Schweizer, Mutter Thailänderin, die Eltern sind verheiratet",0],["Beide Eltern sind Portugiesen; das Kind kommt in Aarau zur Welt",1],["Vater Schweizer, Mutter Kanadierin, nicht verheiratet; der Vater hat das Kind noch nicht anerkannt",1]],"lo":"Schweizer ist von Geburt an, wer verheiratete Eltern hat, von denen mindestens einer das Schweizer Bürgerrecht besitzt, oder wessen Mutter Schweizerin ist. Ist nur der unverheiratete Vater Schweizer, braucht es die Anerkennung. Mit der Anerkennung erhält das Kind das Bürgerrecht dann rückwirkend. Der Geburtsort in der Schweiz allein genügt nicht."},{"id":"k23","lv":1,"st":4,"typ":"re","q":"Aiko lebt seit dem 1. März 2021 in der Schweiz. Am 1. Oktober 2026 heiratet sie den Schweizer Jan. In welchem Jahr kann sie frühestens die erleichterte Einbürgerung beantragen?","felder":[["Frühestens im Jahr",2029,""]],"lo":"Es braucht drei Jahre Ehe und insgesamt fünf Jahre Aufenthalt in der Schweiz. Die fünf Jahre Aufenthalt sind seit dem 1. März 2026 erfüllt. Die drei Jahre Ehe sind erst am 1. Oktober 2029 erreicht. Massgebend ist das spätere Datum: 2029."},{"id":"a16","lv":2,"st":4,"typ":"mc","q":"Auf dem Briefkasten steht «Huber-Lüthi». Im Zivilstandsregister ist Frau Huber aber nur als «Huber» eingetragen. Wie ist das möglich?","opts":["«Huber-Lüthi» ist ein Allianzname: Er darf im Alltag verwendet werden, ist aber kein amtlicher Name.","Das Register ist fehlerhaft und muss berichtigt werden.","Frau Huber hat zwei amtliche Namen und darf frei wählen.","Namen mit Bindestrich werden im Register nie eingetragen."],"ans":0,"lo":"Der Allianzname mit Bindestrich ist kein amtlicher Name. Er steht nicht im Zivilstandsregister, darf aber im Alltag verwendet werden. Amtliche Doppelnamen können Ehegatten erst ab dem 1. Januar 2027 wieder wählen."},{"id":"a17","lv":2,"st":4,"typ":"rf","q":"Die Eltern von Nico (14) heiraten und möchten, dass er neu den gemeinsamen Familiennamen trägt. Nico will seinen Namen behalten. Er kann die Änderung verhindern.","ans":"R","lo":"Ab zwölf Jahren kann der Name eines Kindes nur mit seiner Zustimmung geändert werden. Ohne Nicos Ja bleibt es beim bisherigen Namen."},{"id":"a18","lv":2,"st":4,"typ":"mc","q":"Herr Brand trägt denselben Vor- und Nachnamen wie ein verurteilter Betrüger, über den alle Medien berichten. Er findet deshalb keine Wohnung mehr und möchte anders heissen. Wie geht er vor?","opts":["Er meldet den neuen Namen einfach beim Einwohneramt an.","Er stellt beim Wohnkanton ein Gesuch um Namensänderung; es braucht achtenswerte Gründe.","Er muss heiraten und den Namen der Ehefrau annehmen.","Gar nicht: Ein Name kann in der Schweiz nie geändert werden."],"ans":1,"lo":"Wer seinen Namen ausserhalb von Heirat, Scheidung oder Tod des Ehegatten ändern will, braucht eine Bewilligung des Wohnkantons und «achtenswerte Gründe» (Art. 30 ZGB). Ein stark belastender Name kann ein solcher Grund sein."},{"id":"a19","lv":2,"st":4,"typ":"rf","q":"Noemi ist in Zürich geboren und hat immer dort gelebt. Darum ist Zürich ihr Heimatort.","ans":"F","lo":"Der Heimatort ist die Gemeinde, deren Bürgerrecht man besitzt. Man erhält ihn von den Eltern, nicht durch den Geburts- oder Wohnort. Noemis Heimatort kann also eine Gemeinde sein, in der sie nie gewohnt hat."},{"id":"a20","lv":2,"st":4,"typ":"rf","q":"Amtliche Doppelnamen sind in der Schweiz nichts völlig Neues: Bis Ende 2012 konnte eine Braut ihren bisherigen Namen dem Familiennamen voranstellen, zum Beispiel «Meier Müller».","ans":"R","lo":"Bis Ende 2012 gab es solche amtlichen Doppelnamen. 2013 wurden sie abgeschafft: Seither gilt der Grundsatz, dass jeder seinen Namen behält. Ab 2027 sind amtliche Doppelnamen wieder möglich."},{"id":"r14","lv":3,"st":4,"typ":"re","q":"Recherche im Gesetz: Welcher Artikel des ZGB regelt den Namen der Ehegatten, und welcher ihr Bürgerrecht?","felder":[["Name, Artikel",160,""],["Bürgerrecht, Artikel",161,""]],"link":["Zivilgesetzbuch (ZGB) auf Fedlex","https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de"],"tipp":"Suchen Sie auf der Seite nach «Jeder Ehegatte behält seinen Namen».","lo":"Art. 160 ZGB regelt den Namen: Jeder Ehegatte behält seinen Namen, oder das Paar erklärt einen gemeinsamen Familiennamen. Art. 161 ZGB hält fest, dass jeder sein Kantons- und Gemeindebürgerrecht behält."},{"id":"r15","lv":3,"st":4,"typ":"re","q":"Recherche: Seit welchem Jahr gilt in der Schweiz der Grundsatz, dass bei der Heirat jeder seinen Namen behält?","felder":[["Seit dem Jahr",2013,""]],"tipp":"Suchbegriffe: Namensrecht Schweiz Revision in Kraft jeder behält seinen Namen","lo":"Das revidierte Namensrecht trat am 1. Januar 2013 in Kraft. Vorher trug die Familie in der Regel den Namen des Mannes."},{"id":"r16","lv":3,"st":4,"typ":"mc","q":"Recherche: 1994 verurteilte der Europäische Gerichtshof für Menschenrechte die Schweiz im Fall «Burghartz». Worum ging es?","opts":["Eine Frau verlor bei der Heirat mit einem Ausländer das Schweizer Bürgerrecht.","Ein Ehepaar durfte seinem Kind keinen ausländischen Vornamen geben.","Ein Ehemann durfte seinen Namen nicht dem Familiennamen voranstellen, obwohl Ehefrauen das erlaubt war.","Ein Mann wollte den Heimatort seiner Ehefrau übernehmen."],"ans":2,"tipp":"Suchbegriffe: Burghartz gegen Schweiz 1994 Name","lo":"Das Ehepaar Burghartz hatte den Namen der Frau als Familiennamen gewählt. Der Mann wollte seinen eigenen Namen voranstellen, wie es Ehefrauen im umgekehrten Fall erlaubt war. Der Gerichtshof sah darin eine Diskriminierung wegen des Geschlechts. Der Fall zeigt, wie das Namensrecht Schritt für Schritt gleichberechtigter wurde."},{"id":"k24","lv":1,"st":5,"typ":"re","q":"Eva und Tom lassen sich scheiden (Errungenschaftsbeteiligung). Eva besitzt: Ersparnisse aus ihrem Lohn CHF 45’000, eine geerbte Wohnung im Wert von CHF 300’000 und gesparte Mieteinnahmen aus dieser Wohnung von CHF 24’000. Auf ihrer Errungenschaft lastet ein Autokredit von CHF 9’000. Tom besitzt: Ersparnisse aus seinem Lohn CHF 80’000, eine Genugtuungssumme von CHF 20’000 und ein Motorrad aus der Zeit vor der Ehe im Wert von CHF 6’000. Wie viel Vermögen hat jede Person nach der güterrechtlichen Teilung insgesamt, das Eigengut eingerechnet?","felder":[["Eva hat",370000,"CHF"],["Tom hat",96000,"CHF"]],"lo":"Eva: Eigengut 300’000 (Erbschaft). Errungenschaft 45’000 + 24’000 (Ertrag des Eigenguts) = 69’000, minus Schulden 9’000 ergibt einen Vorschlag von 60’000. Tom: Eigengut 20’000 + 6’000 = 26’000, Vorschlag 80’000. Halbe Vorschläge: 30’000 und 40’000. Eva: 300’000 + 30’000 + 40’000 = CHF 370’000. Tom: 26’000 + 40’000 + 30’000 = CHF 96’000. Kontrolle: zusammen 466’000."},{"id":"k25","lv":1,"st":5,"typ":"re","q":"Bei der Scheidung von Anna und Beat (Errungenschaftsbeteiligung) beträgt der Vorschlag von Anna CHF 90’000 und jener von Beat CHF 34’000. Statt zwei Zahlungen hin und her zu schicken, rechnen die beiden ab. Wie viel zahlt Anna per Saldo an Beat?","felder":[["Anna zahlt per Saldo",28000,"CHF"]],"lo":"Anna schuldet Beat die Hälfte ihres Vorschlags: 45’000. Beat schuldet Anna die Hälfte seines Vorschlags: 17’000. Verrechnet zahlt Anna 45’000 − 17’000 = CHF 28’000. Danach haben beide 62’000 aus der Errungenschaft."},{"id":"k26","lv":1,"st":5,"typ":"zu","q":"Lara und Sven leben in der Errungenschaftsbeteiligung. Eigengut oder Errungenschaft?","kat":["Eigengut","Errungenschaft"],"items":[["Lottogewinn von Sven während der Ehe",1],["Erbvorbezug, den Lara von ihren Eltern erhalten hat",0],["Auto, das Lara mit dem Erbvorbezug bezahlt hat",0],["Taggelder der Unfallversicherung von Sven",1],["Trinkgelder aus Laras Arbeit im Service",1],["Geige, die Sven seit seiner Kindheit spielt",0]],"lo":"Schenkungen und Erbvorbezüge sind Eigengut, ebenso was als Ersatz dafür gekauft wird und was jemand schon vor der Ehe hatte. Arbeitserwerb samt Trinkgeld, Taggelder der Versicherungen und auch ein Lottogewinn während der Ehe sind Errungenschaft."},{"id":"k27","lv":1,"st":5,"typ":"mc","q":"Jil und Marco schreiben kurz nach der Hochzeit am Küchentisch auf ein Blatt: «Wir vereinbaren Gütertrennung.» Beide unterschreiben. Fünf Jahre später lassen sie sich scheiden. Welcher Güterstand gilt?","opts":["Die Gütertrennung, weil beide unterschrieben haben.","Die Gütertrennung, aber erst ab dem Tag der Scheidung.","Die Gütergemeinschaft, weil ein ungültiger Vertrag alles zusammenlegt.","Die Errungenschaftsbeteiligung, weil der Vertrag nicht öffentlich beurkundet wurde."],"ans":3,"lo":"Ein Ehevertrag ist nur gültig, wenn ihn der Notar öffentlich beurkundet. Das Blatt vom Küchentisch ist wirkungslos. Es gilt der ordentliche Güterstand, die Errungenschaftsbeteiligung, und die Vorschläge werden geteilt."},{"id":"k28","lv":1,"st":5,"typ":"rf","q":"In der Errungenschaftsbeteiligung gehört schon während der Ehe alles beiden Ehegatten gemeinsam.","ans":"F","lo":"Während der Ehe hat jeder sein eigenes Vermögen und verwaltet es selbst. Die Beteiligung kommt erst am Schluss: Bei der Auflösung des Güterstands wird der Vorschlag jedes Ehegatten hälftig geteilt."},{"id":"k29","lv":1,"st":5,"typ":"rf","q":"Stirbt ein Ehegatte, wird zuerst nach dem Güterstand geteilt. Erst was danach dem Verstorbenen gehört, bildet seinen Nachlass.","ans":"R","lo":"Der Güterstand wird auch durch den Tod aufgelöst. Zuerst kommt die güterrechtliche Teilung, erst dann die Erbteilung. Die überlebende Person erhält also zuerst ihren güterrechtlichen Anteil und erbt zusätzlich."},{"id":"k30","lv":1,"st":5,"typ":"rh","q":"Ordnen Sie die drei Güterstände: von «am stärksten getrennt» bis «am stärksten gemeinsam».","steps":["Gütertrennung","Errungenschaftsbeteiligung","Gütergemeinschaft"],"start":[1,0,2],"lo":"Bei der Gütertrennung behält jeder, was ihm gehört und was er verdient. Bei der Errungenschaftsbeteiligung bleiben die Vermögen getrennt, am Schluss wird aber der Vorschlag geteilt. Bei der Gütergemeinschaft gehören Vermögen und Einkommen beiden gemeinsam als Gesamtgut."},{"id":"k31","lv":1,"st":5,"typ":"re","q":"Ruth und Hans leben in der Gütergemeinschaft. Hans stirbt. Das Gesamtgut beträgt CHF 500’000; Eigengut gibt es keines, und im Ehevertrag steht nichts Besonderes zur Teilung. Wie viel erhält Ruth aus Güterrecht, und wie viel fällt in den Nachlass von Hans?","felder":[["Ruth erhält aus Güterrecht",250000,"CHF"],["Nachlass von Hans",250000,"CHF"]],"lo":"Beim Tod wird das Gesamtgut halbiert: Die eine Hälfte gehört Ruth, die andere Hälfte (CHF 250’000) bildet den Nachlass von Hans. Am Nachlass ist Ruth als Ehegattin zusätzlich erbberechtigt."},{"id":"k32","lv":1,"st":5,"typ":"mc","q":"Bei der Scheidung liegen CHF 30’000 auf Pias Konto. Sie sagt, das Geld stamme aus einer Schenkung ihrer Tante. Belege hat sie keine, ihr Ehemann bestreitet es. Wie wird das Geld behandelt?","opts":["Als Errungenschaft, weil das Eigengut nicht bewiesen ist.","Als Eigengut, weil ihre Aussage genügt.","Als Eigengut, weil das Konto auf Pia lautet.","Es wird dem Ehemann zugesprochen, weil Pia nichts beweisen kann."],"ans":0,"lo":"Wer behauptet, ein Vermögenswert sei Eigengut, muss es beweisen. Gelingt das nicht, gilt der Wert als Errungenschaft (Art. 200 ZGB) und zählt zum Vorschlag, der geteilt wird. Belege für Schenkungen und Erbschaften aufzubewahren lohnt sich."},{"id":"a21","lv":2,"st":5,"typ":"re","q":"Fehlersuche: Wie viele dieser fünf Aussagen zum Güterrecht sind falsch? (1) Ohne Ehevertrag gilt die Gütertrennung. (2) Ein Ehevertrag kann auch nach der Heirat geschlossen werden. (3) Der Lohn während der Ehe ist Errungenschaft. (4) Eine Erbschaft wird bei der Scheidung hälftig geteilt. (5) Den Ehevertrag beurkundet das Zivilstandsamt.","felder":[["Anzahl falsche Aussagen",3,""]],"lo":"Falsch sind (1), (4) und (5). Ohne Ehevertrag gilt die Errungenschaftsbeteiligung. Eine Erbschaft ist Eigengut und wird nicht geteilt. Den Ehevertrag beurkundet der Notar, nicht das Zivilstandsamt. Richtig sind (2) und (3): Einen Ehevertrag kann das Paar vor oder nach der Heirat schliessen."},{"id":"a22","lv":2,"st":5,"typ":"mc","q":"Erfundene Schlagzeile: «Fussballstar lässt sich scheiden: Ex-Frau bekommt die Hälfte von allem!» Das Paar hat keinen Ehevertrag. Was stimmt nach Schweizer Recht?","opts":["Die Schlagzeile stimmt: Ohne Ehevertrag wird das ganze Vermögen halbiert.","Geteilt wird nur der Vorschlag, also was während der Ehe erwirtschaftet wurde; das Eigengut behält jeder.","Die Ex-Frau erhält nichts, weil das Vermögen auf seinen Namen lautet.","Geteilt wird nur, was die beiden gemeinsam gekauft haben."],"ans":1,"lo":"Ohne Ehevertrag gilt die Errungenschaftsbeteiligung. Jeder behält sein Eigengut, zum Beispiel was er vor der Ehe schon hatte oder geerbt hat. Geteilt werden die Vorschläge: was beide während der Ehe erwirtschaftet haben, abzüglich Schulden."},{"id":"a23","lv":2,"st":5,"typ":"rf","q":"Ein Ehepaar kann im Ehevertrag vereinbaren, dass beim Tod eines Ehegatten der überlebende den ganzen Vorschlag beider erhält statt nur die Hälfte.","ans":"R","lo":"Die hälftige Teilung des Vorschlags ist die gesetzliche Regel. Mit einem Ehevertrag kann das Paar eine andere Beteiligung vereinbaren (Art. 216 ZGB). Viele Ehepaare begünstigen so den überlebenden Ehegatten; die Pflichtteile nicht gemeinsamer Kinder dürfen dabei aber nicht verletzt werden."},{"id":"a24","lv":2,"st":5,"typ":"zu","q":"Welcher Güterstand steckt hinter dem Satz?","kat":["Errungenschaftsbeteiligung","Gütergemeinschaft","Gütertrennung"],"items":[["«Meins bleibt meins, deins bleibt deins, auch der Lohn.»",2],["«Was wir während der Ehe erwirtschaften, teilen wir am Schluss.»",0],["«Alles in einen Topf.»",1],["«Wir haben nie etwas vereinbart, er gilt von selbst.»",0],["«Das Gericht hat ihn angeordnet.»",2]],"lo":"Die Gütertrennung trennt alles, auch den Lohn; das Gericht kann sie auch anordnen. Die Errungenschaftsbeteiligung gilt ohne Vertrag und teilt den Vorschlag am Schluss. Die Gütergemeinschaft legt Vermögen und Einkommen zum Gesamtgut zusammen."},{"id":"a25","lv":2,"st":5,"typ":"mc","q":"Nils kauft während der Ehe mit Ersparnissen aus seinem Lohn Bitcoin für CHF 5’000. Bei der Scheidung sind sie CHF 40’000 wert. Wie werden sie behandelt (Errungenschaftsbeteiligung)?","opts":["Als Eigengut, weil Nils sie allein gekauft hat.","CHF 5’000 sind Errungenschaft, der Kursgewinn ist Eigengut.","Die ganzen CHF 40’000 sind Errungenschaft und zählen zum Vorschlag.","Kryptowährungen fallen nicht unter das Güterrecht."],"ans":2,"lo":"Was mit Errungenschaft gekauft wird, bleibt Errungenschaft, und die Wertsteigerung gehört dazu. Massgebend ist der Wert bei der güterrechtlichen Teilung, hier also bei der Scheidung: CHF 40’000 zählen zu Nils’ Vorschlag."},{"id":"a26","lv":2,"st":5,"typ":"rf","q":"Hund Bello gehörte Nora schon vor der Hochzeit. Bei der Scheidung muss sie ihrem Mann den halben Wert des Hundes auszahlen.","ans":"F","lo":"Was einem Ehegatten schon vor der Ehe gehörte, ist Eigengut und wird nicht geteilt. Das gilt auch für Bello."},{"id":"r17","lv":3,"st":5,"typ":"re","q":"Recherche im Gesetz: Art. 198 ZGB zählt auf, was von Gesetzes wegen Eigengut ist. Art. 197 Abs. 2 ZGB zählt auf, was insbesondere zur Errungenschaft gehört. Wie viele Ziffern hat jede Aufzählung?","felder":[["Art. 198, Anzahl Ziffern",4,""],["Art. 197 Abs. 2, Anzahl Ziffern",5,""]],"link":["Zivilgesetzbuch (ZGB) auf Fedlex","https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de"],"tipp":"Suchen Sie auf der Seite nach «Art. 197».","lo":"Art. 198 nennt vier Arten von Eigengut: persönliche Gegenstände, Eingebrachtes sowie Erbschaften und Schenkungen, Genugtuungsansprüche, Ersatzanschaffungen für Eigengut. Art. 197 Abs. 2 nennt fünf Beispiele für Errungenschaft: Arbeitserwerb, Leistungen von Vorsorge- und Sozialversicherungen, Entschädigungen wegen Arbeitsunfähigkeit, Erträge des Eigenguts, Ersatzanschaffungen für Errungenschaft."},{"id":"r18","lv":3,"st":5,"typ":"re","q":"Recherche im Gesetz: In welchem Artikel des ZGB steht, dass ohne Ehevertrag die Errungenschaftsbeteiligung gilt? Und welcher Artikel verlangt für den Ehevertrag die öffentliche Beurkundung?","felder":[["Ordentlicher Güterstand, Artikel",181,""],["Form des Ehevertrags, Artikel",184,""]],"link":["Zivilgesetzbuch (ZGB) auf Fedlex","https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de"],"tipp":"Suchen Sie auf der Seite nach «Ehevertrag».","lo":"Art. 181 ZGB: Die Ehegatten unterstehen der Errungenschaftsbeteiligung, sofern sie nichts anderes vereinbaren. Art. 184 ZGB: Der Ehevertrag muss öffentlich beurkundet und von beiden unterzeichnet werden."},{"id":"r19","lv":3,"st":5,"typ":"rf","q":"Recherche im Gesetz: Lesen Sie Art. 182 ZGB. Stimmt die Aussage? «Ein Ehevertrag kann nur vor der Heirat geschlossen werden.»","ans":"F","link":["Zivilgesetzbuch (ZGB) auf Fedlex","https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de"],"lo":"Art. 182 ZGB: Ein Ehevertrag kann vor oder nach der Heirat geschlossen werden. Ein Paar kann den Güterstand also auch nach zwanzig Ehejahren noch wechseln."},{"id":"r20","lv":3,"st":5,"typ":"mc","q":"Recherche: Die Errungenschaftsbeteiligung ist erst seit 1988 der ordentliche Güterstand. Wie hiess der ordentliche Güterstand davor, bei dem der Ehemann das Vermögen der Frau verwaltete?","opts":["Morgengabe","Zugewinngemeinschaft","Gütereinheit","Güterverbindung"],"ans":3,"tipp":"Suchbegriffe: ordentlicher Güterstand Schweiz vor 1988","lo":"Bis Ende 1987 galt die Güterverbindung: Der Ehemann verwaltete und nutzte auch das eingebrachte Vermögen der Ehefrau. Die Zugewinngemeinschaft ist der gesetzliche Güterstand in Deutschland."},{"id":"r21","lv":3,"st":5,"typ":"mc","q":"Recherche: In alten Eheverträgen und Urkunden taucht das Wort «Morgengabe» auf. Was war das?","opts":["Ein Geschenk des Ehemanns an die Ehefrau am Morgen nach der Hochzeit.","Das erste gemeinsame Frühstück, das die Brauteltern bezahlen mussten.","Eine Steuer, die das Brautpaar der Gemeinde schuldete.","Der Anteil der Kirche an den Hochzeitsgeschenken."],"ans":0,"tipp":"Suchbegriff: Morgengabe Bedeutung","lo":"Die Morgengabe war ein Geschenk des Mannes an seine Frau am Morgen nach der Hochzeit. Sie sollte die Frau für den Fall absichern, dass der Mann starb. Den Gedanken gibt es heute noch: Güterrecht, Erbrecht und Vorsorge sichern den überlebenden Ehegatten ab."},{"id":"k33","lv":1,"st":6,"typ":"zu","q":"Welcher Weg zur Scheidung steht dem Paar heute offen?","kat":["Gemeinsames Begehren, vollständige Einigung","Gemeinsames Begehren, Teileinigung","Klage eines Ehegatten","Im Moment nicht durchsetzbar"],"items":[["Beide wollen die Scheidung und sind sich in allem einig, ausser bei der Obhut der Kinder",1],["Sie will die Scheidung, er nicht; sie leben seit 14 Monaten getrennt, einen besonderen Grund gibt es nicht",3],["Er will die Scheidung, sie stimmt nach einer Bedenkzeit zu; über alle Folgen liegt eine Vereinbarung vor",0],["Sie will die Scheidung sofort, weil ihr Mann sie mehrmals schwer bedroht hat; er ist dagegen",2],["Er will die Scheidung, sie nicht; sie leben seit zwei Jahren und drei Monaten getrennt",2]],"lo":"Sind sich beide über die Scheidung einig, reichen sie ein gemeinsames Begehren ein; strittige Punkte entscheidet das Gericht. Gegen den Willen des anderen braucht es eine Klage: nach zwei Jahren Getrenntleben oder früher, wenn die Fortsetzung der Ehe unzumutbar ist. Nach 14 Monaten ohne besonderen Grund lässt sich die Scheidung noch nicht durchsetzen."},{"id":"k34","lv":1,"st":6,"typ":"re","q":"Vera zieht am 15. August 2025 aus der Familienwohnung aus. Ihr Ehemann will sich nicht scheiden lassen, und einen Grund, der die Ehe unzumutbar macht, gibt es nicht. In welchem Monat und Jahr kann Vera frühestens die Scheidungsklage einreichen?","felder":[["Monat (als Zahl)",8,""],["Jahr",2027,""]],"lo":"Die Klage ist nach zwei Jahren Getrenntleben möglich. Zwei Jahre nach dem 15. August 2025 ist der 15. August 2027, also Monat 8 im Jahr 2027."},{"id":"k35","lv":1,"st":6,"typ":"re","q":"Selina und Urs lassen sich scheiden. Selina hatte bei der Heirat CHF 10’000 in der Pensionskasse, heute sind es CHF 70’000. Urs hatte bei der Heirat CHF 30’000, heute sind es CHF 190’000. Wie viel wird von Urs auf Selina übertragen? Rechnen Sie ohne Zinsen.","felder":[["Übertragung an Selina",50000,"CHF"]],"lo":"Geteilt wird, was während der Ehe angespart wurde. Selina: 70’000 − 10’000 = 60’000. Urs: 190’000 − 30’000 = 160’000. Zusammen 220’000, jede Person soll 110’000 haben. Selina fehlen 50’000, also werden CHF 50’000 übertragen."},{"id":"k36","lv":1,"st":6,"typ":"mc","q":"Jasmin (36) und Rolf (38) lassen sich nach acht Jahren Ehe scheiden. Sie haben vierjährige Zwillinge, die vor allem Jasmin betreut. Sie arbeitet seit der Geburt 40 %, Rolf arbeitet Vollzeit. Kann Jasmin nachehelichen Unterhalt verlangen?","opts":["Nein, weil die Ehe weniger als zehn Jahre gedauert hat.","Ja, ein Unterhalt ist gut möglich, weil sie wegen der Rollenverteilung und der Kinderbetreuung nicht voll für sich selbst sorgen kann.","Ja, in jedem Fall lebenslang, weil die beiden verheiratet waren.","Nein, Unterhalt gibt es nach einer Scheidung nur für Kinder."],"ans":1,"lo":"Eine feste Mindestdauer der Ehe gibt es nicht. Massgebend sind die Kriterien von Art. 125 ZGB: Rollenverteilung während der Ehe, Kinderbetreuung, Erwerbsmöglichkeiten, Alter und Gesundheit. Jasmin kann wegen der Betreuung vorläufig nicht voll arbeiten; ein Unterhalt auf Zeit ist deshalb gut möglich; ein Teil des Ausgleichs läuft heute über den Unterhalt für die Kinder. Lebenslang ist er hier kaum."},{"id":"k37","lv":1,"st":6,"typ":"rf","q":"Für die Scheidungsfolgen spielt es eine grosse Rolle, wer am Scheitern der Ehe «schuld» ist: Wer fremdgegangen ist, erhält beim Güterrecht und beim Vorsorgeausgleich weniger.","ans":"F","lo":"Das Verschulden spielt im heutigen Scheidungsrecht grundsätzlich keine Rolle mehr. Der Vorschlag und die Pensionskassenguthaben aus der Ehezeit werden hälftig geteilt, egal wer die Ehe beendet hat und warum."},{"id":"k38","lv":1,"st":6,"typ":"zu","q":"Wer ist zuständig?","kat":["Gericht","Zivilstandsamt","Notar"],"items":[["Die Ehe scheiden",0],["Eheschutzmassnahmen für das Getrenntleben anordnen",0],["Einen Ehevertrag beurkunden",2],["Die Erklärung entgegennehmen, nach der Scheidung wieder den Ledignamen zu tragen",1],["Ein Paar trauen",1],["Die Vereinbarung über die Scheidungsfolgen genehmigen",0]],"lo":"Scheiden kann nur das Gericht; es ordnet auch Eheschutzmassnahmen an und genehmigt die Vereinbarung über die Scheidungsfolgen. Das Zivilstandsamt traut und nimmt Erklärungen zum Namen entgegen. Der Notar beurkundet den Ehevertrag."},{"id":"k39","lv":1,"st":6,"typ":"mc","q":"Mara und Jo sind verheiratet, leben aber seit drei Jahren getrennt; das Gericht hat Eheschutzmassnahmen angeordnet. Ein Scheidungsverfahren läuft nicht. Jo stirbt ohne Testament. Erbt Mara?","opts":["Nein, nach drei Jahren Trennung gilt die Ehe als aufgelöst.","Nein, weil das Gericht das Getrenntleben geregelt hat.","Ja, sie ist bis zu einer Scheidung seine Ehefrau und erbt als solche.","Ja, aber nur die Hälfte ihres normalen Erbteils."],"ans":2,"lo":"Eine Trennung löst die Ehe nicht auf, auch nicht nach Jahren und auch nicht mit Eheschutzmassnahmen. Bis zur Scheidung bleibt Mara Ehefrau mit allen Rechten, auch mit dem gesetzlichen Erbrecht."},{"id":"k40","lv":1,"st":6,"typ":"re","q":"Lea und Tim lassen sich scheiden (Errungenschaftsbeteiligung). Vorschlag von Lea: CHF 40’000, Vorschlag von Tim: CHF 100’000. In der Pensionskasse haben sie während der Ehe angespart: Lea CHF 30’000, Tim CHF 90’000. Wie viel erhält Lea von Tim aus Güterrecht (per Saldo) und wie viel aus dem Vorsorgeausgleich?","felder":[["Güterrecht: Tim zahlt per Saldo",30000,"CHF"],["Vorsorgeausgleich: Übertragung an Lea",30000,"CHF"]],"lo":"Güterrecht: Tim schuldet 50’000, Lea schuldet 20’000, per Saldo zahlt Tim CHF 30’000. Vorsorgeausgleich: zusammen 120’000, jede Person soll 60’000 haben, also werden CHF 30’000 auf Lea übertragen. Güterrecht und Vorsorgeausgleich sind zwei getrennte Scheidungsfolgen; das Geld aus der Pensionskasse bleibt in der Vorsorge."},{"id":"k41","lv":1,"st":6,"typ":"rf","q":"Haben beide Ehegatten die Vereinbarung über die Scheidungsfolgen unterschrieben, muss das Gericht sie ohne weitere Prüfung genehmigen.","ans":"F","lo":"Das Gericht prüft die Vereinbarung: Beruht sie auf freiem Willen und reiflicher Überlegung, ist sie klar und vollständig und nicht offensichtlich unangemessen? Bei den Kindern entscheidet das Gericht ohnehin nach dem Kindeswohl. Erst mit der Genehmigung und dem Urteil ist die Ehe geschieden."},{"id":"a27","lv":2,"st":6,"typ":"re","q":"Fehlersuche: Wie viele dieser fünf Aussagen zur Scheidung sind falsch? (1) Eine Scheidung kann man beim Zivilstandsamt beantragen. (2) Auf gemeinsames Begehren braucht es keine Trennungszeit. (3) Beim Vorsorgeausgleich wird das ganze Pensionskassenguthaben geteilt, auch das aus der Zeit vor der Ehe. (4) Nach der Scheidung behält man zunächst den Namen aus der Ehe. (5) Gegen den Willen des anderen ist die Scheidung in der Regel nach zwei Jahren Getrenntleben möglich.","felder":[["Anzahl falsche Aussagen",2,""]],"lo":"Falsch sind (1) und (3). Scheiden kann nur das Gericht. Geteilt werden nur die Pensionskassenguthaben, die während der Ehe angespart wurden. Die Aussagen (2), (4) und (5) stimmen."},{"id":"a28","lv":2,"st":6,"typ":"mc","q":"In amerikanischen Filmen heisst es oft: «Unterschreib endlich die Scheidungspapiere!» Was braucht es in der Schweiz in jedem Fall, damit eine Ehe geschieden ist?","opts":["Die Unterschrift beider Ehegatten unter die Scheidungsvereinbarung.","Eine Beurkundung durch den Notar.","Einen Eintrag beim Zivilstandsamt, den beide verlangen.","Ein Urteil des Gerichts."],"ans":3,"lo":"Eine Ehe wird in der Schweiz immer durch ein Gerichtsurteil geschieden, auch wenn sich beide einig sind. Die unterschriebene Vereinbarung ist nur die Grundlage dafür; das Gericht prüft und genehmigt sie."},{"id":"a29","lv":2,"st":6,"typ":"rf","q":"Ein Start-up wirbt: «Scheidung per App in zehn Minuten, ganz ohne Gericht!» Nach Schweizer Recht ist das möglich, wenn beide Ehegatten zustimmen.","ans":"F","lo":"Ohne Gericht geht es nicht. Eine App kann höchstens helfen, die Vereinbarung und das gemeinsame Begehren vorzubereiten. Geschieden ist die Ehe erst mit dem Urteil des Gerichts."},{"id":"a30","lv":2,"st":6,"typ":"zu","q":"Trennung und Scheidung: Ist das geltendes Recht oder ein Mythos?","kat":["Geltendes Recht","Mythos"],"items":[["«Wer aus der Familienwohnung auszieht, verliert das Sorgerecht für die Kinder.»",1],["«Nach drei Jahren Trennung ist man automatisch geschieden.»",1],["«Die Pensionskassenguthaben aus der Ehezeit werden geteilt, auch wenn nur eine Person erwerbstätig war.»",0],["«Nachehelichen Unterhalt gibt es immer bis zur Pensionierung.»",1],["«Auch nach der Scheidung haben in der Regel beide Eltern die elterliche Sorge.»",0]],"lo":"Der Auszug kostet niemanden das Sorgerecht, und eine Ehe endet nie von selbst. Der Vorsorgeausgleich gilt unabhängig davon, wer verdient hat. Ob und wie lange Unterhalt geschuldet ist, hängt vom Einzelfall ab. Die gemeinsame elterliche Sorge bleibt nach der Scheidung die Regel."},{"id":"a31","lv":2,"st":6,"typ":"mc","q":"Bei der Scheidung streiten Kim und Alex um Kater Mogli, den sie gemeinsam aus dem Tierheim geholt haben. Beide wollen ihn behalten. Wie entscheidet das Gericht?","opts":["Mogli kommt zu der Person, die ihm die bessere Unterbringung bietet.","Mogli wird verkauft und der Erlös geteilt.","Mogli kommt zu der Person, die mehr verdient.","Das Los entscheidet."],"ans":0,"lo":"Für Haustiere im gemeinsamen Eigentum kennt das Gesetz eine eigene Regel (Art. 651a ZGB): Das Gericht spricht das Tier der Partei zu, die ihm in tierschützerischer Hinsicht die bessere Unterbringung gewährleistet. Die andere Person kann eine angemessene Entschädigung erhalten."},{"id":"r22","lv":3,"st":6,"typ":"zu","q":"Recherche im Gesetz: Ordnen Sie jedem Thema den richtigen Artikel des ZGB zu.","kat":["Art. 111","Art. 112","Art. 114","Art. 115","Art. 125"],"items":[["Scheidung auf gemeinsames Begehren, umfassende Einigung",0],["Scheidung auf gemeinsames Begehren, Teileinigung",1],["Scheidungsklage nach Getrenntleben",2],["Scheidungsklage wegen Unzumutbarkeit",3],["Nachehelicher Unterhalt",4]],"link":["Zivilgesetzbuch (ZGB) auf Fedlex","https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de"],"tipp":"Suchen Sie auf der Seite nach «Art. 111» und lesen Sie die Randtitel.","lo":"Art. 111: umfassende Einigung. Art. 112: Teileinigung. Art. 114: Klage nach Getrenntleben (zwei Jahre). Art. 115: Klage wegen Unzumutbarkeit. Art. 125: nachehelicher Unterhalt."},{"id":"r23","lv":3,"st":6,"typ":"re","q":"Recherche in der Statistik: Wie viele Ehen wurden 2025 in der Schweiz geschieden (auf Hundert gerundet)? Und wie viele Prozent der Ehen werden laut Bundesamt für Statistik eines Tages geschieden, wenn die Entwicklung so weitergeht?","felder":[["Scheidungen 2025",15800,"",150],["Anteil der Ehen, die geschieden werden",39.1,"%",0.6]],"link":["Medienmitteilung des Bundesamts für Statistik vom 18. Juni 2026","https://www.efd.admin.ch/de/newnsb/yANNV2HjVdl3TBRnObUA6"],"lo":"2025 wurden rund 15’800 Ehen geschieden, 2,2 % weniger als im Vorjahr. Geht es so weiter, werden rund zwei von fünf Ehen (39,1 %) eines Tages geschieden. Das ist eine statistische Hochrechnung, keine Vorhersage für die einzelne Ehe."},{"id":"r24","lv":3,"st":6,"typ":"re","q":"Recherche und Rechnen: Nehmen Sie die Zahlen des Bundesamts für Statistik für 2025: Eheschliessungen und Scheidungen. Wie viele Scheidungen kamen rechnerisch auf 100 Eheschliessungen? Runden Sie auf eine ganze Zahl.","felder":[["Scheidungen pro 100 Eheschliessungen",44,"",0.6]],"link":["Medienmitteilung des Bundesamts für Statistik vom 18. Juni 2026","https://www.efd.admin.ch/de/newnsb/yANNV2HjVdl3TBRnObUA6"],"lo":"15’800 : 35’900 × 100 = 44. Auf 100 Eheschliessungen kamen 2025 also 44 Scheidungen. Das ist nicht dasselbe wie die 39,1 % aus der Hochrechnung: Die Ehen, die 2025 geschieden wurden, sind in ganz verschiedenen Jahren geschlossen worden."},{"id":"r25","lv":3,"st":6,"typ":"re","q":"Recherche in der Statistik: Wie lange dauerte eine Ehe im Jahr 2024 im Durchschnitt, bis sie geschieden wurde? Geben Sie die Zahl mit einer Kommastelle an.","felder":[["Durchschnittliche Ehedauer",15.8,"Jahre",0.25]],"link":["SRF News vom 19. Juni 2025 zu den Zahlen 2024","https://www.srf.ch/news/schweiz/neue-zahlen-des-bundes-heiraten-und-kinderkriegen-ist-in-der-schweiz-out"],"lo":"2024 dauerte eine Ehe bis zur Scheidung im Durchschnitt 15,8 Jahre. Die meisten Scheidungen betreffen also nicht frisch verheiratete Paare."},{"id":"r26","lv":3,"st":6,"typ":"re","q":"Recherche: Heute kann ein Ehegatte nach zwei Jahren Getrenntleben auf Scheidung klagen. Bis Ende Mai 2004 war die Frist länger. Wie viele Jahre betrug sie?","felder":[["Frist bis Mai 2004",4,"Jahre"]],"tipp":"Suchbegriffe: Scheidung Trennungsfrist Revision 2004","lo":"Als das neue Scheidungsrecht im Jahr 2000 in Kraft trat, betrug die Frist vier Jahre. Seit dem 1. Juni 2004 sind es zwei Jahre."},{"id":"r27","lv":3,"st":6,"typ":"re","q":"Recherche im Gesetz: Art. 125 Abs. 2 ZGB zählt die Punkte auf, die das Gericht beim nachehelichen Unterhalt berücksichtigt. Wie viele Ziffern sind es?","felder":[["Anzahl Ziffern",8,""]],"link":["Zivilgesetzbuch (ZGB) auf Fedlex","https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de"],"tipp":"Suchen Sie auf der Seite nach «Art. 125».","lo":"Es sind acht Ziffern: Aufgabenteilung während der Ehe, Dauer der Ehe, Lebensstellung während der Ehe, Alter und Gesundheit, Einkommen und Vermögen, Betreuung der Kinder, Ausbildung und Erwerbsaussichten, Anwartschaften aus AHV und beruflicher Vorsorge."},{"id":"r28","lv":3,"st":6,"typ":"re","q":"Recherche: In welchem Jahr trat das heutige Scheidungsrecht in Kraft, bei dem die Frage nach der Schuld am Scheitern der Ehe grundsätzlich keine Rolle mehr spielt?","felder":[["In Kraft seit",2000,""]],"tipp":"Suchbegriffe: neues Scheidungsrecht Schweiz in Kraft Verschuldensprinzip abgeschafft","lo":"Das neue Scheidungsrecht gilt seit dem 1. Januar 2000. Vorher musste vor Gericht oft geklärt werden, wer die Zerrüttung der Ehe verschuldet hatte; das hatte Folgen für den Unterhalt."}];
+var ST = {"1": "Konkubinat", "2": "Verlobung", "3": "Ehe", "4": "Name und Bürgerrecht", "5": "Güterstände", "6": "Scheidung"};
+var SPERRE = 60;
+var KEY = "hkv_zus1_training2_v1";
+var STUFE = {1:"Knifflige Fälle",2:"Ausgefallen",3:"Recherche"};
+var TYP = {rf:"Richtig oder falsch",mc:"Auswählen",zu:"Zuordnen",rh:"Reihenfolge",re:"Zahl eintragen"};
+var S = {a:{}, sek:{}, pos:T[0].id, fl:0, fs:0};
+var speicherOk = true;
+function laden(){ try{ var s = localStorage.getItem(KEY); if(s){ var o = JSON.parse(s); if(o && o.a){ S = o; } } }catch(e){ speicherOk = false; } }
+function sichern(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ speicherOk = false; } }
+laden();
+if(!S.sek) S.sek = {};
+var NR = {}; T.forEach(function(t,i){ NR[t.id] = i+1; });
+function aufg(id){ for(var i=0;i<T.length;i++) if(T[i].id===id) return T[i]; return T[0]; }
+function el(tag, cls, txt){ var e = document.createElement(tag); if(cls) e.className = cls; if(txt!==undefined) e.textContent = txt; return e; }
+function fmt(n){ if(Math.round(n)!==n) return String(n).replace(".",","); var s = String(Math.abs(n)), o = ""; while(s.length>3){ o = "’"+s.slice(-3)+o; s = s.slice(0,-3); } return (n<0?"−":"")+s+o; }
+function zahl(str){
+  var s = String(str).toLowerCase().replace(/chf|sfr\.?|fr\.|franken|jahre?n?|monate?n?|%/g,"").replace(/[\s'’`´]/g,"").replace(/\.[–\-]+$/,"").replace(",",".");
+  if(s==="") return null;
+  if(/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g,"");
+  var n = Number(s); return isFinite(n) ? n : null;
+}
+function mischen(arr, seed){ var a = arr.slice(), h = 0, i; for(i=0;i<seed.length;i++) h = (h*31 + seed.charCodeAt(i))>>>0;
+  for(i=a.length-1;i>0;i--){ h = (h*1103515245 + 12345)>>>0; var j = h % (i+1), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+
+/* ---------- Filter und Kacheln ---------- */
+function passt(t){ return (!S.fl || t.lv===S.fl) && (!S.fs || t.st===S.fs); }
+function liste(){ return T.filter(passt); }
+function chips(wo, werte, feld){
+  var box = document.getElementById(wo);
+  werte.forEach(function(w){
+    var b = el("button","chip",w[1]); b.type = "button"; b.dataset.w = w[0];
+    b.addEventListener("click", function(){ S[feld] = w[0]; var l = liste(); if(l.length && !passt(aufg(S.pos))) S.pos = l[0].id; sichern(); alles(); });
+    box.appendChild(b);
+  });
+}
+chips("fStufe", [[0,"Alle"],[1,"Knifflige Fälle"],[2,"Ausgefallen"],[3,"Recherche"]], "fl");
+chips("fStation", [[0,"Alle"]].concat(Object.keys(ST).map(function(k){ return [Number(k), k+" "+ST[k]]; })), "fs");
+function status(id){ var a = S.a[id]; if(!a || !a.e) return ""; if(a.e==="r") return "r"; return a.ok ? "x" : "f"; }
+function kacheln(){
+  var box = document.getElementById("kacheln"); box.textContent = "";
+  liste().forEach(function(t){
+    var b = el("button","kachel "+status(t.id)+(t.id===S.pos?" akt":""), String(NR[t.id])); b.type = "button";
+    b.setAttribute("aria-label","Aufgabe "+NR[t.id]+", "+STUFE[t.lv]+", "+ST[t.st]);
+    b.addEventListener("click", function(){ gehe(t.id); });
+    box.appendChild(b);
+  });
+  ["fStufe","fStation"].forEach(function(wo){ var f = wo==="fStufe" ? S.fl : S.fs;
+    document.getElementById(wo).querySelectorAll(".chip").forEach(function(c){ c.setAttribute("aria-pressed", String(Number(c.dataset.w)===f)); }); });
+}
+function fortschritt(){
+  var bearb = 0, anhieb = 0; T.forEach(function(t){ var a = S.a[t.id]; if(a && a.e){ bearb++; if(a.e==="r") anhieb++; } });
+  document.getElementById("balken").style.width = (100*bearb/T.length)+"%";
+  document.getElementById("standtext").textContent = bearb+" von "+T.length+" Aufgaben bearbeitet · "+anhieb+" auf Anhieb richtig";
+}
+
+/* ---------- Aufgabe zeichnen ---------- */
+var antwort = null, timer = null;
+function gehe(id){ S.pos = id; sichern(); alles(); var a = document.getElementById("aufgabe"); if(a.scrollIntoView && a.getBoundingClientRect().top < 0) a.scrollIntoView({block:"start"}); }
+function alles(){ kacheln(); fortschritt(); zeichne(); }
+function offen(id){ return (S.sek[id]||0) >= SPERRE; }
+function zeichne(){
+  var t = aufg(S.pos), box = document.getElementById("aufgabe"), st = S.a[t.id] || {};
+  box.textContent = "";
+  var kopf = el("div","kopf");
+  kopf.appendChild(el("strong","", "Aufgabe "+NR[t.id]+" von "+T.length));
+  kopf.appendChild(el("span","marke lv"+t.lv, STUFE[t.lv]));
+  kopf.appendChild(el("span","marke", "Station "+t.st+" · "+ST[t.st]));
+  kopf.appendChild(el("span","marke", TYP[t.typ]));
+  box.appendChild(kopf);
+  box.appendChild(el("p","frage", t.typ==="rf" ? "Richtig oder falsch? " + t.q : t.q));
+  if(t.link || t.tipp){
+    var rb = el("div","rech"); rb.appendChild(el("b","","Recherche: "));
+    if(t.link){ var ln = el("a","",t.link[0]); ln.href = t.link[1]; ln.target = "_blank"; ln.rel = "noopener"; rb.appendChild(ln); rb.appendChild(document.createTextNode(" (öffnet in einem neuen Tab)")); }
+    if(t.tipp){ if(t.link) rb.appendChild(document.createElement("br")); rb.appendChild(document.createTextNode(t.tipp)); }
+    box.appendChild(rb);
+  }
+  var feld = el("div","eingabe"); box.appendChild(feld);
+
+  if(t.typ==="rf"){
+    antwort = st.w || null;
+    var r = el("div","rf");
+    [["R","Richtig"],["F","Falsch"]].forEach(function(o){
+      var b = el("button","wahl",o[1]); b.type = "button"; b.dataset.w = o[0]; b.setAttribute("aria-pressed", String(antwort===o[0]));
+      b.addEventListener("click", function(){ antwort = o[0]; r.querySelectorAll(".wahl").forEach(function(x){ x.setAttribute("aria-pressed", String(x.dataset.w===antwort)); }); });
+      r.appendChild(b);
+    });
+    feld.appendChild(r);
+  }
+  if(t.typ==="mc"){
+    antwort = (typeof st.w==="number") ? st.w : null;
+    var mcb = el("div","mc");
+    t.opts.forEach(function(o, oi){
+      var b = el("button","wahl",o); b.type = "button"; b.setAttribute("aria-pressed", String(antwort===oi));
+      b.addEventListener("click", function(){ antwort = oi; mcb.querySelectorAll(".wahl").forEach(function(x, xi){ x.setAttribute("aria-pressed", String(xi===oi)); }); });
+      mcb.appendChild(b);
+    });
+    feld.appendChild(mcb);
+  }
+  if(t.typ==="zu"){
+    var reihenf = mischen(t.items.map(function(_,i){ return i; }), t.id);
+    antwort = (st.w && st.w.length===t.items.length) ? st.w.slice() : t.items.map(function(){ return -1; });
+    reihenf.forEach(function(i){
+      var z = el("div","zeile"); z.appendChild(el("div","t", t.items[i][0]));
+      var k = el("div","k");
+      t.kat.forEach(function(name, ki){
+        var b = el("button","",name); b.type = "button"; b.setAttribute("aria-pressed", String(antwort[i]===ki));
+        b.addEventListener("click", function(){ antwort[i] = ki; k.querySelectorAll("button").forEach(function(x, xi){ x.setAttribute("aria-pressed", String(xi===ki)); }); });
+        k.appendChild(b);
+      });
+      z.appendChild(k); feld.appendChild(z);
+    });
+  }
+  if(t.typ==="rh"){
+    antwort = (st.w && st.w.length===t.steps.length) ? st.w.slice() : t.start.slice();
+    var ol = el("ol","reihe"); feld.appendChild(ol);
+    var zeichneReihe = function(){
+      ol.textContent = "";
+      antwort.forEach(function(si, pos){
+        var li = el("li"); li.appendChild(el("span","", t.steps[si]));
+        var auf = el("button","","▲"), ab = el("button","","▼"); auf.type = ab.type = "button";
+        auf.setAttribute("aria-label","Nach oben"); ab.setAttribute("aria-label","Nach unten");
+        auf.disabled = pos===0; ab.disabled = pos===antwort.length-1;
+        auf.addEventListener("click", function(){ var x = antwort[pos-1]; antwort[pos-1] = antwort[pos]; antwort[pos] = x; zeichneReihe(); });
+        ab.addEventListener("click", function(){ var x = antwort[pos+1]; antwort[pos+1] = antwort[pos]; antwort[pos] = x; zeichneReihe(); });
+        li.appendChild(auf); li.appendChild(ab); ol.appendChild(li);
+      });
+    };
+    zeichneReihe();
+  }
+  if(t.typ==="re"){
+    antwort = (st.w && st.w.length===t.felder.length) ? st.w.slice() : t.felder.map(function(){ return ""; });
+    t.felder.forEach(function(f, i){
+      var z = el("div","feld"), id = "f"+i, lab = el("label","", f[0]); lab.htmlFor = id;
+      var inp = el("input"); inp.id = id; inp.type = "text"; inp.inputMode = "decimal"; inp.autocomplete = "off"; inp.value = antwort[i];
+      inp.addEventListener("input", function(){ antwort[i] = inp.value; });
+      inp.addEventListener("keydown", function(e){ if(e.key==="Enter") pruefe(); });
+      z.appendChild(lab); z.appendChild(inp); z.appendChild(el("span","e", f[2])); feld.appendChild(z);
+    });
+  }
+
+  var kn = el("div","knoepfe");
+  var bp = el("button","btn voll","Prüfen"); bp.type = "button"; bp.id = "pruefen"; bp.addEventListener("click", pruefe);
+  var bl = el("button","btn",""); bl.type = "button"; bl.id = "loesung"; bl.addEventListener("click", function(){ zeigeLoesung(true); });
+  kn.appendChild(bp); kn.appendChild(bl); box.appendChild(kn);
+  var fb = el("div","fb"); fb.id = "fb"; fb.setAttribute("role","status"); fb.setAttribute("aria-live","polite"); box.appendChild(fb);
+  var lo = el("div","loes"); lo.id = "loes"; box.appendChild(lo);
+
+  var l = liste(), idx = l.indexOf(t), bl2 = el("div","blaettern");
+  var zur = el("button","btn leise","← Zurück"), vor = el("button","btn","Weiter →"); zur.type = vor.type = "button";
+  zur.disabled = idx<=0; vor.disabled = idx<0 || idx>=l.length-1;
+  zur.addEventListener("click", function(){ if(idx>0) gehe(l[idx-1].id); });
+  vor.addEventListener("click", function(){ if(idx<l.length-1) gehe(l[idx+1].id); });
+  bl2.appendChild(zur); bl2.appendChild(vor); box.appendChild(bl2);
+
+  if(st.fb) zeigeFb(st.fb[0], st.fb[1]);
+  if(st.auf) zeigeLoesung(false);
+  uhr();
+}
+function zeigeFb(gut, text){ var fb = document.getElementById("fb"); fb.className = "fb zeig " + (gut ? "gut" : "schlecht"); fb.textContent = text; }
+
+/* ---------- Prüfen ---------- */
+function pruefe(){
+  var t = aufg(S.pos), gut = false, text = "", n, ok = 0;
+  if(t.typ==="rf"){
+    if(!antwort){ zeigeFb(false,"Wählen Sie zuerst «Richtig» oder «Falsch»."); return; }
+    gut = antwort===t.ans; text = gut ? "Richtig." : "Das stimmt nicht.";
+  }
+  if(t.typ==="mc"){
+    if(antwort===null){ zeigeFb(false,"Wählen Sie zuerst eine Antwort."); return; }
+    gut = antwort===t.ans; text = gut ? "Richtig." : "Das stimmt nicht.";
+  }
+  if(t.typ==="zu"){
+    if(antwort.indexOf(-1)>=0){ zeigeFb(false,"Ordnen Sie zuerst jeden Posten zu."); return; }
+    n = t.items.length; t.items.forEach(function(it,i){ if(antwort[i]===it[1]) ok++; });
+    gut = ok===n; text = gut ? "Richtig, alles stimmt." : ok+" von "+n+" richtig zugeordnet.";
+  }
+  if(t.typ==="rh"){
+    n = t.steps.length; antwort.forEach(function(si,pos){ if(si===pos) ok++; });
+    gut = ok===n; text = gut ? "Richtig, die Reihenfolge stimmt." : "Die Reihenfolge stimmt noch nicht: "+ok+" von "+n+" Schritten stehen an der richtigen Stelle.";
+  }
+  if(t.typ==="re"){
+    var leer = false; n = t.felder.length;
+    t.felder.forEach(function(f,i){ var z = zahl(antwort[i]); if(z===null) leer = true; else if(Math.abs(z-f[1])<(f[3]||0.5)) ok++; });
+    if(leer){ zeigeFb(false,"Tragen Sie zuerst in jedes Feld eine Zahl ein."); return; }
+    gut = ok===n; text = gut ? "Richtig." : (n===1 ? "Die Zahl stimmt nicht." : ok+" von "+n+" Zahlen stimmen.");
+  }
+  if(!gut) text += offen(t.id) ? " Versuchen Sie es noch einmal oder öffnen Sie die Lösung." : " Versuchen Sie es noch einmal. Die Lösung lässt sich nach 60 Sekunden öffnen.";
+  var a = S.a[t.id] || (S.a[t.id] = {});
+  if(!a.e) a.e = a.auf ? "x" : (gut ? "r" : "f");
+  if(gut) a.ok = true;
+  a.w = (t.typ==="rf" || t.typ==="mc") ? antwort : antwort.slice();
+  a.fb = [gut, text];
+  sichern(); zeigeFb(gut, text); kacheln(); fortschritt();
+}
+
+/* ---------- Lösung ---------- */
+function zeigeLoesung(geklickt){
+  var t = aufg(S.pos);
+  if(!offen(t.id)) return;
+  var a = S.a[t.id] || (S.a[t.id] = {});
+  if(geklickt){ a.auf = true; sichern(); }
+  var lo = document.getElementById("loes"); lo.textContent = ""; lo.className = "loes zeig";
+  lo.appendChild(el("h3","","Lösung"));
+  if(t.typ==="rf") lo.appendChild(el("p","", "Die Aussage ist " + (t.ans==="R" ? "richtig." : "falsch.")));
+  if(t.typ==="mc"){ var pm = el("p","","Richtig ist: "); pm.appendChild(el("b","",t.opts[t.ans])); lo.appendChild(pm); }
+  if(t.typ==="zu"){ var ul = el("ul","zu"); t.items.forEach(function(it){ var li = el("li","", it[0]+" → "); li.appendChild(el("b","", t.kat[it[1]])); ul.appendChild(li); }); lo.appendChild(ul); }
+  if(t.typ==="rh"){ var ol = el("ol"); t.steps.forEach(function(s){ ol.appendChild(el("li","",s)); }); lo.appendChild(ol); }
+  if(t.typ==="re"){ var u2 = el("ul"); t.felder.forEach(function(f){
+      var w = f[2]==="CHF" ? "CHF "+fmt(f[1]) : ((f[1]>1900 && f[1]<2100 && f[2]==="") ? String(f[1]) : fmt(f[1])) + (f[2] ? " "+f[2] : "");
+      u2.appendChild(el("li","", f[0]+": "+w)); }); lo.appendChild(u2); }
+  lo.appendChild(el("p","", t.lo));
+  var bl = document.getElementById("loesung"); if(bl){ bl.disabled = true; bl.textContent = "Lösung geöffnet"; }
+}
+
+/* ---------- 60-Sekunden-Sperre: zählt nur, solange die Aufgabe sichtbar ist ---------- */
+function knopf(){
+  var t = aufg(S.pos), bl = document.getElementById("loesung"); if(!bl) return;
+  var a = S.a[t.id] || {};
+  if(a.auf){ bl.disabled = true; bl.textContent = "Lösung geöffnet"; return; }
+  if(offen(t.id)){ bl.disabled = false; bl.textContent = "Lösung anzeigen"; }
+  else { bl.disabled = true; bl.textContent = "Lösung in "+(SPERRE-(S.sek[t.id]||0))+" s"; }
+}
+function uhr(){
+  if(timer) clearInterval(timer);
+  knopf();
+  timer = setInterval(function(){
+    var id = S.pos;
+    if(document.hidden || offen(id)) { knopf(); return; }
+    S.sek[id] = (S.sek[id]||0) + 1;
+    if(S.sek[id] % 5 === 0 || offen(id)) sichern();
+    knopf();
+  }, 1000);
+}
+
+/* ---------- Zurücksetzen (zweistufig, ohne Dialogfenster) ---------- */
+var rs = document.getElementById("reset"), rsT = null;
+rs.addEventListener("click", function(){
+  if(rs.dataset.sicher==="1"){ S = {a:{}, sek:{}, pos:T[0].id, fl:0, fs:0}; sichern(); rs.dataset.sicher = ""; rs.textContent = "Alles zurücksetzen"; alles(); return; }
+  rs.dataset.sicher = "1"; rs.textContent = "Wirklich alles löschen? Nochmals klicken";
+  clearTimeout(rsT); rsT = setTimeout(function(){ rs.dataset.sicher = ""; rs.textContent = "Alles zurücksetzen"; }, 4000);
+});
+
+if(!passt(aufg(S.pos))){ var l0 = liste(); if(l0.length) S.pos = l0[0].id; }
+alles();
+try{ localStorage.setItem(KEY+"_t","1"); localStorage.removeItem(KEY+"_t"); }catch(e){ speicherOk = false; }
+if(!speicherOk) document.getElementById("speicher").textContent = "Speichern ist in diesem Rahmen blockiert: Ihr Stand gilt nur, solange die Seite offen ist. Die Lösung lässt sich jeweils nach 60 Sekunden öffnen. Bei den Rechercheaufgaben dürfen und sollen Sie das Internet benutzen.";
+
+/* ---------- Als PDF speichern ---------- */
+var nurPdf = null;   /* Stand aus der Adresse (#pdf=…), wenn die Seite aus kv digital in einem eigenen Tab geöffnet wurde */
+var pp = document.getElementById("pdfpanel"), pn = document.getElementById("pdfname"), pl = document.getElementById("pdflink"), ph = document.getElementById("pdfhinweis"), dr = document.getElementById("druck");
+try{ pn.value = localStorage.getItem(KEY+"_name") || ""; }catch(e){}
+function zwei(n){ return (n<10?"0":"")+n; }
+function jetzt(){ var d = new Date(); return zwei(d.getDate())+"."+zwei(d.getMonth()+1)+"."+d.getFullYear()+", "+zwei(d.getHours())+":"+zwei(d.getMinutes())+" Uhr"; }
+function standKette(){ return T.map(function(t){ return status(t.id) || "-"; }).join(""); }
+function zeichen(c){ return c==="r" ? "✓" : c==="x" ? "(✓)" : c==="f" ? "✗" : "○"; }
+function bericht(){
+  var kette = nurPdf || standKette(), name = (pn.value||"").trim();
+  var z = {r:0,x:0,f:0,"-":0}; kette.split("").forEach(function(c){ z[c]++; });
+  dr.textContent = "";
+  var dk = el("div","dk"); dk.appendChild(el("b","", "Name: "+(name||"______________________"))); dk.appendChild(document.createElement("br"));
+  dk.appendChild(document.createTextNode("Stand vom "+jetzt())); dk.appendChild(document.createElement("br"));
+  dk.appendChild(document.createTextNode((T.length-z["-"])+" von "+T.length+" Aufgaben bearbeitet · "+z.r+" auf Anhieb richtig · "+z.x+" später oder mit Lösung richtig · "+z.f+" noch falsch · "+z["-"]+" offen"));
+  dr.appendChild(dk);
+  function tabelle(titel, gruppen){
+    dr.appendChild(el("h2","",titel));
+    var t = el("table"), k = el("tr"); ["","Aufgaben","auf Anhieb richtig","später richtig","noch falsch","offen"].forEach(function(x){ k.appendChild(el("th","",x)); }); t.appendChild(k);
+    gruppen.forEach(function(g){ var c = {r:0,x:0,f:0,"-":0}, n = 0; T.forEach(function(a,i){ if(g[1](a)){ n++; c[kette.charAt(i)]++; } });
+      var r = el("tr"); [g[0],n,c.r,c.x,c.f,c["-"]].forEach(function(x){ r.appendChild(el("td","",String(x))); }); t.appendChild(r); });
+    dr.appendChild(t);
+  }
+  tabelle("Nach Art", [1,2,3].map(function(l){ return [STUFE[l], function(a){ return a.lv===l; }]; }));
+  tabelle("Nach Thema", Object.keys(ST).map(function(k){ return [ST[k], function(a){ return a.st===Number(k); }]; }));
+  dr.appendChild(el("h2","","Alle Aufgaben"));
+  dr.appendChild(el("p","leg","✓ auf Anhieb richtig · (✓) später oder mit Lösung richtig · ✗ noch falsch · ○ offen"));
+  var g = el("div","gitter"); T.forEach(function(a,i){ g.appendChild(el("span","", (i+1)+" "+zeichen(kette.charAt(i)))); }); dr.appendChild(g);
+}
+function pdfAdresse(){ return location.href.split("#")[0]+"#pdf="+standKette()+"&n="+encodeURIComponent((pn.value||"").trim()); }
+function drucken(){
+  try{ if(!nurPdf) localStorage.setItem(KEY+"_name",(pn.value||"").trim()); }catch(e){}
+  bericht(); if(!nurPdf){ pl.href = pdfAdresse(); pl.hidden = !(window.self !== window.top); }
+  try{ window.print(); }catch(e){ if(!nurPdf) pl.hidden = false; }
+}
+document.getElementById("pdfbtn").addEventListener("click", function(){ pp.hidden = !pp.hidden; if(!pp.hidden){ try{ pn.focus(); }catch(e){} } });
+document.getElementById("pdfgo").addEventListener("click", drucken);
+pn.addEventListener("keydown", function(e){ if(e.key==="Enter") drucken(); });
+pl.addEventListener("click", function(){ pl.href = pdfAdresse(); });
+(function(){ var mit = /^#pdf=([rxf\-]+)(?:&n=(.*))?$/.exec(location.hash);
+  if(!mit || mit[1].length !== T.length) return;
+  nurPdf = mit[1]; try{ pn.value = decodeURIComponent(mit[2]||""); }catch(e){}
+  document.body.classList.add("nurpdf"); pp.hidden = false; ph.hidden = false;
+  ph.textContent = "Das ist Ihr Stand aus kv digital. Klicken Sie auf «PDF erstellen».";
+  bericht(); setTimeout(drucken, 600);
+})();
+window.__ueb = {T:T, S:function(){ return S; }};
+})();
+</script>
+</body>
+</html>
