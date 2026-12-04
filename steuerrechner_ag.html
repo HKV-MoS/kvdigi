@@ -87,6 +87,7 @@ footer{margin-top:12px;font-size:12px;color:var(--muted)}
 .eingebettet .wrap{padding:0}
 .eingebettet .karte{border-radius:0;box-shadow:none;padding:12px 18px 10px}
 .eingebettet h1{font-size:21px}
+.eingebettet header{padding-right:96px} /* Platz fuer die Zoomleiste oben rechts */
 </style>
 </head>
 <body>
@@ -291,6 +292,56 @@ $("gem").addEventListener("change", () => { $("gemfussL").hidden = GEM[+$("gem")
 document.querySelectorAll("[data-3a]").forEach(k => k.addEventListener("click", () => { $("s3a").value = k.dataset["3a"]; zeige(); }));
 $("verpf").addEventListener("change", zeige);
 monatAnzeigen(); zeige();
+})();
+</script>
+<style>
+/* Zoomleiste: +/- und Vollbild, unten rechts */
+.zoomleiste{position:fixed; right:12px; top:12px; z-index:99999; display:flex; gap:2px;
+  background:rgba(255,255,255,.78); border:1px solid rgba(21,35,50,.14); border-radius:999px;
+  padding:3px; box-shadow:0 3px 12px rgba(21,35,50,.18);
+  opacity:.55; transition:opacity .18s; backdrop-filter:blur(4px);}
+.zoomleiste:hover,.zoomleiste:focus-within{opacity:1;}
+.zoomleiste button{width:27px; height:27px; border-radius:999px; padding:0;
+  border:none; background:transparent; color:#152332;
+  font-size:14px; line-height:1; cursor:pointer;}
+.zoomleiste button:hover{background:rgba(21,35,50,.09);}
+@media print{.zoomleiste{display:none}}
+</style>
+<script>
+(function(){
+  var z = (window.self !== window.top) ? 0.82 : 1;
+  var leiste = document.createElement('div');
+  leiste.className = 'zoomleiste';
+  function setZ(nz){
+    z = Math.max(0.5, Math.min(1.4, Math.round(nz*100)/100));
+    document.body.style.zoom = z;
+    leiste.style.zoom = 1/z;   /* Leiste bleibt gleich gross */
+  }
+  function mk(txt, titel, fn){
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = txt; b.title = titel;
+    b.setAttribute('aria-label', titel);
+    b.addEventListener('click', fn);
+    leiste.appendChild(b);
+  }
+  mk('\u2212', 'Kleiner', function(){ setZ(z - 0.1); });
+  mk('+', 'Gr\u00f6sser', function(){ setZ(z + 0.1); });
+  if(!document.getElementById('vollbild')){
+    mk('\u26f6', 'Vollbild (Esc beendet)', function(){
+      var drin = document.fullscreenElement || document.webkitFullscreenElement;
+      if(drin){
+        (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      } else {
+        var el = document.documentElement;
+        var p = el.requestFullscreen ? el.requestFullscreen()
+              : el.webkitRequestFullscreen ? el.webkitRequestFullscreen() : null;
+        if(p && p.catch) p.catch(function(){});
+      }
+    });
+  }
+  if(document.getElementById('vollbild')){ leiste.style.right = '78px'; }
+  document.body.appendChild(leiste);
+  setZ(z);
 })();
 </script>
 </body>
