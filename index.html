@@ -1286,12 +1286,20 @@ body{
         var n = k.getAttribute('href');
         if(n) zahlen[n] = {heute:0, woche:0, monat:0, total:0};
       });
+      /* Varianten zaehlen zur Kachel der Grunddatei: name_demo.html und name_<code>.html
+         (z. B. eine Vollversion) werden zu name.html addiert. Bewusst ohne Dateiliste,
+         damit keine Adresse einer Vollversion im oeffentlichen Code steht. */
+      function grund(n){
+        if(zahlen[n]) return n;
+        var g = String(n || '').replace(/_(demo|[0-9a-f]{6,})\.html$/, '.html');
+        return zahlen[g] ? g : null;
+      }
       (reihen || []).forEach(function(z){
-        if(zahlen[z.kachel]){
-          zahlen[z.kachel] = {
-            heute:+z.heute || 0, woche:+z.woche || 0,
-            monat:+z.monat || 0, total:+z.total || 0
-          };
+        var n = grund(z.kachel);
+        if(n){
+          var s = zahlen[n];
+          s.heute += +z.heute || 0; s.woche += +z.woche || 0;
+          s.monat += +z.monat || 0; s.total += +z.total || 0;
         }
       });
       leiste.classList.add('an');
