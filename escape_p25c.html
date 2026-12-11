@@ -107,7 +107,8 @@ function musik(){const b=$('#mus'),v=$('#vol');b.textContent=S.musik?'♪ Musik 
   if(!S.musik){mu.pause();return;}
   const sp=spur(),u='escape_p25c_'+sp+'.mp3';if(muSrc!==u){muSrc=u;mu.src=u;mu.loop=sp!=='m4';}
   if(mu.paused){const p=mu.play();if(p&&p.catch)p.catch(()=>{document.addEventListener('click',()=>{if(S.musik&&mu.paused)mu.play().catch(()=>{});},{once:true});});}}
-function jingle(){if(!S.musik)return;try{if(!ji.src)ji.src='escape_p25c_j1.mp3';ji.currentTime=0;const p=ji.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+const fx={};
+function ton(n,danach){if(!S.musik)return;const a=fx[n]||(fx[n]=new Audio('escape_p25c_'+n+'.mp3'));a.volume=S.vol/100;a.onended=danach||null;try{a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{if(danach)danach();});}catch(e){if(danach)danach();}}
 function bild(src){return '<img class="bild" src="'+src+'" alt="" onerror="this.remove()">';}
 
 function render(){
@@ -117,7 +118,7 @@ function render(){
     o+='<div class="karte dunkel"><p class="mission">Prolog</p><h2>Die Tür fällt ins Schloss</h2><p class="story">Donnerstagabend, kurz vor Weihnachten. Sie helfen in der Stadt-Apotheke beim Inventar. «Bin gleich zurück», sagt die Chefin. Dann fällt die Tür ins Schloss, das Licht flackert, und die Alarmanlage verriegelt alles. Der Notschlüssel liegt im Tresor. Den Code kennt nur die Chefin, aber sie hat überall Hinweise hinterlassen. Drei Räume trennen Sie vom Tresor.</p></div>'+bild('escape_p25c_b01.jpg');
     o+='<div class="karte"><p class="mission">Einstieg</p><h2>Das Zahlenschloss</h2><p>An der Bürotür hängt ein Zahlenschloss. Auf einem Zettel steht:</p><p class="story"><b>Ferienwochen pro Jahr für Lernende unter 20 · höchste Zahl Monate Probezeit im Lehrvertrag · volljährig mit … Jahren</b></p><p>Schreiben Sie die drei Zahlen ohne Abstand hintereinander.</p><div class="lw"><label for="code">Code</label><input id="code" inputmode="numeric" autocomplete="off" maxlength="6"><button class="gr" id="codeok" type="button">Öffnen</button><span class="st" id="codest"></span></div></div>';
     app.innerHTML=o;
-    const pr=()=>{const v=norm($('#code').value);if(hash('p25c|start|'+v)===D.start){S.start=true;S.code=v;S.t0=Date.now();sichern();render();window.scrollTo(0,0);}else{$('#codest').textContent='Das Schloss bleibt zu.';}};
+    const pr=()=>{const v=norm($('#code').value);if(hash('p25c|start|'+v)===D.start){S.start=true;S.code=v;S.t0=Date.now();sichern();ton('s3');render();window.scrollTo(0,0);}else{ton('s2');$('#codest').textContent='Das Schloss bleibt zu.';}};
     $('#codeok').onclick=pr;$('#code').onkeydown=e=>{if(e.key==='Enter')pr();};kopf();return;
   }
   if(!S.mode){
@@ -146,7 +147,7 @@ function render(){
   }
   app.innerHTML=o;
   Object.keys(D.r).forEach(n=>{if($('#r'+n))verdrahte(+n);});
-  if($('#tok')){const pr=()=>{const v=norm($('#tcode').value);if(hash('p25c|tresor|'+v)===D.tresor){S.t1=Date.now();S.tcode=v;sichern();render();const z=$('#ziel');if(z)z.scrollIntoView();}else{$('#tst').textContent='Der Tresor bleibt zu.';}};$('#tok').onclick=pr;$('#tcode').onkeydown=e=>{if(e.key==='Enter')pr();};}
+  if($('#tok')){const pr=()=>{const v=norm($('#tcode').value);if(hash('p25c|tresor|'+v)===D.tresor){S.t1=Date.now();S.tcode=v;sichern();ton('s4');render();const z=$('#ziel');if(z)z.scrollIntoView();}else{ton('s2');$('#tst').textContent='Der Tresor bleibt zu.';}};$('#tok').onclick=pr;$('#tcode').onkeydown=e=>{if(e.key==='Enter')pr();};}
   kopf();
 }
 
@@ -171,9 +172,9 @@ function koerper(n){
 function pruefe(n,wort,vonHand){
   const el=$('#r'+n),w=norm(wort),r=D.r[n];if(!el||S.sol[n])return;
   if(hash('p25c|'+n+'|'+w)===r.h){S.sol[n]=w;sichern();const rm=D.raeume.find(x=>x.r.includes(n));
-    if(raumFertig(rm)){jingle();render();const i=D.raeume.indexOf(rm);const ziel=i<2?$('#raum'+(i+2)):$('#tresor');if(ziel)setTimeout(()=>ziel.scrollIntoView(),50);}
-    else{el.classList.remove('falsch');el.classList.add('ok');const inp=$('[data-lw]',el);inp.value=w;inp.disabled=true;$('.lw .st',el).textContent='✓ richtig';kopf();}
-  }else if(vonHand&&w.length>=r.n){el.classList.add('falsch');$('.lw .st',el).textContent='Noch nicht richtig.';}
+    if(raumFertig(rm)){ton('s3',()=>ton('j1'));render();const i=D.raeume.indexOf(rm);const ziel=i<2?$('#raum'+(i+2)):$('#tresor');if(ziel)setTimeout(()=>ziel.scrollIntoView(),50);}
+    else{ton('s1');el.classList.remove('falsch');el.classList.add('ok');const inp=$('[data-lw]',el);inp.value=w;inp.disabled=true;$('.lw .st',el).textContent='✓ richtig';kopf();}
+  }else if(vonHand&&w.length>=r.n){if(!el.classList.contains('falsch'))ton('s2');el.classList.add('falsch');$('.lw .st',el).textContent='Noch nicht richtig.';}
   else{el.classList.remove('falsch');$('.lw .st',el).textContent='';}
 }
 function verdrahte(n){
@@ -203,7 +204,7 @@ function kopf(){
 function uhr(){if(!S.t0){$('#uhr').textContent='';return;}const d=Math.round(((S.t1||Date.now())-S.t0)/1000);$('#uhr').textContent='⏱ '+Math.floor(d/60)+':'+String(d%60).padStart(2,'0');}
 setInterval(uhr,1000);
 $('#mus').onclick=()=>{S.musik=!S.musik;sichern();musik();};
-$('#vol').oninput=()=>{S.vol=+$('#vol').value;sichern();mu.volume=ji.volume=S.vol/100;};
+$('#vol').oninput=()=>{S.vol=+$('#vol').value;sichern();mu.volume=S.vol/100;Object.values(fx).forEach(a=>{a.volume=S.vol/100;});};
 $('#modus').onclick=()=>{S.mode=S.mode==='papier'?'digital':'papier';sichern();render();};
 let neuKlick=0;
 $('#neu').onclick=()=>{const b=$('#neu');if(Date.now()-neuKlick<4000){S={mode:null,start:false,sol:{},sel:{},t0:null,t1:null,code:'',musik:S.musik,vol:S.vol};sichern();b.textContent='Neu starten';render();window.scrollTo(0,0);}else{neuKlick=Date.now();b.textContent='Wirklich? Nochmals klicken';setTimeout(()=>{b.textContent='Neu starten';},4000);}};

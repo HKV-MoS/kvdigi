@@ -65,7 +65,8 @@ function musik(){$('#mus').textContent=S.musik?'♪ Musik aus':'♪ Musik an';if
   const sp=S.phase==='frage'&&!S.offen?'m5':S.phase==='rang'?'m4':'';if(!sp){mu.pause();return;}
   const u='escape_p25c_'+sp+'.mp3';if(muSrc!==u){muSrc=u;mu.src=u;mu.loop=sp==='m5';mu.volume=.6;}
   if(mu.paused){const p=mu.play();if(p&&p.catch)p.catch(()=>{});}}
-function jingle(){if(!S.musik)return;try{if(!ji.src)ji.src='escape_p25c_j1.mp3';ji.volume=.7;ji.currentTime=0;const p=ji.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+const fx={};
+function ton(n){if(!S.musik)return;const a=fx[n]||(fx[n]=new Audio('escape_p25c_'+n+'.mp3'));a.volume=.7;try{a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
 $('#mus').onclick=()=>{S.musik=!S.musik;sichern();musik();};
 function render(){
   musik();
@@ -83,9 +84,9 @@ function render(){
     o+='<div class="karte"><p class="thema">Frage '+(S.i+1)+' von '+F.length+' · '+esc(f[0])+'</p><p class="frage">'+esc(f[1])+'</p><div class="opts">'+f[2].map((x,k)=>'<div class="opt'+(S.offen?(k===f[3]?' ja':' nein'):'')+'"><b>'+'ABCD'[k]+'</b>'+esc(x)+'</div>').join('')+'</div>'+(S.offen?'<p class="erkl">'+esc(f[4])+'</p>':'')+'</div>';
     o+='<div class="leiste">'+(S.offen?'<p class="hinweis">Tippen Sie die Teams an, die richtig lagen. Jedes erhält einen Punkt.</p><span class="sp"></span><button class="gr" id="weiter" type="button">'+(S.i<F.length-1?'Nächste Frage':'Zur Rangliste')+'</button>':'<p class="hinweis">Teams beraten und zeigen ihre Antwort gleichzeitig.</p><span class="sp"></span><button class="gr alt" id="auf" type="button">Auflösen</button>')+'<button class="gr alt" id="ende" type="button">Quiz beenden</button></div>'+teams(S.offen);
     app.innerHTML=o;
-    if(S.offen){document.querySelectorAll('.team.wahl').forEach(e=>e.onclick=()=>{const t=+e.dataset.t;S.recht[t]=!S.recht[t];S.punkte[t]+=S.recht[t]?1:-1;sichern();render();});
+    if(S.offen){document.querySelectorAll('.team.wahl').forEach(e=>e.onclick=()=>{const t=+e.dataset.t;S.recht[t]=!S.recht[t];S.punkte[t]+=S.recht[t]?1:-1;sichern();if(S.recht[t])ton('s5');render();});
       $('#weiter').onclick=()=>{S.recht=[];S.offen=false;if(S.i<F.length-1)S.i++;else S.phase='rang';sichern();render();};}
-    else $('#auf').onclick=()=>{S.offen=true;S.recht=[];sichern();jingle();render();};
+    else $('#auf').onclick=()=>{S.offen=true;S.recht=[];sichern();ton('j1');render();};
     let ek=0;$('#ende').onclick=()=>{const b=$('#ende');if(Date.now()-ek<4000){S.phase='rang';S.recht=[];sichern();render();}else{ek=Date.now();b.textContent='Wirklich? Nochmals klicken';setTimeout(()=>{if($('#ende'))$('#ende').textContent='Quiz beenden';},4000);}};
     return;
   }
