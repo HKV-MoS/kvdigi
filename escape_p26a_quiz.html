@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teamquiz · Eingeschlossen in der Apotheke</title>
+<style>
+:root{--pink:#ff3d81;--gelb:#ffd23f;--tuerkis:#22d3c5;--gruen:#2fbf71}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#15131b linear-gradient(160deg,#2a1b3d 0%,#15131b 45%,#0d2b33 100%) fixed;color:#fff;font-family:Arial,"Helvetica Neue",Helvetica,sans-serif;font-size:clamp(15px,1.9vh,20px);line-height:1.35}
+.wrap{max-width:1180px;margin:0 auto;padding:1.6vh 18px;min-height:100%;display:flex;flex-direction:column;gap:1.4vh}
+h1,h2,.imp{font-family:Impact,"Arial Narrow Bold","Haettenschweiler","Franklin Gothic Bold",sans-serif;font-style:italic;text-transform:uppercase;letter-spacing:.5px}
+h1{font-size:clamp(26px,5.6vh,54px);margin:0;color:var(--gelb);text-shadow:3px 3px 0 #000,5px 5px 0 var(--pink);line-height:1}
+.kopf{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.kopf span{color:#d9d3ea}
+.karte{background:#f7f3e8;color:#16141c;border:4px solid #000;box-shadow:6px 6px 0 var(--pink);padding:2vh 22px}
+.thema{color:var(--pink);font-weight:bold;letter-spacing:2px;text-transform:uppercase;font-size:.8em;margin:0}
+.frage{font-size:clamp(20px,3.5vh,34px);font-weight:bold;margin:.6vh 0 1.4vh;line-height:1.2}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:1.2vh 14px}
+.opt{border:3px solid #000;background:#fff;padding:1.3vh 14px;font-size:clamp(17px,2.7vh,26px);display:flex;gap:12px;align-items:center}
+.opt b{background:#000;color:var(--gelb);min-width:1.7em;height:1.7em;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.opt.ja{background:var(--gruen);color:#fff}.opt.ja b{background:#fff;color:#1c8a4f}
+.opt.nein{opacity:.45}
+.erkl{margin:1.4vh 0 0;font-size:clamp(16px,2.4vh,22px);border-left:5px solid var(--gruen);padding-left:10px}
+button{font:inherit;cursor:pointer}
+.gr{background:var(--pink);color:#fff;border:3px solid #000;box-shadow:3px 3px 0 #000;font-weight:bold;padding:1vh 18px;text-transform:uppercase}
+.gr.alt{background:var(--tuerkis);color:#000}
+.gr:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+.leiste{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.team{background:#211e2b;border:3px solid #000;box-shadow:4px 4px 0 var(--tuerkis);padding:1vh 12px;text-align:center;cursor:default;color:#fff}
+.team .p{font-family:Impact,"Arial Narrow Bold",sans-serif;font-size:clamp(24px,4.4vh,44px);color:var(--gelb);line-height:1}
+.team.wahl{cursor:pointer}
+.team.recht{background:var(--gruen);box-shadow:4px 4px 0 #000}
+.team.recht .p{color:#fff}
+.hinweis{color:#d9d3ea;font-size:.9em;margin:0}
+.setup label{display:block;margin:6px 0}
+.setup input{font-size:18px;padding:6px 8px;border:2px solid #000;width:100%;max-width:340px}
+.setup select{font-size:18px;padding:6px 8px;border:2px solid #000}
+.rang{list-style:none;margin:1vh 0;padding:0;font-size:clamp(20px,3.4vh,32px)}
+.rang li{display:flex;justify-content:space-between;border-bottom:2px solid #000;padding:.6vh 4px}
+.rang li:first-child{background:var(--gelb);font-weight:bold}
+.banner{font-size:clamp(30px,7vh,64px);color:var(--gelb);text-align:center;text-shadow:3px 3px 0 #000;transform:rotate(-2deg);margin:1vh 0}
+.sp{flex:1}
+.musik{position:fixed;top:8px;right:10px;z-index:5;background:#26232f;color:#fff;border:1px solid #57526a;border-radius:4px;padding:5px 9px;font-size:13px}
+.kopf{padding-right:120px}
+@media(max-width:700px){.opts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<button id="mus" class="musik" type="button"></button>
+<div class="wrap" id="app"></div>
+<script>
+const F=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('W1siTGVocnZlcnRyYWciLCAiV2VyIHByw7xmdCB1bmQgZ2VuZWhtaWd0IGRlbiBMZWhydmVydHJhZz8iLCBbIkRpZSBCZXJ1ZnNmYWNoc2NodWxlIiwgIkRlciBLYW50b24iLCAiRGVyIEJlcnVmc3ZlcmJhbmQiLCAiRGllIEdlbWVpbmRlIl0sIDEsICJadXN0w6RuZGlnIGlzdCBkYXMga2FudG9uYWxlIEFtdCBmw7xyIEJlcnVmc2JpbGR1bmcuIl0sIFsiUHJvYmV6ZWl0IiwgIldpZSBsYW5nZSBrYW5uIGRpZSBQcm9iZXplaXQgbWl0IFp1c3RpbW11bmcgZGVzIEthbnRvbnMgaMO2Y2hzdGVucyB2ZXJsw6RuZ2VydCB3ZXJkZW4/IiwgWyJBdWYgNCBNb25hdGUiLCAiQXVmIDEyIE1vbmF0ZSIsICJBdWYgNiBNb25hdGUiLCAiR2FyIG5pY2h0Il0sIDIsICJEaWUgUHJvYmV6ZWl0IGRhdWVydCBlaW4gYmlzIGRyZWkgTW9uYXRlIHVuZCBrYW5uIGF1ZiBow7ZjaHN0ZW5zIHNlY2hzIE1vbmF0ZSB2ZXJsw6RuZ2VydCB3ZXJkZW4uIl0sIFsiUGVyc29uZW5yZWNodCIsICJBYiB3YW5uIGlzdCBlaW4gTWVuc2NoIHJlY2h0c2bDpGhpZz8iLCBbIlZvbiBHZWJ1cnQgYW4iLCAiTWl0IDE2IEphaHJlbiIsICJNaXQgMTggSmFocmVuIiwgIk1pdCBkZW0gTGVocmJlZ2lubiJdLCAwLCAiUmVjaHRzZsOkaGlnIGlzdCBqZWRlciBNZW5zY2guIE1pdCAxOCB3aXJkIG1hbiB2b2xsasOkaHJpZy4iXSwgWyJSZWNodGUiLCAiV2llIHZpZWxlIFdvY2hlbiBGZXJpZW4gaGFiZW4gTGVybmVuZGUgYmlzIHp1bSB2b2xsZW5kZXRlbiAyMC4gQWx0ZXJzamFociBtaW5kZXN0ZW5zPyIsIFsiMyBXb2NoZW4iLCAiNCBXb2NoZW4iLCAiNiBXb2NoZW4iLCAiNSBXb2NoZW4iXSwgMywgIkRhbmFjaCBzaW5kIGVzIG1pbmRlc3RlbnMgdmllciBXb2NoZW4uIl0sIFsiUGZsaWNodGVuIiwgIlNpZSBsYXNzZW4gYXVzIFVuYWNodHNhbWtlaXQgZWluZSB0ZXVyZSBXYWFnZSBmYWxsZW4uIFdhcyBiZXNjaHJlaWJ0IGRpZXNlIFBmbGljaHR2ZXJsZXR6dW5nIGFtIGJlc3Rlbj8iLCBbIlRyZXVlcGZsaWNodCIsICJTb3JnZmFsdHNwZmxpY2h0IiwgIlNjaHdlaWdlcGZsaWNodCIsICJXZWlzdW5nc3BmbGljaHQiXSwgMSwgIlp1ciBTb3JnZmFsdHNwZmxpY2h0IGdlaMO2cnQgZGVyIHNvcmdmw6RsdGlnZSBVbWdhbmcgbWl0IEdlcsOkdGVuIHVuZCBNYXRlcmlhbC4iXSwgWyLDnGJlcnN0dW5kZW4iLCAiV2llIHdlcmRlbiDDnGJlcnN0dW5kZW4gYXVzZ2VnbGljaGVuLCB3ZW5uIG5pY2h0cyBhbmRlcmVzIHZlcmVpbmJhcnQgaXN0PyIsIFsiR2FyIG5pY2h0IiwgIk1pdCBlaW5lbSBGZXJpZW50YWcgcHJvIFN0dW5kZSIsICJNaXQgRnJlaXplaXQgdm9uIGdsZWljaGVyIERhdWVyIG9kZXIgTG9obiBtaXQgMjUgUHJvemVudCBadXNjaGxhZyIsICJNaXQgZGVtIGRvcHBlbHRlbiBMb2huIl0sIDIsICJGcmVpemVpdCB2b24gZ2xlaWNoZXIgRGF1ZXIgb2RlciBMb2huIHBsdXMgMjUgUHJvemVudC4iXSwgWyJaZWl0cGxhbnVuZyIsICJFaW5lIEF1ZmdhYmUgaXN0IHdpY2h0aWcsIGFiZXIgbmljaHQgZHJpbmdlbmQuIFdhcyBlbXBmaWVobHQgZGllIEVpc2VuaG93ZXItTWF0cml4PyIsIFsiV2VnbGFzc2VuIiwgIlNvZm9ydCBlcmxlZGlnZW4iLCAiQWJnZWJlbiIsICJFaW5lbiBmZXN0ZW4gVGVybWluIGRhZsO8ciBlaW5wbGFuZW4iXSwgMywgIldpY2h0aWdlcyBvaG5lIFplaXRkcnVjayB3aXJkIGdlcGxhbnQsIGRhbWl0IGVzIG5pY2h0IGRyaW5nZW5kIHdpcmQuIl0sIFsiR2VzdW5kaGVpdCIsICJXZWxjaGUgZHJlaSBEaW1lbnNpb25lbiBoYXQgZGllIEdlc3VuZGhlaXQ/IiwgWyJwaHlzaXNjaCwgcHN5Y2hpc2NoLCBzb3ppYWwiLCAia8O2cnBlcmxpY2gsIHNwb3J0bGljaCwgZ2Vpc3RpZyIsICJwcml2YXQsIGJlcnVmbGljaCwgc2NodWxpc2NoIiwgImp1bmcsIG1pdHRlbCwgYWx0Il0sIDAsICJLw7ZycGVyLCBHZWRhbmtlbiB1bmQgR2Vmw7xobGUsIEJlemllaHVuZ2VuLiJdLCBbIkxvaG4iLCAiV2llIGhlaXNzdCBkZXIgTG9obiwgZGVyIGF1ZiBJaHIgS29udG8gYXVzYmV6YWhsdCB3aXJkPyIsIFsiQnJ1dHRvbG9obiIsICJOYXR1cmFsbG9obiIsICJOZXR0b2xvaG4iLCAiR3J1bmRsb2huIl0sIDIsICJCcnV0dG9sb2huIG1pbnVzIEFiesO8Z2UgZXJnaWJ0IGRlbiBOZXR0b2xvaG4uIl0sIFsiU296aWFsdmVyc2ljaGVydW5nZW4iLCAiV29mw7xyIHN0ZWh0IGRpZSBBYmvDvHJ6dW5nIEFMVj8iLCBbIkFsbGdlbWVpbmUgTGViZW5zdmVyc2ljaGVydW5nIiwgIkFyYmVpdHNsb3NlbnZlcnNpY2hlcnVuZyIsICJBbHRlcnMtIHVuZCBMb2hudmVyc2ljaGVydW5nIiwgIkFuZ2VzdGVsbHRlbi1Mb2hudm9yc29yZ2UiXSwgMSwgIkRpZSBBTFYgemFobHQgVGFnZ2VsZGVyLCB3ZW5uIGplbWFuZCBkaWUgU3RlbGxlIHZlcmxpZXJ0LiJdLCBbIkJ1ZGdldCIsICJJaHJlIEVpbm5haG1lbiBiZXRyYWdlbiBDSEYgODAwLCBJaHJlIEF1c2dhYmVuIENIRiA4NjAuIFdhcyB6ZWlndCBkYXMgQnVkZ2V0PyIsIFsiRWluZW4gw5xiZXJzY2h1c3Mgdm9uIENIRiA2MCIsICJFaW4gYXVzZ2VnbGljaGVuZXMgQnVkZ2V0IiwgIkVpbmUgUsO8Y2tzdGVsbHVuZyB2b24gQ0hGIDYwIiwgIkVpbiBEZWZpeml0IHZvbiBDSEYgNjAiXSwgMywgIkRpZSBBdXNnYWJlbiBzaW5kIHVtIENIRiA2MCBow7ZoZXIgYWxzIGRpZSBFaW5uYWhtZW4uIl0sIFsiU3ByYWNoZSIsICJXZWxjaGVyIFNhdHogaXN0IHJpY2h0aWcgZ2VzY2hyaWViZW4/IiwgWyJJY2ggaG9mZmUsIGRhc3MgU2llIG1pciBoZWxmZW4ga8O2bm5lbi4iLCAiSWNoIGhvZmZlIGRhcyBTaWUgbWlyIGhlbGZlbiBrw7ZubmVuLiIsICJJY2ggaG9mZmUsIGRhcyBzaWUgbWlyIGhlbGZlbiBrw7ZubmVuLiIsICJJY2ggaG9mZmUgZGFzcyBzaWUgbWlyIGhlbGZlbiBrw7ZubmVuLiJdLCAwLCAiS29tbWEgdm9yIMKrZGFzc8K7LCDCq2Rhc3PCuyBtaXQgendlaSBzLCBIw7ZmbGljaGtlaXRzZm9ybSBncm9zcy4iXV0='),c=>c.charCodeAt(0))));
+const KEY='hkv_escape_p26a_quiz_v1';
+let S={phase:'setup',namen:['Team 1','Team 2','Team 3','Team 4'],punkte:[],i:0,offen:false,recht:[],musik:false};
+try{const s=localStorage.getItem(KEY);if(s)S=Object.assign(S,JSON.parse(s));}catch(e){}
+const sichern=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const $=q=>document.querySelector(q),app=$('#app');
+function teams(wahl){return '<div class="teams">'+S.namen.map((n,t)=>'<div class="team'+(wahl?' wahl':'')+(S.recht[t]?' recht':'')+'" data-t="'+t+'"><div>'+esc(n)+'</div><div class="p">'+(S.punkte[t]||0)+'</div></div>').join('')+'</div>';}
+const mu=new Audio(),ji=new Audio();mu.preload='none';ji.preload='none';let muSrc='';
+function musik(){$('#mus').textContent=S.musik?'♪ Musik aus':'♪ Musik an';if(!S.musik){mu.pause();return;}
+  const sp=S.phase==='frage'&&!S.offen?'m5':S.phase==='rang'?'m4':'';if(!sp){mu.pause();return;}
+  const u='escape_p25c_'+sp+'.mp3';if(muSrc!==u){muSrc=u;mu.src=u;mu.loop=sp==='m5';mu.volume=.6;}
+  if(mu.paused){const p=mu.play();if(p&&p.catch)p.catch(()=>{});}}
+const fx={};
+function ton(n){if(!S.musik)return;const a=fx[n]||(fx[n]=new Audio('escape_p25c_'+n+'.mp3'));a.volume=.7;try{a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+$('#mus').onclick=()=>{S.musik=!S.musik;sichern();musik();};
+function render(){
+  musik();
+  let o='<div class="kopf"><h1>Teamquiz</h1><span>Eingeschlossen in der Apotheke · Die Chefin ist zurück</span></div>';
+  if(S.phase==='setup'){
+    o+='<div class="karte setup"><p class="thema">Vorbereitung</p><p class="frage">Wer spielt mit?</p><p>Die Chefin steht in der Tür und will wissen, ob die Nacht in der Apotheke etwas gebracht hat. Zwölf Fragen quer durch das erste Semester. Jedes Team einigt sich auf A, B, C oder D und zeigt die Antwort auf Kommando.</p><label>Anzahl Teams <select id="anz">'+[2,3,4,5,6].map(n=>'<option'+(n===S.namen.length?' selected':'')+'>'+n+'</option>').join('')+'</select></label><div id="namen">'+S.namen.map((n,t)=>'<label><input data-n="'+t+'" value="'+esc(n)+'" maxlength="20"></label>').join('')+'</div><p><button class="gr" id="los" type="button">Quiz starten</button></p></div>';
+    app.innerHTML=o;
+    const lies=()=>{document.querySelectorAll('[data-n]').forEach(e=>{S.namen[+e.dataset.n]=e.value.trim()||('Team '+(+e.dataset.n+1));});};
+    $('#anz').onchange=()=>{lies();const n=+$('#anz').value;S.namen=Array.from({length:n},(_,t)=>S.namen[t]||('Team '+(t+1)));sichern();render();};
+    $('#los').onclick=()=>{lies();S.punkte=S.namen.map(()=>0);S.i=0;S.offen=false;S.recht=[];S.phase='frage';sichern();render();};
+    return;
+  }
+  if(S.phase==='frage'){
+    const f=F[S.i];
+    o+='<div class="karte"><p class="thema">Frage '+(S.i+1)+' von '+F.length+' · '+esc(f[0])+'</p><p class="frage">'+esc(f[1])+'</p><div class="opts">'+f[2].map((x,k)=>'<div class="opt'+(S.offen?(k===f[3]?' ja':' nein'):'')+'"><b>'+'ABCD'[k]+'</b>'+esc(x)+'</div>').join('')+'</div>'+(S.offen?'<p class="erkl">'+esc(f[4])+'</p>':'')+'</div>';
+    o+='<div class="leiste">'+(S.offen?'<p class="hinweis">Tippen Sie die Teams an, die richtig lagen. Jedes erhält einen Punkt.</p><span class="sp"></span><button class="gr" id="weiter" type="button">'+(S.i<F.length-1?'Nächste Frage':'Zur Rangliste')+'</button>':'<p class="hinweis">Teams beraten und zeigen ihre Antwort gleichzeitig.</p><span class="sp"></span><button class="gr alt" id="auf" type="button">Auflösen</button>')+'<button class="gr alt" id="ende" type="button">Quiz beenden</button></div>'+teams(S.offen);
+    app.innerHTML=o;
+    if(S.offen){document.querySelectorAll('.team.wahl').forEach(e=>e.onclick=()=>{const t=+e.dataset.t;S.recht[t]=!S.recht[t];S.punkte[t]+=S.recht[t]?1:-1;sichern();if(S.recht[t])ton('s5');render();});
+      $('#weiter').onclick=()=>{S.recht=[];S.offen=false;if(S.i<F.length-1)S.i++;else S.phase='rang';sichern();render();};}
+    else $('#auf').onclick=()=>{S.offen=true;S.recht=[];sichern();ton('j1');render();};
+    let ek=0;$('#ende').onclick=()=>{const b=$('#ende');if(Date.now()-ek<4000){S.phase='rang';S.recht=[];sichern();render();}else{ek=Date.now();b.textContent='Wirklich? Nochmals klicken';setTimeout(()=>{if($('#ende'))$('#ende').textContent='Quiz beenden';},4000);}};
+    return;
+  }
+  const r=S.namen.map((n,t)=>[S.punkte[t]||0,n]).sort((a,b)=>b[0]-a[0]);const top=r[0][0],sieger=r.filter(x=>x[0]===top).map(x=>x[1]);
+  o+='<div class="banner imp">Mission geschafft</div><div class="karte"><p class="thema">Rangliste</p><p class="frage">'+(sieger.length>1?'Gleichstand: '+sieger.map(esc).join(' und '):esc(sieger[0])+' gewinnt')+'</p><ol class="rang">'+r.map(x=>'<li><span>'+esc(x[1])+'</span><span>'+x[0]+' '+(x[0]===1?'Punkt':'Punkte')+'</span></li>').join('')+'</ol><p>Die Chefin nickt zufrieden: «Dann kann ich euch ja beruhigt in die Ferien schicken. Frohe Festtage!»</p></div><div class="leiste"><span class="sp"></span><button class="gr alt" id="neu" type="button">Neues Quiz</button></div>';
+  app.innerHTML=o;$('#neu').onclick=()=>{S.phase='setup';S.punkte=[];S.i=0;S.offen=false;S.recht=[];sichern();render();};
+}
+render();
+</script>
+</body>
+</html>
