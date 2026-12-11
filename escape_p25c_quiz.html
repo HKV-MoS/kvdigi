@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teamquiz · Eingeschlossen in der Apotheke</title>
+<style>
+:root{--pink:#ff3d81;--gelb:#ffd23f;--tuerkis:#22d3c5;--gruen:#2fbf71}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#15131b linear-gradient(160deg,#2a1b3d 0%,#15131b 45%,#0d2b33 100%) fixed;color:#fff;font-family:Arial,"Helvetica Neue",Helvetica,sans-serif;font-size:clamp(15px,1.9vh,20px);line-height:1.35}
+.wrap{max-width:1180px;margin:0 auto;padding:1.6vh 18px;min-height:100%;display:flex;flex-direction:column;gap:1.4vh}
+h1,h2,.imp{font-family:Impact,"Arial Narrow Bold","Haettenschweiler","Franklin Gothic Bold",sans-serif;font-style:italic;text-transform:uppercase;letter-spacing:.5px}
+h1{font-size:clamp(26px,5.6vh,54px);margin:0;color:var(--gelb);text-shadow:3px 3px 0 #000,5px 5px 0 var(--pink);line-height:1}
+.kopf{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.kopf span{color:#d9d3ea}
+.karte{background:#f7f3e8;color:#16141c;border:4px solid #000;box-shadow:6px 6px 0 var(--pink);padding:2vh 22px}
+.thema{color:var(--pink);font-weight:bold;letter-spacing:2px;text-transform:uppercase;font-size:.8em;margin:0}
+.frage{font-size:clamp(20px,3.5vh,34px);font-weight:bold;margin:.6vh 0 1.4vh;line-height:1.2}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:1.2vh 14px}
+.opt{border:3px solid #000;background:#fff;padding:1.3vh 14px;font-size:clamp(17px,2.7vh,26px);display:flex;gap:12px;align-items:center}
+.opt b{background:#000;color:var(--gelb);min-width:1.7em;height:1.7em;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.opt.ja{background:var(--gruen);color:#fff}.opt.ja b{background:#fff;color:#1c8a4f}
+.opt.nein{opacity:.45}
+.erkl{margin:1.4vh 0 0;font-size:clamp(16px,2.4vh,22px);border-left:5px solid var(--gruen);padding-left:10px}
+button{font:inherit;cursor:pointer}
+.gr{background:var(--pink);color:#fff;border:3px solid #000;box-shadow:3px 3px 0 #000;font-weight:bold;padding:1vh 18px;text-transform:uppercase}
+.gr.alt{background:var(--tuerkis);color:#000}
+.gr:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+.leiste{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.team{background:#211e2b;border:3px solid #000;box-shadow:4px 4px 0 var(--tuerkis);padding:1vh 12px;text-align:center;cursor:default;color:#fff}
+.team .p{font-family:Impact,"Arial Narrow Bold",sans-serif;font-size:clamp(24px,4.4vh,44px);color:var(--gelb);line-height:1}
+.team.wahl{cursor:pointer}
+.team.recht{background:var(--gruen);box-shadow:4px 4px 0 #000}
+.team.recht .p{color:#fff}
+.hinweis{color:#d9d3ea;font-size:.9em;margin:0}
+.setup label{display:block;margin:6px 0}
+.setup input{font-size:18px;padding:6px 8px;border:2px solid #000;width:100%;max-width:340px}
+.setup select{font-size:18px;padding:6px 8px;border:2px solid #000}
+.rang{list-style:none;margin:1vh 0;padding:0;font-size:clamp(20px,3.4vh,32px)}
+.rang li{display:flex;justify-content:space-between;border-bottom:2px solid #000;padding:.6vh 4px}
+.rang li:first-child{background:var(--gelb);font-weight:bold}
+.banner{font-size:clamp(30px,7vh,64px);color:var(--gelb);text-align:center;text-shadow:3px 3px 0 #000;transform:rotate(-2deg);margin:1vh 0}
+.sp{flex:1}
+@media(max-width:700px){.opts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const F=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('W1siTGVocnZlcnRyYWciLCAiV2llIGxhbmdlIGRhdWVydCBkaWUgUHJvYmV6ZWl0IGJlaSBlaW5lbSBMZWhydmVydHJhZyBow7ZjaHN0ZW5zIChvaG5lIFZlcmzDpG5nZXJ1bmcpPyIsIFsiMSBNb25hdCIsICIzIE1vbmF0ZSIsICI2IE1vbmF0ZSIsICIxMiBNb25hdGUiXSwgMSwgIkRpZSBQcm9iZXplaXQgZGF1ZXJ0IGVpbiBiaXMgZHJlaSBNb25hdGUuIl0sIFsiUGVyc29uZW5yZWNodCIsICJMZW5hICgxNikga2F1ZnQgbWl0IGlocmVtIExlaHJsaW5nc2xvaG4gS29wZmjDtnJlciBmw7xyIENIRiAxNTAuIElzdCBkZXIgS2F1ZiBnw7xsdGlnPyIsIFsiTmVpbiwgVmVydHLDpGdlIHNpbmQgZXJzdCBhYiAxOCBnw7xsdGlnLiIsICJOdXIgbWl0IGVpbmVtIHNjaHJpZnRsaWNoZW4gVmVydHJhZy4iLCAiTnVyIHdlbm4gZGllIEVsdGVybiBiZWltIEthdWYgZGFiZWkgc2luZC4iLCAiSmEsIMO8YmVyIGlocmVuIGVpZ2VuZW4gTG9obiBkYXJmIHNpZSBzZWxic3QgdmVyZsO8Z2VuLiJdLCAzLCAiVXJ0ZWlsc2bDpGhpZ2UgTWluZGVyasOkaHJpZ2UgdmVyZsO8Z2VuIHNlbGJzdCDDvGJlciBpaHJlbiBMb2huIHVuZCBpaHIgVGFzY2hlbmdlbGQuIl0sIFsiS2F1ZnZlcnRyYWciLCAiSW0gUHJvc3Bla3Qga29zdGVuIGRpZSBTY2h1aGUgQ0hGIDQ5LiBJbSBMYWRlbiBoZWlzc3QgZXM6IMKrRHJ1Y2tmZWhsZXIsIHNpZSBrb3N0ZW4gQ0hGIDk0LsK7IE11c3MgZGVyIExhZGVuIGbDvHIgQ0hGIDQ5IHZlcmthdWZlbj8iLCBbIk5laW4sIFByb3NwZWt0ZSB1bmQgSW5zZXJhdGUgc2luZCB1bnZlcmJpbmRsaWNoLiIsICJKYSwgZWluIFByb3NwZWt0IGlzdCBlaW4gdmVyYmluZGxpY2hlcyBBbmdlYm90LiIsICJKYSwgd2VubiBTaWUgZGVuIFByb3NwZWt0IG1pdGJyaW5nZW4uIiwgIkphLCBhYmVyIG51ciBpbm5lcnQgMTQgVGFnZW4uIl0sIDAsICJWZXJiaW5kbGljaCBpc3QgZGllIFdhcmUgaW0gU2NoYXVmZW5zdGVyIG1pdCBQcmVpc3NjaGlsZCwgbmljaHQgZGVyIFByb3NwZWt0LiJdLCBbIkJ1ZGdldCIsICJXYXMgZ2Vow7ZydCB6dSBkZW4gZml4ZW4gS29zdGVuPyIsIFsiQXVzZ2FuZyIsICJLbGVpZGVyIiwgIkhhbmR5LUFibyIsICJHZXNjaGVua2UiXSwgMiwgIkZpeGUgS29zdGVuIGZhbGxlbiByZWdlbG3DpHNzaWcgaW4gZ2xlaWNoZXIgSMO2aGUgYW4sIHp1bSBCZWlzcGllbCBNaWV0ZSBvZGVyIEFib3MuIl0sIFsiV2lydHNjaGFmdCIsICJJaHIgTG9obiBzdGVpZ3QgdW0gMSBQcm96ZW50LCBkaWUgVGV1ZXJ1bmcgYmV0csOkZ3QgMiBQcm96ZW50LiBXYXMgcGFzc2llcnQgbWl0IElocmVyIEthdWZrcmFmdD8iLCBbIlNpZSBzdGVpZ3QuIiwgIlNpZSBzaW5rdC4iLCAiU2llIGJsZWlidCBnbGVpY2guIiwgIlNpZSB2ZXJkb3BwZWx0IHNpY2guIl0sIDEsICJEZXIgUmVhbGxvaG4gc2lua3Q6IE1pdCBkZW0gTG9obiBsw6Rzc3Qgc2ljaCB3ZW5pZ2VyIGthdWZlbiBhbHMgdm9yaGVyLiJdLCBbIkRpZSBTY2h3ZWl6IHVuZCBkaWUgV2VsdCIsICJXZWxjaGVyIE9yZ2FuaXNhdGlvbiBnZWjDtnJ0IGRpZSBTY2h3ZWl6IG5pY2h0IGFuPyIsIFsiVU5PIiwgIldUTyIsICJFRlRBIiwgIkVVIl0sIDMsICJEaWUgU2Nod2VpeiBpc3QgbmljaHQgTWl0Z2xpZWQgZGVyIEVVOyBzaWUgcmVnZWx0IGRhcyBWZXJow6RsdG5pcyBtaXQgYmlsYXRlcmFsZW4gVmVydHLDpGdlbi4iXSwgWyJHZXN1bmRoZWl0IiwgIldlbGNoZSBOdW1tZXIgd8OkaGxlbiBKdWdlbmRsaWNoZSwgd2VubiBzaWUgcnVuZCB1bSBkaWUgVWhyIGtvc3RlbmxvcyBSYXQgYnJhdWNoZW4/IiwgWyIxNDciLCAiMTE3IiwgIjE0NCIsICIxNDE0Il0sIDAsICIxNDcgaXN0IFBybyBKdXZlbnR1dGUuIDExNyBpc3QgZGllIFBvbGl6ZWksIDE0NCBkaWUgU2FuaXTDpHQsIDE0MTQgZGllIFJlZ2EuIl0sIFsiVmVyc2ljaGVydW5nZW4iLCAiV2VsY2hlIGRpZXNlciBWZXJzaWNoZXJ1bmdlbiBpc3Qgb2JsaWdhdG9yaXNjaD8iLCBbIlByaXZhdGhhZnRwZmxpY2h0IiwgIkdydW5kdmVyc2ljaGVydW5nIGRlciBLcmFua2Vua2Fzc2UiLCAiSGF1c3JhdHZlcnNpY2hlcnVuZyIsICJWb2xsa2Fza28iXSwgMSwgIkRpZSBHcnVuZHZlcnNpY2hlcnVuZyBtdXNzIGplZGUgUGVyc29uIGhhYmVuLCBkaWUgaW4gZGVyIFNjaHdlaXogd29obnQuIl0sIFsiw5Zrb2xvZ2llIiwgIldlbGNoZXMgR2FzIGlzdCBrZWluIFRyZWliaGF1c2dhcz8iLCBbIktvaGxlbmRpb3hpZCAoQ0/igoIpIiwgIk1ldGhhbiIsICJTYXVlcnN0b2ZmIiwgIkxhY2hnYXMiXSwgMiwgIlNhdWVyc3RvZmYgaMOkbHQga2VpbmUgV8Okcm1lIHp1csO8Y2suIENP4oKCLCBNZXRoYW4gdW5kIExhY2hnYXMgdHVuIGRhcy4iXSwgWyJNZWRpZW4iLCAiSW4gZWluZW0gVmlkZW8gc2FndCBlaW5lIEJ1bmRlc3LDpHRpbiBldHdhcywgd2FzIHNpZSBuaWUgZ2VzYWd0IGhhdC4gRGFzIFZpZGVvIHd1cmRlIG1pdCBLSSBlcnpldWd0LiBXaWUgaGVpc3N0IGRhcz8iLCBbIkRlZXBmYWtlIiwgIkNsaWNrYmFpdCIsICJTaGl0c3Rvcm0iLCAiUG9kY2FzdCJdLCAwLCAiQmVpIGVpbmVtIERlZXBmYWtlIHdlcmRlbiBCaWxkIG9kZXIgU3RpbW1lIGVpbmVyIGVjaHRlbiBQZXJzb24gZ2Vmw6Rsc2NodC4iXSwgWyJEZW1va3JhdGllIiwgIldpZSB2aWVsZSBNaXRnbGllZGVyIGhhdCBkZXIgU3TDpG5kZXJhdD8iLCBbIjI2IiwgIjQ2IiwgIjIwMCIsICIyNDYiXSwgMSwgIkRlciBTdMOkbmRlcmF0IGhhdCA0NiBNaXRnbGllZGVyLCBkZXIgTmF0aW9uYWxyYXQgMjAwLCB6dXNhbW1lbiAyNDYuIl0sIFsiU3ByYWNoZSIsICJXZWxjaGVyIFNhdHogaXN0IHJpY2h0aWcgZ2VzY2hyaWViZW4/IiwgWyJJY2ggd2Vpc3MsIGRhcyBkdSBrb21tc3QuIiwgIkljaCB3ZWlzcyBkYXNzIGR1IGtvbW1zdC4iLCAiSWNoIHdlaXNzIGRhcywgZHUga29tbXN0LiIsICJJY2ggd2Vpc3MsIGRhc3MgZHUga29tbXN0LiJdLCAzLCAiVm9yIMKrZGFzc8K7IHN0ZWh0IGVpbiBLb21tYTsgwqtkYXNzwrsgbWl0IHp3ZWkgcywgd2VpbCBzaWNoIMKrd2VsY2hlc8K7IG5pY2h0IGVpbnNldHplbiBsw6Rzc3QuIl1d'),c=>c.charCodeAt(0))));
+const KEY='hkv_escape_p25c_quiz_v1';
+let S={phase:'setup',namen:['Team 1','Team 2','Team 3','Team 4'],punkte:[],i:0,offen:false,recht:[]};
+try{const s=localStorage.getItem(KEY);if(s)S=Object.assign(S,JSON.parse(s));}catch(e){}
+const sichern=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const $=q=>document.querySelector(q),app=$('#app');
+function teams(wahl){return '<div class="teams">'+S.namen.map((n,t)=>'<div class="team'+(wahl?' wahl':'')+(S.recht[t]?' recht':'')+'" data-t="'+t+'"><div>'+esc(n)+'</div><div class="p">'+(S.punkte[t]||0)+'</div></div>').join('')+'</div>';}
+function render(){
+  let o='<div class="kopf"><h1>Teamquiz</h1><span>Eingeschlossen in der Apotheke · Die Chefin ist zurück</span></div>';
+  if(S.phase==='setup'){
+    o+='<div class="karte setup"><p class="thema">Vorbereitung</p><p class="frage">Wer spielt mit?</p><p>Die Chefin steht in der Tür und will wissen, ob die Nacht in der Apotheke etwas gebracht hat. Zwölf Fragen quer durch drei Semester. Jedes Team einigt sich auf A, B, C oder D und zeigt die Antwort auf Kommando.</p><label>Anzahl Teams <select id="anz">'+[2,3,4,5,6].map(n=>'<option'+(n===S.namen.length?' selected':'')+'>'+n+'</option>').join('')+'</select></label><div id="namen">'+S.namen.map((n,t)=>'<label><input data-n="'+t+'" value="'+esc(n)+'" maxlength="20"></label>').join('')+'</div><p><button class="gr" id="los" type="button">Quiz starten</button></p></div>';
+    app.innerHTML=o;
+    const lies=()=>{document.querySelectorAll('[data-n]').forEach(e=>{S.namen[+e.dataset.n]=e.value.trim()||('Team '+(+e.dataset.n+1));});};
+    $('#anz').onchange=()=>{lies();const n=+$('#anz').value;S.namen=Array.from({length:n},(_,t)=>S.namen[t]||('Team '+(t+1)));sichern();render();};
+    $('#los').onclick=()=>{lies();S.punkte=S.namen.map(()=>0);S.i=0;S.offen=false;S.recht=[];S.phase='frage';sichern();render();};
+    return;
+  }
+  if(S.phase==='frage'){
+    const f=F[S.i];
+    o+='<div class="karte"><p class="thema">Frage '+(S.i+1)+' von '+F.length+' · '+esc(f[0])+'</p><p class="frage">'+esc(f[1])+'</p><div class="opts">'+f[2].map((x,k)=>'<div class="opt'+(S.offen?(k===f[3]?' ja':' nein'):'')+'"><b>'+'ABCD'[k]+'</b>'+esc(x)+'</div>').join('')+'</div>'+(S.offen?'<p class="erkl">'+esc(f[4])+'</p>':'')+'</div>';
+    o+='<div class="leiste">'+(S.offen?'<p class="hinweis">Tippen Sie die Teams an, die richtig lagen. Jedes erhält einen Punkt.</p><span class="sp"></span><button class="gr" id="weiter" type="button">'+(S.i<F.length-1?'Nächste Frage':'Zur Rangliste')+'</button>':'<p class="hinweis">Teams beraten und zeigen ihre Antwort gleichzeitig.</p><span class="sp"></span><button class="gr alt" id="auf" type="button">Auflösen</button>')+'<button class="gr alt" id="ende" type="button">Quiz beenden</button></div>'+teams(S.offen);
+    app.innerHTML=o;
+    if(S.offen){document.querySelectorAll('.team.wahl').forEach(e=>e.onclick=()=>{const t=+e.dataset.t;S.recht[t]=!S.recht[t];S.punkte[t]+=S.recht[t]?1:-1;sichern();render();});
+      $('#weiter').onclick=()=>{S.recht=[];S.offen=false;if(S.i<F.length-1)S.i++;else S.phase='rang';sichern();render();};}
+    else $('#auf').onclick=()=>{S.offen=true;S.recht=[];sichern();render();};
+    let ek=0;$('#ende').onclick=()=>{const b=$('#ende');if(Date.now()-ek<4000){S.phase='rang';S.recht=[];sichern();render();}else{ek=Date.now();b.textContent='Wirklich? Nochmals klicken';setTimeout(()=>{if($('#ende'))$('#ende').textContent='Quiz beenden';},4000);}};
+    return;
+  }
+  const r=S.namen.map((n,t)=>[S.punkte[t]||0,n]).sort((a,b)=>b[0]-a[0]);const top=r[0][0],sieger=r.filter(x=>x[0]===top).map(x=>x[1]);
+  o+='<div class="banner imp">Mission geschafft</div><div class="karte"><p class="thema">Rangliste</p><p class="frage">'+(sieger.length>1?'Gleichstand: '+sieger.map(esc).join(' und '):esc(sieger[0])+' gewinnt')+'</p><ol class="rang">'+r.map(x=>'<li><span>'+esc(x[1])+'</span><span>'+x[0]+' '+(x[0]===1?'Punkt':'Punkte')+'</span></li>').join('')+'</ol><p>Die Chefin nickt zufrieden: «Dann kann ich euch ja beruhigt in die Ferien schicken. Frohe Festtage!»</p></div><div class="leiste"><span class="sp"></span><button class="gr alt" id="neu" type="button">Neues Quiz</button></div>';
+  app.innerHTML=o;$('#neu').onclick=()=>{S.phase='setup';S.punkte=[];S.i=0;S.offen=false;S.recht=[];sichern();render();};
+}
+render();
+</script>
+</body>
+</html>
