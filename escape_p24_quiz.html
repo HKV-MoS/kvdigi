@@ -62,8 +62,8 @@ const $=q=>document.querySelector(q),app=$('#app');
 function teams(wahl){return '<div class="teams">'+S.namen.map((n,t)=>'<div class="team'+(wahl?' wahl':'')+(S.recht[t]?' recht':'')+'" data-t="'+t+'"><div>'+esc(n)+'</div><div class="p">'+(S.punkte[t]||0)+'</div></div>').join('')+'</div>';}
 const mu=new Audio(),ji=new Audio();mu.preload='none';ji.preload='none';let muSrc='';
 function musik(){$('#mus').textContent=S.musik?'♪ Musik aus':'♪ Musik an';if(!S.musik){mu.pause();return;}
-  const sp=S.phase==='frage'&&!S.offen?'m5':S.phase==='rang'?'m4':'';if(!sp){mu.pause();return;}
-  const u='escape_p25c_'+sp+'.mp3';if(muSrc!==u){muSrc=u;mu.src=u;mu.loop=sp==='m5';mu.volume=.6;}
+  const sp=S.phase==='frage'&&!S.offen?(S.i===F.length-1?'final':'frage'):S.phase==='rang'?'sieg':'';if(!sp){mu.pause();return;}
+  const u={frage:'millionaer_musik.mp3',final:'millionaer_musik_final.mp3',sieg:'millionaer_musik_sieg.mp3'}[sp];if(muSrc!==u){muSrc=u;mu.src=u;mu.loop=sp!=='sieg';mu.volume={frage:.3,final:.34,sieg:.42}[sp];}
   if(mu.paused){const p=mu.play();if(p&&p.catch)p.catch(()=>{});}}
 const fx={};
 function ton(n){if(!S.musik)return;const a=fx[n]||(fx[n]=new Audio('escape_p25c_'+n+'.mp3'));a.volume=.7;try{a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
