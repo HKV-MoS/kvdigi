@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Weihnachts-OL · Rangliste</title>
+<style>
+:root{--bg:#0f1420;--flaeche:#19202f;--linie:#2b3550;--text:#f1f3f8;--matt:#97a3bd;--gold:#ffc94d;--gruen:#3ecf8e;--gruen-tief:#23805a;--rot:#ff6b6b}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Helvetica Neue",Helvetica,sans-serif;font-size:14px}
+header{display:flex;align-items:center;gap:14px;padding:10px 14px;border-bottom:1px solid var(--linie);flex-wrap:wrap}
+h1{font-size:22px;margin:0;color:var(--gold)}
+.sub{color:var(--matt);font-size:12px}
+.uhr{margin-left:auto;font-size:32px;font-weight:bold;font-variant-numeric:tabular-nums}
+.uhr.knapp{color:var(--gold)}.uhr.aus{color:var(--rot)}
+main{padding:8px 14px 14px;overflow-x:auto}
+table{border-collapse:separate;border-spacing:0 6px;width:100%;min-width:860px}
+th{font-weight:normal;color:var(--matt);font-size:11px;padding:0 1px;text-align:center;vertical-align:bottom}
+th b{display:block;color:var(--text);font-size:13px}
+th.l{text-align:left}
+td{background:var(--flaeche);padding:6px 1px;text-align:center}
+td:first-child{border-radius:10px 0 0 10px;padding-left:10px}
+td:last-child{border-radius:0 10px 10px 0;padding-right:10px}
+td.trenn,th.trenn{width:8px;background:transparent}
+.rang{width:30px;color:var(--matt);font-weight:bold}
+.name{text-align:left;font-weight:bold;font-size:15px;min-width:120px}
+.p{display:inline-block;width:30px;height:30px;line-height:28px;border-radius:7px;font-size:12px;font-weight:bold;color:var(--matt);background:#111725;border:1px solid var(--linie)}
+.p.an{background:var(--gruen-tief);border-color:var(--gruen);color:#fff}
+.abz{color:var(--matt);font-variant-numeric:tabular-nums}
+.tot{font-size:24px;font-weight:bold;font-variant-numeric:tabular-nums;min-width:52px}
+.st{font-size:12px;font-weight:bold;color:var(--matt);min-width:80px}
+tr.ok .st,tr.ok .tot{color:var(--gruen)}
+tr.ok td{box-shadow:inset 0 1px 0 rgba(62,207,142,.4),inset 0 -1px 0 rgba(62,207,142,.4)}
+.fuss{padding:0 14px 10px;color:var(--matt);font-size:12px}
+.fuss.fehler{color:var(--rot)}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Weihnachts-OL · Rangliste</h1><div class="sub">Erfüllt ab 24 Punkten · 45 Punkte möglich · zu spät: 2 Punkte Abzug pro Minute</div></div>
+  <div class="uhr" id="uhr">60:00</div>
+</header>
+<main><table id="t"></table></main>
+<div class="fuss" id="fuss">Die Rangliste wird geladen …</div>
+<script>
+const URL_API='https://eebmnyxqlubirwyykofo.supabase.co/rest/v1/';
+const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVlYm1ueXhxbHViaXJ3eXlrb2ZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgxODA2MDYsImV4cCI6MjEwMzc1NjYwNn0.GhjZy-ZSQcRfdpUx1Jm3Yayk0iYhuiswpRuQILL1F7Q';
+const POSTEN=[["1",2,"Bahnhofsuhr"],["2",2,"Oberer Turm"],["3",2,"Rathaus"],["4",3,"Stadtkirche"],["5",3,"Schlossplatz"],["6",2,"Unterer Graben"],["7",2,"Dachhimmel"],["8",5,"Aare"],["9",2,"Kunsthaus"],["10",2,"Weihnachtsbaum"],["11",2,"Beleuchtung"],["12",6,"Weihnachtslied"],
+["A",2,"Manor: Christbaumkugeln"],["B",2,"Warenhaus: Geschenk"],["C",2,"Weihnachtsguetzli"],["D",2,"Bäckerei"],["E",2,"Buchhandlung"],["F",2,"Abfahrtstafel"]];
+const WERT=Object.fromEntries(POSTEN.map(([k,w])=>[k,w]));
+const ZIEL=24,DAUER=60*60*1000;
+const $=s=>document.querySelector(s);
+let G=[],P=new Set(),start=0,letzte='';
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function total(g){let s=0;for(const [k,w] of POSTEN)if(P.has(g.id+'_'+k))s+=w;return Math.max(0,s-2*(g.z||0))}
+function zeichne(){
+  const t=$('#t');t.replaceChildren();
+  const kopf=el('tr');kopf.append(el('th'),el('th','l','Gruppe'));
+  POSTEN.forEach(([k,w,n],i)=>{if(i===12)kopf.append(el('th','trenn'));const th=el('th');th.title=n;th.append(el('b',null,k),document.createTextNode(String(w)));kopf.append(th)});
+  kopf.append(el('th',null,'zu spät'),el('th',null,'Punkte'),el('th'));t.append(kopf);
+  const rang=[...G].sort((a,b)=>total(b)-total(a)||a.nr-b.nr);
+  rang.forEach((g,i)=>{const tt=total(g),ok=tt>=ZIEL,tr=el('tr',ok?'ok':'');
+    tr.append(el('td','rang',(i+1)+'.'),el('td','name',g.name));
+    POSTEN.forEach(([k,w,n],j)=>{if(j===12)tr.append(el('td','trenn'));const td=el('td');const s=el('span','p'+(P.has(g.id+'_'+k)?' an':''),k);s.title=n+' · '+w+' P.';td.append(s);tr.append(td)});
+    tr.append(el('td','abz',g.z?g.z+' Min.':'–'),el('td','tot',String(tt)),el('td','st',ok?'ERFÜLLT':'noch '+(ZIEL-tt)));t.append(tr)});
+}
+function uhr(){
+  const u=$('#uhr');let rest=DAUER;if(start)rest=start+DAUER-Date.now();
+  const neg=rest<0,a=Math.abs(rest),m=Math.floor(a/60000),s=Math.floor(a%60000/1000);
+  u.textContent=(neg?'+':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  u.className='uhr'+(neg?' aus':(start&&rest<5*60000?' knapp':''));
+}
+async function hole(pfad){const r=await fetch(URL_API+pfad,{headers:{apikey:KEY,Authorization:'Bearer '+KEY},cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function laden(){
+  const f=$('#fuss');
+  try{
+    const [g,p,m]=await Promise.all([hole('ol_gruppen?select=id,name,z,nr&order=nr'),hole('ol_punkte?select=g,k'),hole('ol_meta?select=id,start_ms')]);
+    const sig=JSON.stringify([g,p,m]);
+    G=g;P=new Set(p.map(x=>x.g+'_'+x.k));const u=m.find(x=>x.id==='uhr');start=u?Number(u.start_ms)||0:0;
+    if(sig!==letzte){letzte=sig;zeichne();uhr()}
+    f.className='fuss';f.textContent='Stand '+new Date().toLocaleTimeString('de-CH')+' · aktualisiert sich alle 5 Sekunden';
+  }catch(e){f.className='fuss fehler';f.textContent='Die Rangliste ist gerade nicht erreichbar ('+e.message+'). Nächster Versuch in 5 Sekunden.'}
+}
+zeichne();uhr();setInterval(uhr,500);laden();setInterval(laden,5000);
+</script>
+</body>
+</html>
