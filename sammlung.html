@@ -116,6 +116,27 @@ button:disabled{opacity:.5;cursor:default}
   lade(); setInterval(lade,20000);
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) lade(); });
 
+  // In die Mitte des sichtbaren Ausschnitts rücken. Der Browser meldet über IntersectionObserver, welcher Teil der Seite
+  // wirklich zu sehen ist, auch wenn der Rahmen (z. B. in Teams) breiter ist als das Fenster. Ohne Meldung bleibt der Block links.
+  if('IntersectionObserver' in window){
+    var sicht=document.createElement('div'), mainEl=document.querySelector('main'), tx=0, ty=0, stufen=[], io=null;
+    sicht.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none';
+    document.body.appendChild(sicht);
+    for(var st=0;st<=50;st++) stufen.push(st/50);
+    var ruecke=function(v){
+      var m=mainEl.getBoundingClientRect(), nl=m.left-tx, nt=m.top-ty;
+      tx=Math.round(Math.max(v.left+16, v.left+(v.width-m.width)/2)-nl);
+      ty=erfassen?0:Math.round(Math.max(v.top+8, v.top+(v.height-m.height)/2)-nt);
+      mainEl.style.transform='translate('+tx+'px,'+ty+'px)';
+    };
+    var messen=function(){
+      if(io) io.disconnect();
+      io=new IntersectionObserver(function(es){ var e=es[es.length-1]; if(e.isIntersecting && e.intersectionRect.width>0 && e.intersectionRect.height>0) ruecke(e.intersectionRect); },{threshold:stufen});
+      io.observe(sicht);
+    };
+    messen(); window.addEventListener('resize',messen); setInterval(messen,3000);
+  }
+
   if(erfassen){
     $('erfassen').hidden=false;
     document.body.style.alignItems='flex-start';
