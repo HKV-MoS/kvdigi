@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sammlung Geschenk</title>
+<style>
+/* Eine Fläche, alles mittig: grosser offener Betrag, Balken, drei Kennzahlen. Schriftgrösse richtet sich nach dem Rahmen, damit nichts scrollt. */
+:root{ --gruen:#1f4a38; --gruen-tief:#173a2c; --hell:#f4f1e6; --leise:#b9c9bf; --gold:#f2c14e; --linie:#3a6451; --rot:#ffb4a8; }
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--gruen);color:var(--hell);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  font-size:clamp(13px, min(2.1vw, 3.3vh), 30px);line-height:1.35;display:flex;align-items:center;justify-content:center;padding:1.2em}
+main{width:100%;max-width:34em;display:flex;flex-direction:column;gap:1.1em;text-align:center}
+.eyebrow{font-size:.8em;letter-spacing:.12em;text-transform:uppercase;color:var(--leise);margin:0}
+.offen{margin:0;display:flex;flex-direction:column;gap:.1em}
+.offen span{font-size:1em;color:var(--leise)}
+.offen strong{font-size:4.2em;line-height:1.05;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.balken{height:1.1em;border-radius:1em;background:var(--gruen-tief);border:1px solid var(--linie);overflow:hidden}
+.balken i{display:block;height:100%;width:0;background:var(--gold);border-radius:1em;transition:width .8s ease}
+.unterbalken{margin:.35em 0 0;font-size:.85em;color:var(--leise);font-variant-numeric:tabular-nums}
+dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6em;border-top:1px solid var(--linie);padding-top:1em}
+dl div{min-width:0}
+dt{font-size:.72em;letter-spacing:.08em;text-transform:uppercase;color:var(--leise)}
+dd{margin:.15em 0 0;font-size:1.35em;font-weight:700;font-variant-numeric:tabular-nums}
+dd small{display:block;font-size:.55em;font-weight:400;color:var(--leise)}
+.stand{margin:0;font-size:.72em;color:var(--leise)}
+.stand.fehler{color:var(--rot)}
+/* Erfassen (nur mit ?erfassen in der Adresse) */
+form{border:1px solid var(--linie);border-radius:.6em;padding:1em;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7em;text-align:left;background:var(--gruen-tief)}
+form h2{grid-column:1/-1;margin:0;font-size:1em}
+label{display:flex;flex-direction:column;gap:.25em;font-size:.8em;color:var(--leise)}
+input{font:inherit;font-size:1.25em;padding:.4em .5em;border-radius:.35em;border:1px solid var(--linie);background:var(--hell);color:#14261d;width:100%}
+button{font:inherit;font-weight:700;padding:.65em .6em;border-radius:.35em;border:1px solid var(--gold);cursor:pointer}
+button.haupt{background:var(--gold);color:#2a2005}
+button.neben{background:transparent;color:var(--gold)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hell);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+#meldung{grid-column:1/-1;margin:0;min-height:1.4em;font-size:.85em}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion: reduce){ .balken i{transition:none} }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">🎁 Sammlung Geschenk</p>
+  <p class="offen"><span id="offenLabel">Noch offen</span><strong id="offen">…</strong></p>
+  <div>
+    <div class="balken" role="progressbar" aria-label="Eingegangen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="balken"><i id="fuell"></i></div>
+    <p class="unterbalken" id="unterbalken">Stand wird geladen</p>
+  </div>
+  <dl>
+    <div><dt>Eingegangen</dt><dd id="ein">…</dd></div>
+    <div><dt>Zahlungen</dt><dd id="zahl">…</dd></div>
+    <div><dt>Pro Person</dt><dd id="anteil">…</dd></div>
+  </dl>
+
+  <form id="erfassen" hidden autocomplete="off">
+    <h2>Zahlung erfassen</h2>
+    <label>PIN<input id="pin" type="password" inputmode="numeric" autocomplete="off" required></label>
+    <label>Betrag in CHF<input id="betrag" type="number" inputmode="decimal" min="0.05" max="5000" step="0.05" required></label>
+    <button class="haupt" type="submit" id="btnPlus">Zahlung buchen</button>
+    <button class="neben" type="button" id="btnMinus">Betrag abziehen</button>
+    <label>Anzahl Personen<input id="personen" type="number" inputmode="numeric" min="1" max="500" step="1"></label>
+    <button class="neben" type="button" id="btnPers" style="align-self:end">Personen speichern</button>
+    <p id="meldung" aria-live="polite"></p>
+  </form>
+
+  <p class="stand" id="stand" aria-live="polite">Aktualisiert sich automatisch</p>
+</main>
+
+<script>
+(function(){
+  var API='https://eebmnyxqlubirwyykofo.supabase.co/rest/v1/rpc/', KEY='sb_publishable_kaEkMADZLvc-Jok0dlxkBA_u3cbNaQt', ID='geschenk-dez26';
+  var $=function(id){return document.getElementById(id);};
+  var erfassen=/[?&]erfassen\b/.test(location.search), letzter=null, betragGesetzt=false;
+
+  function chf(x){
+    var n=Math.round(Number(x)*100)/100, ganz=Math.abs(n-Math.round(n))<0.005;
+    var s=ganz?String(Math.round(n)):n.toFixed(2), t=s.split('.');
+    t[0]=t[0].replace(/\B(?=(\d{3})+(?!\d))/g,"'");
+    return 'CHF '+t[0]+(t[1]?'.'+t[1]:'.–');
+  }
+  function rpc(fn,body){
+    return fetch(API+fn,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j&&j.message?j.message:'Fehler '+r.status); return Array.isArray(j)?j[0]:j; }); });
+  }
+  function zeige(d){
+    if(!d) return;
+    letzter=d;
+    var ziel=Number(d.ziel), ein=Number(d.eingegangen), offen=Math.round((ziel-ein)*100)/100, p=ziel>0?Math.max(0,Math.min(100,ein/ziel*100)):0;
+    if(offen>0){ $('offenLabel').textContent='Noch offen'; $('offen').textContent=chf(offen); }
+    else if(offen===0){ $('offenLabel').textContent='Geschafft 🎉'; $('offen').textContent=chf(0); }
+    else { $('offenLabel').textContent='Geschafft 🎉 Überschuss'; $('offen').textContent=chf(-offen); }
+    $('fuell').style.width=p+'%'; $('balken').setAttribute('aria-valuenow',Math.round(p));
+    $('unterbalken').textContent=chf(ein)+' von '+chf(ziel)+' ('+Math.round(p)+' %)';
+    $('ein').textContent=chf(ein);
+    $('zahl').textContent=d.zahlungen;
+    var pers=Number(d.personen);
+    $('anteil').innerHTML=pers>0?(chf(ziel/pers)+'<small>bei '+pers+' Personen</small>'):'–';
+    var t=new Date(d.aktualisiert);
+    $('stand').className='stand';
+    $('stand').textContent='Letzte Änderung: '+t.toLocaleDateString('de-CH',{day:'numeric',month:'numeric'})+', '+t.toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})+' Uhr · aktualisiert sich automatisch';
+    if(erfassen){
+      if(!betragGesetzt && pers>0){ $('betrag').value=(Math.round(ziel/pers*20)/20).toFixed(2); betragGesetzt=true; }
+      if(document.activeElement!==$('personen')) $('personen').value=pers;
+    }
+  }
+  function lade(){
+    if(document.hidden) return;
+    rpc('sammlung_stand',{p_id:ID}).then(zeige).catch(function(){ $('stand').className='stand fehler'; $('stand').textContent='Keine Verbindung. Nächster Versuch in Kürze.'; });
+  }
+  lade(); setInterval(lade,20000);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) lade(); });
+
+  if(erfassen){
+    $('erfassen').hidden=false;
+    document.body.style.alignItems='flex-start';
+    try{ var gemerkt=sessionStorage.getItem('sammlung-pin'); if(gemerkt) $('pin').value=gemerkt; }catch(e){}
+    var knoepfe=[$('btnPlus'),$('btnMinus'),$('btnPers')];
+    function sperre(an){ for(var i=0;i<knoepfe.length;i++) knoepfe[i].disabled=an; }
+    function buche(betrag,personen,text){
+      var pin=$('pin').value.trim();
+      if(!pin){ $('meldung').textContent='Bitte zuerst die PIN eingeben.'; $('pin').focus(); return; }
+      sperre(true); $('meldung').textContent='Wird gespeichert …';
+      rpc('sammlung_buchen',{p_id:ID,p_pin:pin,p_betrag:betrag,p_personen:personen}).then(function(d){
+        try{ sessionStorage.setItem('sammlung-pin',pin); }catch(e){}
+        zeige(d); $('meldung').textContent=text;
+      }).catch(function(e){ $('meldung').textContent=/PIN/.test(e.message)?'PIN falsch. Nichts gespeichert.':'Nicht gespeichert: '+e.message; })
+        .then(function(){ sperre(false); });
+    }
+    function betrag(){ var b=Math.round(Number($('betrag').value)*100)/100; if(!(b>0)){ $('meldung').textContent='Bitte einen Betrag über 0 eingeben.'; return null; } return b; }
+    $('erfassen').addEventListener('submit',function(ev){ ev.preventDefault(); var b=betrag(); if(b!==null) buche(b,null,chf(b)+' gebucht.'); });
+    $('btnMinus').addEventListener('click',function(){ var b=betrag(); if(b!==null) buche(-b,null,chf(b)+' abgezogen.'); });
+    $('btnPers').addEventListener('click',function(){ var n=parseInt($('personen').value,10); if(!(n>0)){ $('meldung').textContent='Bitte eine Anzahl über 0 eingeben.'; return; } buche(0,n,'Anzahl Personen gespeichert: '+n+'.'); });
+  }
+})();
+</script>
+</body>
+</html>
