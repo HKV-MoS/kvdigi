@@ -69,6 +69,7 @@ button:disabled{opacity:.5;cursor:default}
   </form>
 
   <p class="stand" id="stand" aria-live="polite">Aktualisiert sich automatisch</p>
+  <p class="stand" id="info" hidden></p>
 </main>
 
 <script>
@@ -118,12 +119,26 @@ button:disabled{opacity:.5;cursor:default}
 
   // In die Mitte des sichtbaren Ausschnitts rücken. Der Browser meldet über IntersectionObserver, welcher Teil der Seite
   // wirklich zu sehen ist, auch wenn der Rahmen (z. B. in Teams) breiter ist als das Fenster. Ohne Meldung bleibt der Block links.
-  if('IntersectionObserver' in window){
+  var VERSION='6', eingebettet, zeigeInfo=/[?&]info\b/.test(location.search), gemessen=null;
+  try{ eingebettet=window.self!==window.top; }catch(e){ eingebettet=true; }
+  function info(){
+    if(!zeigeInfo) return;
+    var v=gemessen, vv=window.visualViewport;
+    $('info').hidden=false;
+    $('info').textContent='Fassung '+VERSION+' · eingebettet: '+(eingebettet?'ja':'nein')+' · Fenster '+window.innerWidth+'×'+window.innerHeight+
+      ' · aussen '+window.outerWidth+'×'+window.outerHeight+' · Bildschirm '+screen.availWidth+'×'+screen.availHeight+
+      (vv?' · Ansicht '+Math.round(vv.width)+'×'+Math.round(vv.height):'')+
+      ' · sichtbar: '+(v?Math.round(v.left)+','+Math.round(v.top)+' '+Math.round(v.width)+'×'+Math.round(v.height):'keine Meldung');
+  }
+  if(!eingebettet){ document.body.style.justifyContent='center'; document.body.style.paddingLeft='1.2em'; }
+  info(); window.addEventListener('resize',info);
+  if(eingebettet && 'IntersectionObserver' in window){
     var sicht=document.createElement('div'), mainEl=document.querySelector('main'), tx=0, ty=0, stufen=[], io=null;
     sicht.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none';
     document.body.appendChild(sicht);
     for(var st=0;st<=50;st++) stufen.push(st/50);
     var ruecke=function(v){
+      gemessen=v; info();
       var m=mainEl.getBoundingClientRect(), nl=m.left-tx, nt=m.top-ty;
       tx=Math.round(Math.max(v.left+16, v.left+(v.width-m.width)/2)-nl);
       ty=erfassen?0:Math.round(Math.max(v.top+8, v.top+(v.height-m.height)/2)-nt);
