@@ -11,7 +11,7 @@
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--gruen);color:var(--hell);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-  font-size:clamp(12px, min(1.5vw, 2.5vh), 18px);line-height:1.35;display:flex;align-items:center;justify-content:center;padding:1.2em}
+  font-size:clamp(12px, min(1.5vw, 2.5vh), 18px);line-height:1.35;display:flex;align-items:center;justify-content:flex-start;padding:1.2em 1.2em 1.2em 2.5em}
 main{width:100%;max-width:28em;display:flex;flex-direction:column;gap:1.1em;text-align:center}
 .eyebrow{font-size:.8em;letter-spacing:.12em;text-transform:uppercase;color:var(--leise);margin:0}
 .offen{margin:0;display:flex;flex-direction:column;gap:.1em}
@@ -38,6 +38,7 @@ button.neben{background:transparent;color:var(--gold)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--hell);outline-offset:2px}
 button:disabled{opacity:.5;cursor:default}
 #meldung{grid-column:1/-1;margin:0;min-height:1.4em;font-size:.85em}
+/* Immer links ausgerichtet: In Teams ist die Fläche breiter als der sichtbare Ausschnitt, mittig würde der Block abgeschnitten. */
 [hidden]{display:none!important}
 @media (prefers-reduced-motion: reduce){ .balken i{transition:none} }
 </style>
@@ -74,6 +75,7 @@ button:disabled{opacity:.5;cursor:default}
 (function(){
   var API='https://eebmnyxqlubirwyykofo.supabase.co/rest/v1/rpc/', KEY='sb_publishable_kaEkMADZLvc-Jok0dlxkBA_u3cbNaQt', ID='geschenk-dez26';
   var $=function(id){return document.getElementById(id);};
+  try{ if(window.self!==window.top) document.body.className='eingebettet'; }catch(e){ document.body.className='eingebettet'; }
   var erfassen=/[?&]erfassen\b/.test(location.search), letzter=null, betragGesetzt=false;
 
   function chf(x){
