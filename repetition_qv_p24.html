@@ -6,112 +6,115 @@
 <meta name="robots" content="noindex">
 <title>Repetition QV ABU Pharma</title>
 <style>
-/* Folie für kv digital: eine Wochenkarte (Standard) oder die Übersicht (?alle). Inhalte kommen aus repetition_qv_p24.json, damit Änderungen in allen Einbettungen gleichzeitig wirken. */
-:root{ --bg:#f3f5f1; --karte:#ffffff; --tinte:#1b2a1f; --leise:#5c6b60; --linie:#d6ded6; --gruen:#3f6b2a; --gruen-hell:#e3eedb;
-  --teal:#17706e; --teal-hell:#d9eeed; --gold:#8a5d00; --gold-hell:#f5ead0; --rot:#ad342c; --rot-hell:#f8e2df; --grau-hell:#e9ede8;
+/* Folie für kv digital (976 × 720): links der ganze Plan bis zum QV, die Woche im Programm farbig markiert;
+   rechts dieselbe Woche vergrössert. Inhalte aus repetition_qv_p24.json, Änderungen wirken in allen Einbettungen. */
+:root{ --bg:#f3f5f1; --karte:#ffffff; --tinte:#1b2a1f; --leise:#5c6b60; --linie:#dde4dd;
+  --gruen:#3f6b2a; --teal:#17706e; --gold:#c08a1c; --grau:#7d8fa0; --ferien:#b9c3bb; --rot:#ad342c;
+  --fokus:#f2c14e; --fokus-hell:#fff4d1; --fokus-tinte:#3d2c00;
   --schrift:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif; }
 *{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--bg);color:var(--tinte);font-family:var(--schrift);font-size:18px;line-height:1.45}
-.rahmen{width:940px;margin:0 auto;padding:28px 34px 22px;display:flex;flex-direction:column;gap:18px}
-body.eingebettet .rahmen{padding-top:18px}
-.kopf{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--tinte);padding-bottom:10px}
+html,body{margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--tinte);font-family:var(--schrift);font-size:15px;line-height:1.35}
+.rahmen{width:940px;height:690px;margin:0 auto;padding:16px 18px;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
+.kopf{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:2px solid var(--tinte);padding-bottom:8px}
 .kopf p{margin:0}
-.ueber{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--leise)}
-h1{margin:2px 0 0;font-size:1.75rem;line-height:1.15}
-.kw-gross{font-size:1rem;color:var(--leise);text-align:right}
-.kw-gross b{display:block;font-size:2.2rem;line-height:1;color:var(--tinte)}
-/* Wochenkarte */
-.woche{background:var(--karte);border:1px solid var(--linie);border-radius:12px;overflow:hidden}
-.band{display:flex;gap:10px;align-items:center;padding:10px 20px;background:var(--c-hell);color:var(--c);font-weight:700;font-size:.9rem;letter-spacing:.04em;text-transform:uppercase}
-.innen{padding:18px 22px 22px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px}
-.daten{display:flex;flex-direction:column;gap:12px}
-.datum{border-left:4px solid var(--gruen);padding-left:10px}
-.datum .kl{font-size:.78rem;letter-spacing:.08em;color:var(--leise);font-weight:700}
-.datum .tg{font-size:1.15rem;font-weight:700}
-.datum.weg{border-color:var(--rot)}
-.datum.weg .tg{color:var(--rot);text-decoration:line-through}
-.datum .grund{font-size:.82rem;color:var(--rot)}
-.text h2{margin:0 0 6px;font-size:1.55rem;line-height:1.2}
-.text p{margin:0}
-.inhalt{font-size:1.05rem}
-.sprache{margin-top:14px !important;padding:10px 14px;background:var(--grau-hell);border-radius:8px;font-size:.98rem}
-.sprache b{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--leise)}
-.nav{display:flex;justify-content:space-between;color:var(--leise);font-size:.82rem}
-.art-unterricht,.art-pruefung,.art-auftakt{--c:#55687a;--c-hell:#e4eaef}
-.art-repetition{--c:var(--gruen);--c-hell:var(--gruen-hell)}
-.art-training{--c:var(--gold);--c-hell:var(--gold-hell)}
-.art-selbststudium{--c:var(--teal);--c-hell:var(--teal-hell)}
-.art-frei,.art-qv{--c:#5c6b60;--c-hell:#e9ede8}
-.art-qv .band{background:var(--tinte);color:#fff}
-/* Übersicht */
-.liste{display:flex;flex-direction:column;border-top:1px solid var(--linie)}
-.zeile{display:grid;grid-template-columns:56px 150px minmax(0,1fr);gap:14px;padding:9px 6px;border-bottom:1px solid var(--linie);align-items:baseline}
-.zeile .k{font-weight:700;color:var(--leise)}
-.zeile .d{font-size:.92rem}
-.zeile .d s{color:var(--rot)}
-.zeile .t b{font-weight:600}
-.zeile .t span{color:var(--leise);font-size:.9rem;margin-left:6px}
-.zeile.jetzt{background:var(--gruen-hell);border-radius:6px}
-.zeile.frei .t,.zeile.qv .t{color:var(--leise);font-style:italic}
-.zeile.folgt .t{color:var(--leise)}
-.fuss{color:var(--leise);font-size:.78rem;text-align:right}
+.ueber{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--leise)}
+h1{margin:1px 0 0;font-size:1.4rem;line-height:1.15}
+.legende{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;font-size:.7rem;color:var(--leise);max-width:430px}
+.legende span{display:inline-flex;align-items:center;gap:4px}
+.legende i{width:.7rem;height:.7rem;border-radius:2px;background:var(--c)}
+.haupt{display:grid;grid-template-columns:445px minmax(0,1fr);gap:16px;min-height:0}
+/* Liste */
+.liste{display:flex;flex-direction:column;gap:2px;min-height:0}
+.z{display:grid;grid-template-columns:62px 108px minmax(0,1fr);gap:8px;align-items:center;padding:3px 8px;border-left:4px solid var(--c);
+  background:var(--karte);border-radius:4px;font-size:.82rem;min-height:26px}
+.z .k{font-weight:700;color:var(--leise)}
+.z .d{font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.z .d s{color:var(--rot)}
+.z .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.z.frei,.z.qv{background:transparent;color:var(--leise);font-style:italic}
+.z.qv{background:var(--tinte);color:#fff;font-style:normal}
+.z.qv .k{color:#fff}
+.z.vorbei{opacity:.5}
+.z.fokus{background:var(--fokus);color:var(--fokus-tinte);border-left-color:var(--fokus-tinte);font-weight:700;position:relative;opacity:1}
+.z.fokus .k{color:var(--fokus-tinte)}
+.z.fokus::after{content:"";position:absolute;right:-12px;top:50%;margin-top:-8px;border:8px solid transparent;border-left-color:var(--fokus)}
+/* Karte */
+.karte{background:var(--fokus-hell);border:3px solid var(--fokus);border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:12px;
+  box-shadow:0 8px 22px rgba(61,44,0,.16);animation:herein .6s ease-out both;align-self:start;max-height:100%;overflow:hidden}
+@keyframes herein{from{transform:scale(.94);opacity:.3}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){ .karte{animation:none} }
+.karte .oben{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.etikett{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--c);border-radius:999px;padding:3px 10px}
+.kwg{text-align:right;color:var(--fokus-tinte);font-size:.78rem;line-height:1.1}
+.kwg b{display:block;font-size:2.6rem;line-height:1}
+.karte h2{margin:0;font-size:1.75rem;line-height:1.15;color:var(--fokus-tinte)}
+.karte .inhalt{margin:0;font-size:1.08rem}
+.tage{display:flex;flex-wrap:wrap;gap:10px}
+.tag{background:#fff;border-radius:8px;padding:7px 12px;border-left:4px solid var(--gruen)}
+.tag .kl{font-size:.68rem;letter-spacing:.08em;font-weight:700;color:var(--leise)}
+.tag .tg{font-size:1.1rem;font-weight:700}
+.tag.weg{border-color:var(--rot)} .tag.weg .tg{color:var(--rot);text-decoration:line-through}
+.tag .gr{font-size:.75rem;color:var(--rot);max-width:200px}
+.sprache{margin:0;background:#fff;border-radius:8px;padding:9px 12px;font-size:.98rem}
+.sprache b{display:block;font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--leise)}
+.stand{font-size:.68rem;color:var(--leise);margin:0}
+.art-unterricht,.art-pruefung,.art-auftakt{--c:var(--grau)}
+.art-repetition{--c:var(--gruen)}
+.art-training{--c:var(--gold)}
+.art-selbststudium{--c:var(--teal)}
+.art-frei{--c:var(--ferien)}
+.art-qv{--c:var(--tinte)}
 .fehler{padding:30px;text-align:center;color:var(--rot)}
-@media (max-width:700px){ .rahmen{width:auto;padding:16px} .innen{grid-template-columns:1fr} .zeile{grid-template-columns:44px 1fr} .zeile .t{grid-column:1/-1} }
 </style>
 </head>
 <body>
 <div class="rahmen" id="rahmen"><p class="fehler" id="laden">Plan wird geladen …</p></div>
 <script>
 (function(){
-  var q=new URLSearchParams(location.search), KL=q.get('klasse'), KW=q.get('kw'), ALLE=q.has('alle');
-  var eingebettet=false; try{ eingebettet=window.self!==window.top; }catch(e){ eingebettet=true; }
-  if(eingebettet) document.body.classList.add('eingebettet');
+  var q=new URLSearchParams(location.search), KL=q.get('klasse'), KW=q.get('kw');
   var WT=['So','Mo','Di','Mi','Do','Fr','Sa'];
   function d(iso){ var p=iso.split('-'); return new Date(+p[0],+p[1]-1,+p[2]); }
-  function fmt(iso){ var x=d(iso); return WT[x.getDay()]+' '+x.getDate()+'.'+(x.getMonth()+1)+'.'; }
+  function fmt(iso,kurz){ var x=d(iso); return (kurz?'':WT[x.getDay()]+' ')+x.getDate()+'.'+(x.getMonth()+1)+'.'; }
   function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
   var ARTEN={unterricht:'Unterricht',pruefung:'Prüfung',auftakt:'Auftakt',repetition:'Repetition',selbststudium:'Selbststudium',training:'Prüfungstraining',frei:'Ferien',qv:'Qualifikationsverfahren'};
+  var LEG=[['repetition','Repetition'],['training','Prüfungstraining'],['selbststudium','Selbststudium'],['unterricht','Unterricht'],['frei','Ferien']];
   function heute(){ var t=new Date(); t.setHours(0,0,0,0); return t; }
-  // aktuelle Woche: die Woche, in der heute liegt, sonst die nächste
   function aktuell(w){ var h=heute(); for(var i=0;i<w.length;i++){ if(d(w[i].bis)>=h) return i; } return w.length-1; }
-  function klassen(doc){ return KL&&doc.klassen[KL]?[KL]:Object.keys(doc.klassen); }
 
-  function karte(doc,w,i){
-    var kl=klassen(doc), daten='';
-    if(w.daten){ kl.forEach(function(k){ var x=w.daten[k];
-      daten+='<div class="datum'+(x.aus?' weg':'')+'"><div class="kl">'+esc(doc.klassen[k])+'</div><div class="tg">'+fmt(x.datum)+'</div>'+(x.aus?'<div class="grund">'+esc(x.aus)+'</div>':'')+'</div>'; }); }
-    else daten='<div class="datum"><div class="kl">Woche</div><div class="tg">'+fmt(w.von)+' bis '+fmt(w.bis)+'</div></div>';
-    var vor=i>0?doc.wochen[i-1]:null, nach=i<doc.wochen.length-1?doc.wochen[i+1]:null;
-    return '<header class="kopf"><div><p class="ueber">'+esc(doc.titel)+(KL&&doc.klassen[KL]?' · '+esc(doc.klassen[KL]):'')+'</p><h1>'+(KW?'Programm der Woche':'Diese Woche')+'</h1></div><p class="kw-gross">Kalenderwoche<b>'+w.kw+'</b></p></header>'+
-      '<section class="woche art-'+w.art+'"><div class="band">'+esc(ARTEN[w.art]||'')+'</div><div class="innen"><div class="daten">'+daten+'</div>'+
-      '<div class="text"><h2>'+esc(w.titel)+'</h2><p class="inhalt">'+esc(w.inhalt)+'</p>'+(w.sprache?'<p class="sprache"><b>Sprache und Kommunikation</b>'+esc(w.sprache)+'</p>':'')+'</div></div></section>'+
-      '<div class="nav"><span>'+(vor?'Vorher: KW '+vor.kw+' · '+esc(vor.titel):'')+'</span><span>'+(nach?'Danach: KW '+nach.kw+' · '+esc(nach.titel):'')+'</span></div>'+
-      '<p class="fuss">Stand '+esc(doc.stand)+'</p>';
-  }
-  function uebersicht(doc){
-    var kl=klassen(doc), ia=aktuell(doc.wochen), h='';
-    doc.wochen.forEach(function(w,i){
-      var folgt=i>ia+1 && w.daten, dt='';
-      if(w.daten) dt=kl.map(function(k){ var x=w.daten[k]; return (kl.length>1?esc(doc.klassen[k])+' ':'')+(x.aus?'<s>'+fmt(x.datum)+'</s>':fmt(x.datum)); }).join('<br>');
-      else dt=fmt(w.von)+' bis '+fmt(w.bis);
-      h+='<div class="zeile'+(i===ia?' jetzt':'')+(w.daten?'':' '+w.art)+(folgt?' folgt':'')+'"><span class="k">KW '+w.kw+'</span><span class="d">'+dt+'</span><span class="t">'+
-        (folgt?'Inhalt folgt':'<b>'+esc(w.titel)+'</b><span>'+esc(w.inhalt)+'</span>')+'</span></div>';
-    });
-    return '<header class="kopf"><div><p class="ueber">Übersicht'+(KL&&doc.klassen[KL]?' · '+esc(doc.klassen[KL]):'')+'</p><h1>'+esc(doc.titel)+'</h1></div></header><div class="liste">'+h+'</div><p class="fuss">Stand '+esc(doc.stand)+'</p>';
+  function zeichne(doc){
+    var w=doc.wochen, kl=KL&&doc.klassen[KL]?[KL]:Object.keys(doc.klassen), ia=aktuell(w), fi=ia;
+    if(KW){ for(var j=0;j<w.length;j++) if(String(w[j].kw)===KW) fi=j; }
+    // Liste: aufeinanderfolgende Ferienwochen zu einer Zeile zusammenfassen
+    var zeilen=[], i=0;
+    while(i<w.length){ var x=w[i], k=i;
+      if(!x.daten){ while(k+1<w.length && !w[k+1].daten && w[k+1].titel===x.titel) k++; }
+      zeilen.push({von:i,bis:k}); i=k+1; }
+    var liste=zeilen.map(function(z){
+      var x=w[z.von], fok=(fi>=z.von&&fi<=z.bis), vorbei=z.bis<ia&&!fok, kw=z.von===z.bis?'KW '+x.kw:'KW '+x.kw+'–'+w[z.bis].kw, dt;
+      if(x.daten) dt=kl.map(function(k){ var y=x.daten[k]; return y.aus?'<s>'+fmt(y.datum,kl.length>1)+'</s>':fmt(y.datum,kl.length>1); }).join(' / ');
+      else dt=fmt(x.von,true)+' bis '+fmt(w[z.bis].bis,true);
+      var c=['z','art-'+x.art]; if(!x.daten) c.push(x.art); if(fok) c.push('fokus'); else if(vorbei) c.push('vorbei');
+      return '<div class="'+c.join(' ')+'"><span class="k">'+kw+'</span><span class="d">'+dt+'</span><span class="t" title="'+esc(x.titel)+'">'+esc(x.titel)+'</span></div>';
+    }).join('');
+    var x=w[fi], tage='';
+    if(x.daten) tage=kl.map(function(k){ var y=x.daten[k]; return '<div class="tag'+(y.aus?' weg':'')+'"><div class="kl">'+esc(doc.klassen[k])+'</div><div class="tg">'+fmt(y.datum)+'</div>'+(y.aus?'<div class="gr">'+esc(y.aus)+'</div>':'')+'</div>'; }).join('');
+    else tage='<div class="tag"><div class="kl">Woche</div><div class="tg">'+fmt(x.von)+' bis '+fmt(x.bis)+'</div></div>';
+    var karte='<section class="karte art-'+x.art+'"><div class="oben"><span class="etikett">'+esc(ARTEN[x.art]||'')+'</span><p class="kwg">Programm<b>KW '+x.kw+'</b></p></div>'+
+      '<h2>'+esc(x.titel)+'</h2><p class="inhalt">'+esc(x.inhalt)+'</p><div class="tage">'+tage+'</div>'+
+      (x.sprache?'<p class="sprache"><b>Sprache und Kommunikation</b>'+esc(x.sprache)+'</p>':'')+'<p class="stand">Stand '+esc(doc.stand)+'</p></section>';
+    var leg=LEG.map(function(a){ return '<span class="art-'+a[0]+'"><i></i>'+a[1]+'</span>'; }).join('');
+    document.getElementById('rahmen').innerHTML='<header class="kopf"><div><p class="ueber">'+esc(doc.titel)+(KL&&doc.klassen[KL]?' · '+esc(doc.klassen[KL]):'')+'</p><h1>Programm bis zum QV</h1></div><div class="legende">'+leg+'</div></header>'+
+      '<div class="haupt"><div class="liste">'+liste+'</div>'+karte+'</div>';
+    einpassen();
   }
   function einpassen(){
-    if(!eingebettet || ALLE) return;
     var r=document.getElementById('rahmen'); r.style.zoom=1;
-    var f=Math.min(1.3, window.innerWidth/r.scrollWidth, window.innerHeight/r.scrollHeight);
+    var f=Math.min(1.4, window.innerWidth/r.offsetWidth, window.innerHeight/r.offsetHeight);
     if('zoom' in r.style) r.style.zoom=f; else { r.style.transform='scale('+f+')'; r.style.transformOrigin='top center'; }
   }
-  fetch('repetition_qv_p24.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(function(doc){
-    var w=doc.wochen, i;
-    if(ALLE){ document.getElementById('rahmen').innerHTML=uebersicht(doc); return; }
-    if(KW){ i=-1; for(var j=0;j<w.length;j++) if(String(w[j].kw)===KW) i=j; if(i<0) i=aktuell(w); } else i=aktuell(w);
-    document.getElementById('rahmen').innerHTML=karte(doc,w[i],i); einpassen();
-  }).catch(function(){ document.getElementById('laden').textContent='Der Plan konnte nicht geladen werden. Bitte Seite neu laden.'; });
+  fetch('repetition_qv_p24.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(zeichne).catch(function(){ document.getElementById('laden').textContent='Der Plan konnte nicht geladen werden. Bitte Seite neu laden.'; });
   window.addEventListener('resize',einpassen);
 })();
 </script>
