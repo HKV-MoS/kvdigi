@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Repetition QV ABU Pharma</title>
+<style>
+/* Folie für kv digital: eine Wochenkarte (Standard) oder die Übersicht (?alle). Inhalte kommen aus repetition_qv_p24.json, damit Änderungen in allen Einbettungen gleichzeitig wirken. */
+:root{ --bg:#f3f5f1; --karte:#ffffff; --tinte:#1b2a1f; --leise:#5c6b60; --linie:#d6ded6; --gruen:#3f6b2a; --gruen-hell:#e3eedb;
+  --teal:#17706e; --teal-hell:#d9eeed; --gold:#8a5d00; --gold-hell:#f5ead0; --rot:#ad342c; --rot-hell:#f8e2df; --grau-hell:#e9ede8;
+  --schrift:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif; }
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tinte);font-family:var(--schrift);font-size:18px;line-height:1.45}
+.rahmen{width:940px;margin:0 auto;padding:28px 34px 22px;display:flex;flex-direction:column;gap:18px}
+body.eingebettet .rahmen{padding-top:18px}
+.kopf{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--tinte);padding-bottom:10px}
+.kopf p{margin:0}
+.ueber{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--leise)}
+h1{margin:2px 0 0;font-size:1.75rem;line-height:1.15}
+.kw-gross{font-size:1rem;color:var(--leise);text-align:right}
+.kw-gross b{display:block;font-size:2.2rem;line-height:1;color:var(--tinte)}
+/* Wochenkarte */
+.woche{background:var(--karte);border:1px solid var(--linie);border-radius:12px;overflow:hidden}
+.band{display:flex;gap:10px;align-items:center;padding:10px 20px;background:var(--c-hell);color:var(--c);font-weight:700;font-size:.9rem;letter-spacing:.04em;text-transform:uppercase}
+.innen{padding:18px 22px 22px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px}
+.daten{display:flex;flex-direction:column;gap:12px}
+.datum{border-left:4px solid var(--gruen);padding-left:10px}
+.datum .kl{font-size:.78rem;letter-spacing:.08em;color:var(--leise);font-weight:700}
+.datum .tg{font-size:1.15rem;font-weight:700}
+.datum.weg{border-color:var(--rot)}
+.datum.weg .tg{color:var(--rot);text-decoration:line-through}
+.datum .grund{font-size:.82rem;color:var(--rot)}
+.text h2{margin:0 0 6px;font-size:1.55rem;line-height:1.2}
+.text p{margin:0}
+.inhalt{font-size:1.05rem}
+.sprache{margin-top:14px !important;padding:10px 14px;background:var(--grau-hell);border-radius:8px;font-size:.98rem}
+.sprache b{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--leise)}
+.nav{display:flex;justify-content:space-between;color:var(--leise);font-size:.82rem}
+.art-unterricht,.art-pruefung,.art-auftakt{--c:#55687a;--c-hell:#e4eaef}
+.art-repetition{--c:var(--gruen);--c-hell:var(--gruen-hell)}
+.art-training{--c:var(--gold);--c-hell:var(--gold-hell)}
+.art-selbststudium{--c:var(--teal);--c-hell:var(--teal-hell)}
+.art-frei,.art-qv{--c:#5c6b60;--c-hell:#e9ede8}
+.art-qv .band{background:var(--tinte);color:#fff}
+/* Übersicht */
+.liste{display:flex;flex-direction:column;border-top:1px solid var(--linie)}
+.zeile{display:grid;grid-template-columns:56px 150px minmax(0,1fr);gap:14px;padding:9px 6px;border-bottom:1px solid var(--linie);align-items:baseline}
+.zeile .k{font-weight:700;color:var(--leise)}
+.zeile .d{font-size:.92rem}
+.zeile .d s{color:var(--rot)}
+.zeile .t b{font-weight:600}
+.zeile .t span{color:var(--leise);font-size:.9rem;margin-left:6px}
+.zeile.jetzt{background:var(--gruen-hell);border-radius:6px}
+.zeile.frei .t,.zeile.qv .t{color:var(--leise);font-style:italic}
+.zeile.folgt .t{color:var(--leise)}
+.fuss{color:var(--leise);font-size:.78rem;text-align:right}
+.fehler{padding:30px;text-align:center;color:var(--rot)}
+@media (max-width:700px){ .rahmen{width:auto;padding:16px} .innen{grid-template-columns:1fr} .zeile{grid-template-columns:44px 1fr} .zeile .t{grid-column:1/-1} }
+</style>
+</head>
+<body>
+<div class="rahmen" id="rahmen"><p class="fehler" id="laden">Plan wird geladen …</p></div>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search), KL=q.get('klasse'), KW=q.get('kw'), ALLE=q.has('alle');
+  var eingebettet=false; try{ eingebettet=window.self!==window.top; }catch(e){ eingebettet=true; }
+  if(eingebettet) document.body.classList.add('eingebettet');
+  var WT=['So','Mo','Di','Mi','Do','Fr','Sa'];
+  function d(iso){ var p=iso.split('-'); return new Date(+p[0],+p[1]-1,+p[2]); }
+  function fmt(iso){ var x=d(iso); return WT[x.getDay()]+' '+x.getDate()+'.'+(x.getMonth()+1)+'.'; }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  var ARTEN={unterricht:'Unterricht',pruefung:'Prüfung',auftakt:'Auftakt',repetition:'Repetition',selbststudium:'Selbststudium',training:'Prüfungstraining',frei:'Ferien',qv:'Qualifikationsverfahren'};
+  function heute(){ var t=new Date(); t.setHours(0,0,0,0); return t; }
+  // aktuelle Woche: die Woche, in der heute liegt, sonst die nächste
+  function aktuell(w){ var h=heute(); for(var i=0;i<w.length;i++){ if(d(w[i].bis)>=h) return i; } return w.length-1; }
+  function klassen(doc){ return KL&&doc.klassen[KL]?[KL]:Object.keys(doc.klassen); }
+
+  function karte(doc,w,i){
+    var kl=klassen(doc), daten='';
+    if(w.daten){ kl.forEach(function(k){ var x=w.daten[k];
+      daten+='<div class="datum'+(x.aus?' weg':'')+'"><div class="kl">'+esc(doc.klassen[k])+'</div><div class="tg">'+fmt(x.datum)+'</div>'+(x.aus?'<div class="grund">'+esc(x.aus)+'</div>':'')+'</div>'; }); }
+    else daten='<div class="datum"><div class="kl">Woche</div><div class="tg">'+fmt(w.von)+' bis '+fmt(w.bis)+'</div></div>';
+    var vor=i>0?doc.wochen[i-1]:null, nach=i<doc.wochen.length-1?doc.wochen[i+1]:null;
+    return '<header class="kopf"><div><p class="ueber">'+esc(doc.titel)+(KL&&doc.klassen[KL]?' · '+esc(doc.klassen[KL]):'')+'</p><h1>'+(KW?'Programm der Woche':'Diese Woche')+'</h1></div><p class="kw-gross">Kalenderwoche<b>'+w.kw+'</b></p></header>'+
+      '<section class="woche art-'+w.art+'"><div class="band">'+esc(ARTEN[w.art]||'')+'</div><div class="innen"><div class="daten">'+daten+'</div>'+
+      '<div class="text"><h2>'+esc(w.titel)+'</h2><p class="inhalt">'+esc(w.inhalt)+'</p>'+(w.sprache?'<p class="sprache"><b>Sprache und Kommunikation</b>'+esc(w.sprache)+'</p>':'')+'</div></div></section>'+
+      '<div class="nav"><span>'+(vor?'Vorher: KW '+vor.kw+' · '+esc(vor.titel):'')+'</span><span>'+(nach?'Danach: KW '+nach.kw+' · '+esc(nach.titel):'')+'</span></div>'+
+      '<p class="fuss">Stand '+esc(doc.stand)+'</p>';
+  }
+  function uebersicht(doc){
+    var kl=klassen(doc), ia=aktuell(doc.wochen), h='';
+    doc.wochen.forEach(function(w,i){
+      var folgt=i>ia+1 && w.daten, dt='';
+      if(w.daten) dt=kl.map(function(k){ var x=w.daten[k]; return (kl.length>1?esc(doc.klassen[k])+' ':'')+(x.aus?'<s>'+fmt(x.datum)+'</s>':fmt(x.datum)); }).join('<br>');
+      else dt=fmt(w.von)+' bis '+fmt(w.bis);
+      h+='<div class="zeile'+(i===ia?' jetzt':'')+(w.daten?'':' '+w.art)+(folgt?' folgt':'')+'"><span class="k">KW '+w.kw+'</span><span class="d">'+dt+'</span><span class="t">'+
+        (folgt?'Inhalt folgt':'<b>'+esc(w.titel)+'</b><span>'+esc(w.inhalt)+'</span>')+'</span></div>';
+    });
+    return '<header class="kopf"><div><p class="ueber">Übersicht'+(KL&&doc.klassen[KL]?' · '+esc(doc.klassen[KL]):'')+'</p><h1>'+esc(doc.titel)+'</h1></div></header><div class="liste">'+h+'</div><p class="fuss">Stand '+esc(doc.stand)+'</p>';
+  }
+  function einpassen(){
+    if(!eingebettet || ALLE) return;
+    var r=document.getElementById('rahmen'); r.style.zoom=1;
+    var f=Math.min(1.3, window.innerWidth/r.scrollWidth, window.innerHeight/r.scrollHeight);
+    if('zoom' in r.style) r.style.zoom=f; else { r.style.transform='scale('+f+')'; r.style.transformOrigin='top center'; }
+  }
+  fetch('repetition_qv_p24.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(function(doc){
+    var w=doc.wochen, i;
+    if(ALLE){ document.getElementById('rahmen').innerHTML=uebersicht(doc); return; }
+    if(KW){ i=-1; for(var j=0;j<w.length;j++) if(String(w[j].kw)===KW) i=j; if(i<0) i=aktuell(w); } else i=aktuell(w);
+    document.getElementById('rahmen').innerHTML=karte(doc,w[i],i); einpassen();
+  }).catch(function(){ document.getElementById('laden').textContent='Der Plan konnte nicht geladen werden. Bitte Seite neu laden.'; });
+  window.addEventListener('resize',einpassen);
+})();
+</script>
+</body>
+</html>
