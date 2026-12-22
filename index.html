@@ -41,6 +41,8 @@ body{
   font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;
   color:var(--ocker);
 }
+.wm-link{color:inherit; text-decoration:none}
+.wm-link:focus-visible{outline:2px solid var(--hkv); outline-offset:4px; border-radius:6px}
 .wordmark{
   font-family:'Fraunces',serif;font-weight:600;
   font-size:clamp(2.6rem,8vw,4rem);line-height:1;
@@ -495,10 +497,10 @@ body{
 .bereich[data-gruppe="lehrpersonen"]{--b-grund:#F1F2F4; --b-farbe:#56606C}
 .bereich[data-gruppe="weitere"]{--b-grund:#FFFFFF; --b-farbe:#56606C}
 
-.b-deko{height:86px; right:14px; bottom:12px; transition:transform .25s cubic-bezier(.4,0,.2,1)}
+.b-deko{height:70px; right:14px; bottom:12px; transition:transform .25s cubic-bezier(.4,0,.2,1)}
 .bereich:hover .b-deko{transform:translateY(-3px) rotate(-3deg)}
-.bereich:has(.b-deko) .b-liste{padding-right:84px}
-@media(max-width:560px){ .b-deko{height:70px} .bereich:has(.b-deko) .b-liste{padding-right:70px} }
+.bereich:has(.b-deko) .b-liste{padding-right:70px}
+@media(max-width:560px){ .b-deko{height:56px} .bereich:has(.b-deko) .b-liste{padding-right:58px} }
 
 /* ── Kopf einer Bereichsseite ── */
 .gruppenkopf{margin:0 0 1.1rem}
@@ -527,7 +529,7 @@ body{
     </div>
     <div class="hero-text">
       <div class="eyebrow">HKV Aarau · Allgemeinbildung</div>
-      <h1 class="wordmark">abu-tools<span class="tld">.ch</span></h1>
+      <h1 class="wordmark"><a href="./" id="startLink" class="wm-link" title="Zur Startseite">abu-tools<span class="tld">.ch</span></a></h1>
       <p class="lead">Interaktive Folien, Simulationen und Rechner für den allgemeinbildenden Unterricht – direkt nutzbar am Beamer, Tablet oder Laptop.</p>
     </div>
     </div><!-- /hero-buehne -->
@@ -1161,6 +1163,13 @@ body{
     e.preventDefault();
     if(history.length > 1 && /#./.test(location.hash)) history.pushState('', TITEL, location.pathname + location.search);
     zeige(true);
+  });
+  var start = $('startLink');
+  if(start) start.addEventListener('click', function(e){
+    e.preventDefault();
+    if(/#./.test(location.hash)) history.pushState('', TITEL, location.pathname + location.search);
+    zeige(false);
+    window.scrollTo({top:0, behavior:'smooth'});
   });
   window.addEventListener('hashchange', function(){ zeige(true); });
   window.addEventListener('popstate', function(){ zeige(false); });
