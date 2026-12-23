@@ -87,6 +87,11 @@
   .seat:hover { stroke-width: 2.5; stroke: #1F4E78; }
   .seat.dimmed { opacity: 0.06; }
   .seat.sr-seat { stroke: #1F4E78; stroke-width: 2; }
+  /* Vorsitz vorne in der Mitte beim Pult */
+  .vorsitz { cursor: pointer; transition: stroke-width 0.15s; }
+  .vorsitz:hover { stroke-width: 4.5; }
+  .vorsitz-label { font-size: 10.5px; font-weight: 800; letter-spacing: 1.2px; fill: #6B7280; text-anchor: middle; pointer-events: none; }
+  .vorsitz-name { font-size: 12.5px; font-weight: 700; fill: #1F2937; text-anchor: middle; pointer-events: none; }
   .stats-bar {
     display: flex;
     justify-content: space-between;
@@ -765,7 +770,7 @@ html.eingebettet body{ zoom:.82; }
 </div>
 
 <div class="footer">
-  <strong>Stand: 10. Juni 2026</strong> · Datenquellen: <a href="https://www.parlament.ch/de/organe/nationalrat/sitzordnung-nr" target="_blank" rel="noopener">parlament.ch</a>, Wikipedia · Erstellt für den ABU-Unterricht an der HKV Aarau<br>
+  <strong>Stand: 10. Juni 2026</strong> · Vorsitz: Amtsjahr 2026/27, gewählt am 30. November 2026 · Datenquellen: <a href="https://www.parlament.ch/de/organe/nationalrat/sitzordnung-nr" target="_blank" rel="noopener">parlament.ch</a>, Wikipedia · Erstellt für den ABU-Unterricht an der HKV Aarau<br>
   <em>Diese Visualisierung zeigt die Fraktionen als klare Keile (didaktisch). Den offiziellen Sitzplan mit den individuell zugewiesenen Sitznummern findet ihr <a href="https://www.parlament.ch/de/organe/nationalrat/sitzordnung-nr" target="_blank" rel="noopener">hier (NR)</a> und <a href="https://www.parlament.ch/de/organe/staenderat/sitzordnung-sr" target="_blank" rel="noopener">hier (SR)</a>.</em><br>
   <em>Porträtfotos werden bei Hover dynamisch von Wikipedia geladen (Lizenz CC-BY-SA, je nach Bild). Klick auf einen Sitz öffnet die Wikipedia-Seite. Klassifikation Sprache: nach Wahlkreis-Hauptsprache (BfS). Stadt/Land: nach Kanton-Charakter (vereinfacht).</em>
   <div class="copyright">© 2026 <a href="mailto:samuel.mollet@hkv.ch" title="E-Mail an Samuel Mollet" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">Samuel Mollet</a> · HKV Aarau <span>· realisiert mit Claude (Anthropic)</span></div>
@@ -822,6 +827,65 @@ function getColor(m) {
   return "#999";
 }
 
+// Vorsitz: Präsidium des laufenden Amtsjahres. Es wird jedes Jahr zu Beginn der
+// Wintersession neu gewählt – dann hier Namen und Amtsjahr nachführen.
+// Der Name muss genau so in NR_DATA bzw. SR_DATA stehen.
+const VORSITZ = {
+  jahr: '2026/27',
+  nr: { name: 'Katja Christ',    amt: 'Nationalratspräsidentin' },
+  sr: { name: 'Werner Salzmann', amt: 'Ständeratspräsident' },
+};
+function vorsitzAmt(m) {
+  if (m.rat === 'NR' && m.name === VORSITZ.nr.name) return VORSITZ.nr.amt + ' ' + VORSITZ.jahr;
+  if (m.rat === 'SR' && m.name === VORSITZ.sr.name) return VORSITZ.sr.amt + ' ' + VORSITZ.jahr;
+  return '';
+}
+function addVorsitz(g, r) {
+  // Die Vereinigte Bundesversammlung tagt unter dem Vorsitz des Nationalratspräsidiums.
+  const rat = currentCouncil === 'sr' ? 'sr' : 'nr';
+  const v = VORSITZ[rat];
+  const m = (rat === 'sr' ? SR_DATA : NR_DATA).find(x => x.name === v.name);
+  if (!m) return;
+  const NS = "http://www.w3.org/2000/svg";
+  const pultY = +document.getElementById('pult').getAttribute('y');
+  const rr = r + 2, cx = 500, cy = pultY - rr - 14;
+
+  const lab = document.createElementNS(NS, "text");
+  lab.setAttribute("class", "vorsitz-label");
+  lab.setAttribute("x", cx); lab.setAttribute("y", cy - rr - 22);
+  lab.textContent = 'VORSITZ ' + VORSITZ.jahr;
+  g.appendChild(lab);
+
+  const nam = document.createElementNS(NS, "text");
+  nam.setAttribute("class", "vorsitz-name");
+  nam.setAttribute("x", cx); nam.setAttribute("y", cy - rr - 7);
+  nam.textContent = m.name;
+  g.appendChild(nam);
+
+  const c = document.createElementNS(NS, "circle");
+  c.setAttribute("class", "vorsitz");
+  c.setAttribute("cx", cx); c.setAttribute("cy", cy); c.setAttribute("r", rr);
+  c.setAttribute("fill", getColor(m));
+  c.setAttribute("stroke", "#D4A017");
+  c.setAttribute("stroke-width", "3");
+  Object.keys(m).forEach(k => { c.dataset[k] = m[k]; });
+  c.dataset.id = 'vorsitz-' + rat;
+  c.dataset.amt = v.amt + ' ' + VORSITZ.jahr + (currentCouncil === 'vb' ? ' · leitet die Vereinigte Bundesversammlung' : '');
+  c.addEventListener('mouseenter', showTooltip);
+  c.addEventListener('mouseleave', hideTooltip);
+  c.addEventListener('mousemove', moveTooltip);
+  c.addEventListener('click', handleSeatClick);
+  g.appendChild(c);
+}
+function faerbeVorsitz() {
+  document.querySelectorAll('.vorsitz').forEach(s => {
+    s.setAttribute("fill", getColor({
+      partei: s.dataset.partei, fraktion: s.dataset.fraktion,
+      gender: s.dataset.gender, lang: s.dataset.lang, stadtland: s.dataset.stadtland,
+    }));
+  });
+}
+
 function renderSeats() {
   const g = document.getElementById('seats-group');
   g.innerHTML = '';
@@ -854,12 +918,16 @@ function renderSeats() {
     c.setAttribute("stroke", isVbSr ? "#1F4E78" : "#fff");
     c.setAttribute("stroke-width", isVbSr ? "2.5" : "1.2");
     Object.keys(m).forEach(k => { c.dataset[k] = m[k]; });
+    const amt = vorsitzAmt(m); if (amt) c.dataset.amt = amt;
     c.addEventListener('mouseenter', showTooltip);
     c.addEventListener('mouseleave', hideTooltip);
     c.addEventListener('mousemove', moveTooltip);
     c.addEventListener('click', handleSeatClick);
     g.appendChild(c);
   });
+
+  // Vorsitz vorne in der Mitte
+  addVorsitz(g, r);
   
   // 🥋 Chuck Norris Easter Egg — Kraftpartei (zählt nicht in den Statistiken)
   addChuckNorris(g);
@@ -1242,6 +1310,7 @@ async function showTooltip(e) {
       <div class="tt-photo loading" data-photo></div>
       <div class="tt-text">
         <div class="tt-name">${d.name}</div>
+        ${d.amt ? `<div class="tt-meta" style="font-weight:700">${d.amt}</div>` : ''}
         <div class="tt-meta">${d.partei} (${d.fraktion}-Fraktion) · ${d.kanton}${ratStr}</div>
         <div class="tt-tags">
           ${d.gender === 'm' ? '♂' : '♀'} ${GENDER_LABELS[d.gender]} · 
@@ -1320,6 +1389,7 @@ document.getElementById('color-by').addEventListener('change', (e) => {
       gender: s.dataset.gender, lang: s.dataset.lang, stadtland: s.dataset.stadtland,
     }));
   });
+  faerbeVorsitz();
   updateLegend();
 });
 
