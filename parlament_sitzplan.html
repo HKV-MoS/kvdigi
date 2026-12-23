@@ -1531,7 +1531,7 @@ renderSeats();
   let brwView = 'menu';
   let brwStep = 0;
 
-  const C = { SP:'#E63946', SPalt:'#B23B3B', SVP:'#3D7A2C', SVPalt:'#2E5F2E', FDP:'#2563EB', Mitte:'#F4A024', x:'#9CA3AF' };
+  const C = { SP:'#E63946', SPalt:'#B23B3B', SVP:'#3D7A2C', SVPalt:'#2E5F2E', FDP:'#2563EB', Mitte:'#F4A024', Gruene:'#7AB648', x:'#9CA3AF' };
 
   // ---------- Wahlchart ----------
   function brwChart(rows, total, maj){
@@ -1550,7 +1550,7 @@ renderSeats();
   }
 
   // ---------- Bundesratswahl: Szenarien ----------
-  const SCEN_ORDER = ['demo','s1983','s1984','s2003','s2007','s2022','s2023'];
+  const SCEN_ORDER = ['demo','s1983','s1984','s2003','s2007','s2022','s2023','s2026'];
   const SCEN = {
     demo: { label:'🎲 Beispiel (fiktiv)', sub:'Schritt für Schritt mit erfundenen Namen', steps:[
       { next:'1. Wahlgang →', html:
@@ -1660,6 +1660,26 @@ renderSeats();
         +'<div class="brw-result win">Beat Jans erreicht 134 Stimmen und ist gewählt.</div>' },
       { next:null, html:
         '<p>Pikant: Der wilde Kandidat Jositsch (68) lag vor dem offiziellen Pult (43). Trotzdem setzte sich mit Jans ein offizieller SP-Kandidat durch – Basel stellt nach 50 Jahren wieder einen Bundesrat.</p>' }
+    ]},
+    s2026: { label:'2026 · Marco Chiesa', sub:'Zwei Tage vor der Wahl nachnominiert', steps:[
+      { next:'1. Wahlgang →', html:
+        '<span class="brw-badge ersatz">Ersatzwahl</span>'
+        +'<p><strong>2026</strong> – Nachfolge von Guy Parmelin (SVP), der auf Ende Jahr zurücktrat. Die SVP nominierte <strong>Thomas Aeschi</strong> und <strong>Michael Graber</strong>. Am Sonntag vor der Wahl zog sich Graber zurück, am Montag nominierte die Fraktion <strong>Marco Chiesa</strong> nach. Die Grünen traten mit <strong>Delphine Klopfenstein Broggini</strong> an.</p>'
+        +'<div class="lm-rule">Stimmen erhielt auch <strong>Céline Amaudruz</strong> (SVP), obwohl sie nicht auf dem Ticket ihrer Partei stand.</div>' },
+      { next:'2. Wahlgang →', html:
+        '<div class="ges-stage-title">1. Wahlgang · 9. Dezember 2026</div>'
+        + brwChart([{name:'Marco Chiesa',party:'SVP',color:C.SVP,votes:82},{name:'Thomas Aeschi',party:'SVP',color:C.SVPalt,votes:79},{name:'D. Klopfenstein Broggini',party:'Grüne',color:C.Gruene,votes:35},{name:'Céline Amaudruz',party:'SVP · wild',color:C.x,votes:34},{name:'Übrige',party:'',color:C.x,votes:14}], 244, 123)
+        +'<div class="brw-result again">Kein absolutes Mehr (123) → 2. Wahlgang. Die Grünen ziehen ihre Kandidatin zurück.</div>' },
+      { next:'3. Wahlgang →', html:
+        '<div class="ges-stage-title">2. Wahlgang</div>'
+        + brwChart([{name:'Marco Chiesa',party:'SVP',color:C.SVP,votes:114},{name:'Thomas Aeschi',party:'SVP',color:C.SVPalt,votes:81},{name:'Céline Amaudruz',party:'SVP · wild',color:C.x,votes:35},{name:'Übrige',party:'',color:C.x,votes:14}], 244, 123)
+        +'<div class="brw-result again">Chiesa legt um 32 Stimmen zu, es fehlen ihm aber noch <strong>neun</strong> → 3. Wahlgang.</div>' },
+      { next:'Fazit →', html:
+        '<div class="ges-stage-title">3. Wahlgang · Entscheidung</div>'
+        + brwChart([{name:'Marco Chiesa',party:'SVP',color:C.SVP,votes:132},{name:'Thomas Aeschi',party:'SVP',color:C.SVPalt,votes:78},{name:'Céline Amaudruz',party:'SVP · wild',color:C.x,votes:34}], 244, 123)
+        +'<div class="brw-result win">Marco Chiesa erreicht 132 Stimmen und ist gewählt.</div>' },
+      { next:null, html:
+        '<p>Chiesa stand erst seit zwei Tagen auf dem Ticket und setzte sich gegen Thomas Aeschi durch, der von Anfang an nominiert war. Die SP-Fraktion hatte angekündigt, ihn zu wählen. Er ist der <strong>erste Tessiner Bundesrat der SVP</strong>; mit Ignazio Cassis (FDP) sitzen ab 2027 <strong>erstmals zwei Tessiner gleichzeitig</strong> im Bundesrat. Die Westschweiz stellt nur noch ein Mitglied.</p>' }
     ]}
   };
 
