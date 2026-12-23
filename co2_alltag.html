@@ -214,7 +214,7 @@ html.eingebettet body{ zoom:.82; }
   <div class="panel active" id="panel-rechnen">
     <div class="card">
       <h2>Wie weit geht die Reise?</h2>
-      <p class="lead">W&auml;hle eine Strecke, schiebe den Regler &ndash; oder gib weiter unten zwei eigene Orte ein. Die Balken zeigen, wie viel Treibhausgas <b>eine Person</b> auf dieser Strecke verursacht.</p>
+      <p class="lead">W&auml;hlen Sie eine Strecke, schieben Sie den Regler &ndash; oder geben Sie weiter unten zwei eigene Orte ein. Die Balken zeigen, wie viel Treibhausgas <b>eine Person</b> auf dieser Strecke verursacht.</p>
       <div class="chips" id="routen"></div>
       <div class="regler">
         <label for="km">Distanz</label>
@@ -243,9 +243,9 @@ html.eingebettet body{ zoom:.82; }
 
     <div class="card">
       <h2 id="chart-titel">Treibhausgas pro Person</h2>
-      <p class="lead" style="margin-bottom:10px;">Klick auf einen Balken, um zu sehen, was dahintersteckt. Angezeigt werden nur Verkehrsmittel, die auf dieser Distanz realistisch sind.</p>
+      <p class="lead" style="margin-bottom:10px;">Klicken Sie auf einen Balken, um zu sehen, was dahintersteckt. Angezeigt werden nur Verkehrsmittel, die auf dieser Distanz realistisch sind.</p>
       <div class="balken" id="balken"></div>
-      <div class="detail" id="detail"><div class="d-leer">Klick auf einen Balken f&uuml;r die Erkl&auml;rung.</div></div>
+      <div class="detail" id="detail"><div class="d-leer">Klicken Sie auf einen Balken f&uuml;r die Erkl&auml;rung.</div></div>
       <div class="einordnung">
         <div class="eo-tit">Einordnung</div>
         <div class="eo-text" id="eotext"></div>
@@ -254,7 +254,7 @@ html.eingebettet body{ zoom:.82; }
 
     <div class="card">
       <h2>Wie viele sitzen im Auto?</h2>
-      <p class="lead">Der offizielle Wert rechnet mit dem Schweizer Durchschnitt von <span class="hl">1,6 Personen</span> pro Auto. Wer allein f&auml;hrt, verursacht deutlich mehr &ndash; wer zu viert f&auml;hrt, deutlich weniger. Probier es aus:</p>
+      <p class="lead">Der offizielle Wert rechnet mit dem Schweizer Durchschnitt von <span class="hl">1,6 Personen</span> pro Auto. Wer allein f&auml;hrt, verursacht deutlich mehr &ndash; wer zu viert f&auml;hrt, deutlich weniger. Probieren Sie es aus:</p>
       <div class="chips" id="besetzung"></div>
       <p class="mini" id="besetzunginfo" style="margin-top:10px;"></p>
     </div>
@@ -265,8 +265,8 @@ html.eingebettet body{ zoom:.82; }
   <div class="panel" id="panel-essen">
     <div class="card">
       <h2>Was liegt auf dem Teller?</h2>
-      <p class="lead">Klick Lebensmittel an, um sie auf den Teller zu legen &ndash; nochmals klicken legt eine weitere Portion dazu.
-         Unten siehst du, wie viel Treibhausgas dieser Teller verursacht und wie weit man daf&uuml;r Auto fahren k&ouml;nnte.</p>
+      <p class="lead">Klicken Sie Lebensmittel an, um sie auf den Teller zu legen &ndash; nochmals klicken legt eine weitere Portion dazu.
+         Unten sehen Sie, wie viel Treibhausgas dieser Teller verursacht und wie weit man daf&uuml;r Auto fahren k&ouml;nnte.</p>
       <div class="chips" id="menues"></div>
       <div class="tellergrid" id="tellergrid"></div>
       <div class="tellerbar" id="tellerbar"></div>
@@ -274,11 +274,11 @@ html.eingebettet body{ zoom:.82; }
 
     <div class="card">
       <h2 id="essen-titel">Treibhausgas pro Kilogramm</h2>
-      <p class="lead">Klick auf einen Balken f&uuml;r die Erkl&auml;rung. Mit dem Umschalter siehst du den gleichen Vergleich pro &uuml;blicher Portion &ndash;
+      <p class="lead">Klicken Sie auf einen Balken f&uuml;r die Erkl&auml;rung. Mit dem Umschalter sehen Sie den gleichen Vergleich pro &uuml;blicher Portion &ndash;
          das &auml;ndert die Rangliste deutlich.</p>
       <div class="chips" id="essmodus"></div>
       <div class="balken" id="essbalken"></div>
-      <div class="detail" id="essdetail"><div class="d-leer">Klick auf einen Balken f&uuml;r die Erkl&auml;rung.</div></div>
+      <div class="detail" id="essdetail"><div class="d-leer">Klicken Sie auf einen Balken f&uuml;r die Erkl&auml;rung.</div></div>
       <div class="einordnung" id="esseinordnung"></div>
     </div>
   </div>
@@ -717,7 +717,7 @@ function finde(t){
   return ORTE.find(o => norm(o.n) === n) || suche(t)[0] || null;
 }
 
-const EIGEN_HINT = 'Tippe die ersten Buchstaben &ndash; 194 Orte sind hinterlegt, von Zofingen bis Auckland. ' +
+const EIGEN_HINT = 'Tippen Sie die ersten Buchstaben &ndash; 194 Orte sind hinterlegt, von Zofingen bis Auckland. ' +
   'Auch ein Land oder ein Kanton f&uuml;hrt zu Vorschl&auml;gen, etwa &bdquo;Spanien&ldquo; oder &bdquo;VS&ldquo;.';
 const AC = { von:null, nach:null };
 const ACS = { von:{t:[], m:-1}, nach:{t:[], m:-1} };
@@ -771,12 +771,12 @@ function rechneEigene(){
   const a = AC.von || finde($('von').value), b = AC.nach || finde($('nach').value);
   if(!a || !b){
     info.className = 'eigen-info warn';
-    info.innerHTML = 'Diesen Ort kenne ich nicht. Nimm einen Vorschlag aus der Liste &ndash; oder stell die Distanz von Hand mit dem Regler ein.';
+    info.innerHTML = 'Diesen Ort kenne ich nicht. Nehmen Sie einen Vorschlag aus der Liste &ndash; oder stellen Sie die Distanz von Hand mit dem Regler ein.';
     return;
   }
   if(a === b){
     info.className = 'eigen-info warn';
-    info.innerHTML = 'Start und Ziel sind derselbe Ort. W&auml;hle zwei verschiedene.';
+    info.innerHTML = 'Start und Ziel sind derselbe Ort. W&auml;hlen Sie zwei verschiedene.';
     return;
   }
   AC.von = a; AC.nach = b;
@@ -888,7 +888,7 @@ function setzeDistanz(km, name){
   const nochDa = M.find(m=>m.k===gewaehlt);
   if(!nochDa || km < nochDa.min || km > nochDa.max){
     gewaehlt = null;
-    $('detail').innerHTML = '<div class="d-leer">Klick auf einen Balken f&uuml;r die Erkl&auml;rung.</div>';
+    $('detail').innerHTML = '<div class="d-leer">Klicken Sie auf einen Balken f&uuml;r die Erkl&auml;rung.</div>';
   }
   zeichneBalken();
   if(gewaehlt) waehle(gewaehlt);
@@ -975,7 +975,7 @@ function zeigePunkte(){
   if(beantwortet === QUIZ.length){
     if(richtig === QUIZ.length) txt += ' – alles beisammen.';
     else if(richtig >= 4) txt += ' – solide.';
-    else txt += ' – schau nochmals in den Reiter &laquo;Warum so verschieden?&raquo;.';
+    else txt += ' – schauen Sie nochmals in den Reiter &laquo;Warum so verschieden?&raquo;.';
   }
   $('punkte').innerHTML = txt;
 }
@@ -1076,7 +1076,7 @@ function zeichneTeller(){
 function zeichneTellerbar(){
   const posten = E.filter(e => teller[e.k]).map(e => ({e:e, z:teller[e.k], g:e.kg*e.p*teller[e.k]}));
   if(!posten.length){
-    $('tellerbar').innerHTML = '<div class="tb-leer">Der Teller ist noch leer. Wähle oben ein fertiges Menü oder klick einzelne Lebensmittel an.</div>';
+    $('tellerbar').innerHTML = '<div class="tb-leer">Der Teller ist noch leer. Wählen Sie oben ein fertiges Menü oder klicken Sie einzelne Lebensmittel an.</div>';
     return;
   }
   const gramm = posten.reduce((a,o)=>a+o.g, 0);
@@ -1124,7 +1124,7 @@ function zeichneEssbalken(){
 function essWaehle(k){
   essgewaehlt = (essgewaehlt===k) ? null : k;
   const e = E.find(x=>x.k===essgewaehlt);
-  if(!e){ $('essdetail').innerHTML = '<div class="d-leer">Klick auf einen Balken für die Erklärung.</div>'; }
+  if(!e){ $('essdetail').innerHTML = '<div class="d-leer">Klicken Sie auf einen Balken für die Erklärung.</div>'; }
   else {
     $('essdetail').innerHTML =
       '<div class="d-top"><span class="d-name">'+e.n+'</span>' +
