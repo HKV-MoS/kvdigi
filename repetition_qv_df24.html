@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Programm ABU Detailhandel DF24</title>
+<style>
+/* Folie für kv digital (976 × 720). Kopfband in HKV-Grün; links der Plan als Zeitstrahl, die Woche im Programm goldgelb;
+   rechts dieselbe Woche gross mit Fortschritt bis zum QV und Vorschau.
+   Klick auf eine Zeile zeigt diese Woche für 10 Sekunden, danach springt die Karte zurück. Inhalte aus repetition_qv_df24.json.
+   Gleiche Seite wie repetition_qv_p24.html; Titel, Legende und Beschriftungen kommen hier aus der JSON-Datei (h1, bis, zusatz, legende). */
+:root{ --bg:#f4f3ee; --karte:#ffffff; --tinte:#1c2b22; --leise:#66736a; --linie:#dfe3dc;
+  --hkv:#1f4a38; --hkv-hell:#2c6650; --creme:#f6f1e3;
+  --gruen:#4a7a2e; --teal:#1d7a76; --gold:#c08a1c; --grau:#7f8fa0; --ferien:#bcc5be; --rot:#b23a30;
+  --fokus:#f2c14e; --fokus-hell:#fff6dc; --fokus-tinte:#3d2c00;
+  --schrift:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif; }
+*{box-sizing:border-box}
+html,body{margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--tinte);font-family:var(--schrift);font-size:15px;line-height:1.35}
+.rahmen{width:940px;height:690px;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--bg)}
+/* Kopf */
+.kopf{background:var(--hkv);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 20px;border-radius:0 0 14px 14px}
+.kopf p{margin:0}
+.ueber{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:#cfe1d6}
+h1{margin:2px 0 0;font-size:1.45rem;line-height:1.1;font-weight:700}
+.legende{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:540px}
+.legende span{display:inline-flex;align-items:center;gap:5px;font-size:.66rem;background:rgba(255,255,255,.1);border-radius:999px;padding:2px 8px 2px 5px}
+.legende i{width:.62rem;height:.62rem;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.haupt{display:grid;grid-template-columns:462px minmax(0,1fr);gap:18px;padding:14px 18px 16px;min-height:0}
+/* Zeitstrahl */
+.liste{position:relative;display:flex;flex-direction:column;gap:2px;min-height:0;padding-left:20px}
+.liste::before{content:"";position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:var(--linie)}
+.z{position:relative;display:grid;grid-template-columns:66px 92px minmax(0,1fr);gap:8px;align-items:center;padding:3px 10px;
+  background:var(--karte);border-radius:6px;font-size:.82rem;min-height:26px}
+.z::before{content:"";position:absolute;left:-19px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--c);border:2px solid var(--bg)}
+.z .k{font-weight:700;color:var(--leise);white-space:nowrap}
+.z .d{font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.z .d s{color:var(--rot)}
+.z .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.z.frei{background:transparent;color:var(--leise);font-style:italic}
+.z.qv{background:var(--hkv);color:#fff}
+.z.qv .k{color:#fff}
+.z.vorbei{background:transparent;color:var(--leise)}
+.z.vorbei::before{content:"✓";color:#fff;font-size:9px;font-weight:700;line-height:12px;text-align:center;background:var(--gruen)}
+.z.fokus{background:var(--fokus);color:var(--fokus-tinte);font-weight:700;box-shadow:0 3px 10px rgba(61,44,0,.18)}
+.z.fokus .k{color:var(--fokus-tinte)}
+.z.fokus::before{width:16px;height:16px;margin-top:-8px;left:-21px;background:var(--fokus);border:3px solid var(--fokus-tinte)}
+.z.fokus::after{content:"";position:absolute;right:-13px;top:50%;margin-top:-9px;border:9px solid transparent;border-left-color:var(--fokus)}
+/* Karte */
+.karte{background:var(--fokus-hell);border:3px solid var(--fokus);border-radius:16px;padding:18px 22px 16px;display:flex;flex-direction:column;gap:11px;
+  box-shadow:0 10px 26px rgba(61,44,0,.14);animation:herein .6s ease-out both;min-height:0;overflow:hidden;gap:9px}
+@keyframes herein{from{transform:scale(.94);opacity:.3}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){ .karte{animation:none} }
+.oben{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.art{display:flex;align-items:center;gap:10px}
+.ikon{width:44px;height:44px;border-radius:50%;background:var(--c);display:grid;place-items:center;flex:none}
+.ikon svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.art span{font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+.kwg{display:grid;place-items:center;min-width:100px;height:70px;padding:0 14px;border-radius:14px;white-space:nowrap;background:var(--hkv);color:#fff;text-align:center;line-height:1;flex:none}
+.kwg small{display:block;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:#cfe1d6;margin-bottom:2px}
+.kwg b{font-size:1.75rem}
+.karte h2{margin:2px 0 0;font-size:1.7rem;line-height:1.15;color:var(--fokus-tinte)}
+.karte .inhalt{margin:0;font-size:1.04rem}
+.tage{display:flex;flex-wrap:wrap;gap:10px}
+.tag{background:#fff;border-radius:10px;padding:7px 12px;border-left:4px solid var(--gruen)}
+.tag .kl{font-size:.66rem;letter-spacing:.08em;font-weight:700;color:var(--leise)}
+.tag .tg{font-size:1.08rem;font-weight:700}
+.tag.weg{border-color:var(--rot)} .tag.weg .tg{color:var(--rot);text-decoration:line-through}
+.tag .gr{font-size:.74rem;color:var(--rot);max-width:210px}
+.sprache{margin:0;background:#fff;border-radius:10px;padding:8px 12px;font-size:.96rem}
+.sprache b{display:block;font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--leise)}
+.unten{margin-top:auto;border-top:1px dashed #e2cf98;padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.fort{display:flex;justify-content:space-between;align-items:baseline;font-size:.82rem;color:var(--fokus-tinte)}
+.fort b{font-size:1.05rem}
+.balken{height:10px;border-radius:999px;background:#efe3bd;overflow:hidden}
+.balken i{display:block;height:100%;background:var(--hkv);border-radius:999px;width:0;transition:width .9s ease}
+.danach{font-size:.82rem;color:var(--leise);margin:0}
+.danach b{color:var(--tinte)}
+.stand{font-size:.64rem;color:var(--leise);margin:0;text-align:right}
+.stand.rueck{color:var(--fokus-tinte);font-weight:600}
+.karte.vorschau{border-style:dashed}
+.z{cursor:pointer}
+.z:hover{box-shadow:inset 0 0 0 2px var(--fokus)}
+.z:focus-visible{outline:2px solid var(--hkv);outline-offset:1px}
+.art-unterricht,.art-pruefung,.art-auftakt{--c:var(--grau)}
+.art-repetition{--c:var(--gruen)}
+.art-training{--c:var(--gold)}
+.art-selbststudium{--c:var(--teal)}
+.art-frei{--c:var(--ferien)}
+.art-qv{--c:var(--hkv)}
+.art-va{--c:#6b5aa6}
+.art-workshop{--c:var(--grau)}
+.fehler{padding:30px;text-align:center;color:var(--rot)}
+</style>
+</head>
+<body>
+<div class="rahmen" id="rahmen"><p class="fehler" id="laden">Plan wird geladen …</p></div>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search), KL=q.get('klasse'), KW=q.get('kw');
+  var WT=['So','Mo','Di','Mi','Do','Fr','Sa'];
+  function d(iso){ var p=iso.split('-'); return new Date(+p[0],+p[1]-1,+p[2]); }
+  function fmt(iso,kurz){ var x=d(iso); return (kurz?'':WT[x.getDay()]+' ')+x.getDate()+'.'+(x.getMonth()+1)+'.'; }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  var ARTEN={unterricht:'Unterricht',pruefung:'Prüfung',auftakt:'Auftakt',repetition:'Repetition',selbststudium:'Selbststudium',training:'Prüfungstraining',frei:'Ferien',qv:'Qualifikationsverfahren',va:'Vertiefungsarbeit',workshop:'Workshop'};
+  var IKON={
+    repetition:'<path d="M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-4a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h5z"/>',
+    training:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',
+    selbststudium:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+    unterricht:'<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/>',
+    pruefung:'<path d="M9 4h6v3H9z"/><path d="M7 5H5v16h14V5h-2"/><path d="M8.5 13l2.5 2.5 4.5-4.5"/>',
+    frei:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    qv:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+    va:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h5"/>',
+    workshop:'<circle cx="8" cy="9" r="3"/><circle cx="17" cy="10" r="2.4"/><path d="M2.5 20c.6-3.4 2.7-5 5.5-5s4.9 1.6 5.5 5"/><path d="M14.5 15.4c.8-.3 1.6-.4 2.5-.4 2.3 0 4 1.3 4.5 4"/>'};
+  var LEG=[['repetition','Repetition'],['training','Prüfungstraining'],['selbststudium','Selbststudium'],['unterricht','Unterricht'],['frei','Ferien']];
+  function heute(){ var t=new Date(); t.setHours(0,0,0,0); return t; }
+  function aktuell(w){ var h=heute(); for(var i=0;i<w.length;i++){ if(d(w[i].bis)>=h) return i; } return w.length-1; }
+
+  var DOC=null, TIMER=null, TICK=null;
+  function zeichne(doc,wahl){
+    DOC=doc;
+    var w=doc.wochen, kl=KL&&doc.klassen[KL]?[KL]:Object.keys(doc.klassen), ia=aktuell(w), fi=ia;
+    // Klassenansicht: Angaben unter daten.<klasse> (art, titel, inhalt, sprache) gehen der gemeinsamen Zeile vor
+    if(KL&&doc.klassen[KL]) w=w.map(function(x){ var y=x.daten&&x.daten[KL]; if(!y) return x; var z={}, k; for(k in x) z[k]=x[k];
+      ['art','titel','inhalt','sprache'].forEach(function(n){ if(y[n]!==undefined) z[n]=y[n]; }); return z; });
+    if(KW){ for(var j=0;j<w.length;j++) if(String(w[j].kw)===KW) fi=j; }
+    // Vorschau: angeklickte Woche zeigen; basis bleibt die Woche im Programm
+    var basis=fi; if(wahl!=null&&wahl>=0&&wahl<w.length) fi=wahl; var vorschau=(fi<basis||fi>basis);
+    // Unterrichtstermine (mindestens eine gewählte Klasse ohne Ausfall)
+    function termin(x){ return x.daten && kl.some(function(k){ return !x.daten[k].aus; }); }
+    var total=0, vorher=0; w.forEach(function(x,i){ if(termin(x)){ total++; if(i<fi) vorher++; } });
+    var mitDiesem=vorher+(termin(w[fi])?1:0), rest=total-mitDiesem;
+    var zeilen=[], i=0;
+    while(i<w.length){ var x=w[i], k=i;
+      if(!x.daten){ while(k+1<w.length && !w[k+1].daten && w[k+1].titel===x.titel) k++; }
+      zeilen.push({von:i,bis:k}); i=k+1; }
+    var liste=zeilen.map(function(z){
+      var x=w[z.von], fok=(fi>=z.von&&fi<=z.bis), vorbei=z.bis<basis&&x.daten&&!fok, kw=z.von===z.bis?'KW '+x.kw:'KW '+x.kw+'–'+w[z.bis].kw, dt;
+      if(x.daten) dt=kl.map(function(k){ var y=x.daten[k]; return y.aus?'<s>'+fmt(y.datum,kl.length>1)+'</s>':fmt(y.datum,kl.length>1); }).filter(function(v,n,a){ return a.indexOf(v)===n; }).join(' / ');
+      else dt=fmt(x.von,true)+' bis '+fmt(w[z.bis].bis,true);
+      var c=['z','art-'+x.art]; if(!x.daten) c.push(x.art); if(fok) c.push('fokus'); else if(vorbei) c.push('vorbei');
+      return '<div class="'+c.join(' ')+'" data-i="'+z.von+'" role="button" tabindex="0"><span class="k">'+kw+'</span><span class="d">'+dt+'</span><span class="t" title="'+esc(x.titel)+'">'+esc(x.titel)+'</span></div>';
+    }).join('');
+    var x=w[fi], tage='';
+    if(x.daten){ var gr=[]; kl.forEach(function(k){ var y=x.daten[k], g=null; gr.forEach(function(q){ if(q.datum===y.datum&&q.aus===y.aus) g=q; }); if(g) g.namen.push(doc.klassen[k]); else gr.push({datum:y.datum,aus:y.aus,namen:[doc.klassen[k]]}); });
+      tage=gr.map(function(y){ return '<div class="tag'+(y.aus?' weg':'')+'"><div class="kl">'+esc(y.namen.join(' · '))+'</div><div class="tg">'+fmt(y.datum)+'</div>'+(y.aus?'<div class="gr">'+esc(y.aus)+'</div>':'')+'</div>'; }).join(''); }
+    else tage='<div class="tag"><div class="kl">Woche</div><div class="tg">'+fmt(x.von)+' bis '+fmt(x.bis)+'</div></div>';
+    var nach=null; for(var n=fi+1;n<w.length;n++){ if(w[n].daten||w[n].art==='qv'){ nach=w[n]; break; } }
+    var prozent=total?Math.round(mitDiesem/total*100):0, BIS=doc.bis||'bis zum QV', ende=(x.art==='qv'&&fi===w.length-1);
+    var fort=ende?'<div class="fort"><span>Alle ABU-Termine sind vorbei.</span><b>Viel Erfolg!</b></div>'
+      :termin(x)?'<div class="fort"><span>Termin <b>'+mitDiesem+'</b> von '+total+' '+esc(BIS)+'</span><span>'+(rest>0?'noch '+rest+' danach':'letzter Termin')+'</span></div>'
+      :'<div class="fort"><span>Diese Woche kein ABU-Termin</span><span><b>'+vorher+'</b> von '+total+' vorbei, noch '+(total-vorher)+'</span></div>';
+    var karte='<section class="karte art-'+x.art+(vorschau?' vorschau':'')+'"><div class="oben"><div class="art"><div class="ikon"><svg viewBox="0 0 24 24" aria-hidden="true">'+(IKON[x.art]||'')+'</svg></div><span>'+esc(ARTEN[x.art]||'')+'</span></div>'+
+      '<div class="kwg"><div><small>Programm</small><b>KW '+x.kw+'</b></div></div></div>'+
+      '<h2>'+esc(x.titel)+'</h2><p class="inhalt">'+esc(x.inhalt)+'</p><div class="tage">'+tage+'</div>'+
+      (x.sprache?'<p class="sprache"><b>'+esc(doc.zusatz||'Sprache und Kommunikation')+'</b>'+esc(x.sprache)+'</p>':'')+
+      '<div class="unten">'+fort+'<div class="balken"><i id="bar"></i></div>'+
+      (nach?'<p class="danach">Danach: <b>KW '+nach.kw+' · '+esc(nach.titel)+'</b></p>':'')+(vorschau?'<p class="stand rueck">Vorschau · zurück zu KW '+w[basis].kw+' in <b id="zurueck">10</b> s</p>':'<p class="stand">Stand '+esc(doc.stand)+'</p>')+'</div></section>';
+    var leg=(doc.legende||LEG).map(function(a){ return '<span class="art-'+a[0]+'"><i></i>'+a[1]+'</span>'; }).join('');
+    document.getElementById('rahmen').innerHTML='<header class="kopf"><div><p class="ueber">'+esc(doc.titel)+(KL&&doc.klassen[KL]?' · '+esc(doc.klassen[KL]):'')+'</p><h1>'+esc(doc.h1||'Programm bis zum QV')+'</h1></div><div class="legende">'+leg+'</div></header>'+
+      '<div class="haupt"><div class="liste">'+liste+'</div>'+karte+'</div>';
+    einpassen();
+    var bar=document.getElementById('bar'); setTimeout(function(){ bar.style.width=(ende?100:prozent)+'%'; },120);
+  }
+  // Zeile im Plan anklicken: Woche als Vorschau zeigen, nach 10 Sekunden zurück zur Woche im Programm
+  function waehle(i){
+    clearTimeout(TIMER); clearInterval(TICK); TIMER=TICK=null; if(!DOC) return;
+    zeichne(DOC,i); if(!document.getElementById('zurueck')) return;
+    var rest=10;
+    TICK=setInterval(function(){ rest--; var e=document.getElementById('zurueck'); if(e&&rest>0) e.textContent=rest; },1000);
+    TIMER=setTimeout(function(){ clearInterval(TICK); TIMER=TICK=null; zeichne(DOC); },10000);
+  }
+  function zeile(e){ var t=e.target; while(t&&t.id!=='rahmen'){ if(t.getAttribute&&t.getAttribute('data-i')!==null) return t; t=t.parentNode; } return null; }
+  document.getElementById('rahmen').addEventListener('click',function(e){ var z=zeile(e); if(z) waehle(+z.getAttribute('data-i')); });
+  document.getElementById('rahmen').addEventListener('keydown',function(e){ if(e.key!=='Enter'&&e.key!==' ') return; var z=zeile(e); if(z){ e.preventDefault(); waehle(+z.getAttribute('data-i')); } });
+  function einpassen(){
+    var r=document.getElementById('rahmen'); r.style.zoom=1;
+    var f=Math.min(1.4, window.innerWidth/r.offsetWidth, window.innerHeight/r.offsetHeight);
+    if('zoom' in r.style) r.style.zoom=f; else { r.style.transform='scale('+f+')'; r.style.transformOrigin='top center'; }
+  }
+  fetch('repetition_qv_df24.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(zeichne).catch(function(){ document.getElementById('laden').textContent='Der Plan konnte nicht geladen werden. Bitte Seite neu laden.'; });
+  window.addEventListener('resize',einpassen);
+})();
+</script>
+</body>
+</html>

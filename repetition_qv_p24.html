@@ -7,7 +7,8 @@
 <title>Repetition QV ABU Pharma</title>
 <style>
 /* Folie für kv digital (976 × 720). Kopfband in HKV-Grün; links der Plan als Zeitstrahl, die Woche im Programm goldgelb;
-   rechts dieselbe Woche gross mit Fortschritt bis zum QV und Vorschau. Inhalte aus repetition_qv_p24.json. */
+   rechts dieselbe Woche gross mit Fortschritt bis zum QV und Vorschau.
+   Klick auf eine Zeile zeigt diese Woche für 10 Sekunden, danach springt die Karte zurück. Inhalte aus repetition_qv_p24.json. */
 :root{ --bg:#f4f3ee; --karte:#ffffff; --tinte:#1c2b22; --leise:#66736a; --linie:#dfe3dc;
   --hkv:#1f4a38; --hkv-hell:#2c6650; --creme:#f6f1e3;
   --gruen:#4a7a2e; --teal:#1d7a76; --gold:#c08a1c; --grau:#7f8fa0; --ferien:#bcc5be; --rot:#b23a30;
@@ -76,6 +77,11 @@ h1{margin:2px 0 0;font-size:1.45rem;line-height:1.1;font-weight:700}
 .danach{font-size:.82rem;color:var(--leise);margin:0}
 .danach b{color:var(--tinte)}
 .stand{font-size:.64rem;color:var(--leise);margin:0;text-align:right}
+.stand.rueck{color:var(--fokus-tinte);font-weight:600}
+.karte.vorschau{border-style:dashed}
+.z{cursor:pointer}
+.z:hover{box-shadow:inset 0 0 0 2px var(--fokus)}
+.z:focus-visible{outline:2px solid var(--hkv);outline-offset:1px}
 .art-unterricht,.art-pruefung,.art-auftakt{--c:var(--grau)}
 .art-repetition{--c:var(--gruen)}
 .art-training{--c:var(--gold)}
@@ -107,12 +113,16 @@ h1{margin:2px 0 0;font-size:1.45rem;line-height:1.1;font-weight:700}
   function heute(){ var t=new Date(); t.setHours(0,0,0,0); return t; }
   function aktuell(w){ var h=heute(); for(var i=0;i<w.length;i++){ if(d(w[i].bis)>=h) return i; } return w.length-1; }
 
-  function zeichne(doc){
+  var DOC=null, TIMER=null, TICK=null;
+  function zeichne(doc,wahl){
+    DOC=doc;
     var w=doc.wochen, kl=KL&&doc.klassen[KL]?[KL]:Object.keys(doc.klassen), ia=aktuell(w), fi=ia;
     // Klassenansicht: Angaben unter daten.<klasse> (art, titel, inhalt, sprache) gehen der gemeinsamen Zeile vor
     if(KL&&doc.klassen[KL]) w=w.map(function(x){ var y=x.daten&&x.daten[KL]; if(!y) return x; var z={}, k; for(k in x) z[k]=x[k];
       ['art','titel','inhalt','sprache'].forEach(function(n){ if(y[n]!==undefined) z[n]=y[n]; }); return z; });
     if(KW){ for(var j=0;j<w.length;j++) if(String(w[j].kw)===KW) fi=j; }
+    // Vorschau: angeklickte Woche zeigen; basis bleibt die Woche im Programm
+    var basis=fi; if(wahl!=null&&wahl>=0&&wahl<w.length) fi=wahl; var vorschau=(fi<basis||fi>basis);
     // Unterrichtstermine (mindestens eine gewählte Klasse ohne Ausfall)
     function termin(x){ return x.daten && kl.some(function(k){ return !x.daten[k].aus; }); }
     var total=0, vorher=0; w.forEach(function(x,i){ if(termin(x)){ total++; if(i<fi) vorher++; } });
@@ -122,11 +132,11 @@ h1{margin:2px 0 0;font-size:1.45rem;line-height:1.1;font-weight:700}
       if(!x.daten){ while(k+1<w.length && !w[k+1].daten && w[k+1].titel===x.titel) k++; }
       zeilen.push({von:i,bis:k}); i=k+1; }
     var liste=zeilen.map(function(z){
-      var x=w[z.von], fok=(fi>=z.von&&fi<=z.bis), vorbei=z.bis<fi&&x.daten, kw=z.von===z.bis?'KW '+x.kw:'KW '+x.kw+'–'+w[z.bis].kw, dt;
+      var x=w[z.von], fok=(fi>=z.von&&fi<=z.bis), vorbei=z.bis<basis&&x.daten&&!fok, kw=z.von===z.bis?'KW '+x.kw:'KW '+x.kw+'–'+w[z.bis].kw, dt;
       if(x.daten) dt=kl.map(function(k){ var y=x.daten[k]; return y.aus?'<s>'+fmt(y.datum,kl.length>1)+'</s>':fmt(y.datum,kl.length>1); }).join(' / ');
       else dt=fmt(x.von,true)+' bis '+fmt(w[z.bis].bis,true);
       var c=['z','art-'+x.art]; if(!x.daten) c.push(x.art); if(fok) c.push('fokus'); else if(vorbei) c.push('vorbei');
-      return '<div class="'+c.join(' ')+'"><span class="k">'+kw+'</span><span class="d">'+dt+'</span><span class="t" title="'+esc(x.titel)+'">'+esc(x.titel)+'</span></div>';
+      return '<div class="'+c.join(' ')+'" data-i="'+z.von+'" role="button" tabindex="0"><span class="k">'+kw+'</span><span class="d">'+dt+'</span><span class="t" title="'+esc(x.titel)+'">'+esc(x.titel)+'</span></div>';
     }).join('');
     var x=w[fi], tage='';
     if(x.daten) tage=kl.map(function(k){ var y=x.daten[k]; return '<div class="tag'+(y.aus?' weg':'')+'"><div class="kl">'+esc(doc.klassen[k])+'</div><div class="tg">'+fmt(y.datum)+'</div>'+(y.aus?'<div class="gr">'+esc(y.aus)+'</div>':'')+'</div>'; }).join('');
@@ -136,18 +146,29 @@ h1{margin:2px 0 0;font-size:1.45rem;line-height:1.1;font-weight:700}
     var fort=x.art==='qv'?'<div class="fort"><span>Alle ABU-Termine sind vorbei.</span><b>Viel Erfolg!</b></div>'
       :termin(x)?'<div class="fort"><span>Termin <b>'+mitDiesem+'</b> von '+total+' bis zum QV</span><span>'+(rest>0?'noch '+rest+' danach':'letzter Termin')+'</span></div>'
       :'<div class="fort"><span>Diese Woche kein ABU-Termin</span><span><b>'+vorher+'</b> von '+total+' vorbei, noch '+(total-vorher)+'</span></div>';
-    var karte='<section class="karte art-'+x.art+'"><div class="oben"><div class="art"><div class="ikon"><svg viewBox="0 0 24 24" aria-hidden="true">'+(IKON[x.art]||'')+'</svg></div><span>'+esc(ARTEN[x.art]||'')+'</span></div>'+
+    var karte='<section class="karte art-'+x.art+(vorschau?' vorschau':'')+'"><div class="oben"><div class="art"><div class="ikon"><svg viewBox="0 0 24 24" aria-hidden="true">'+(IKON[x.art]||'')+'</svg></div><span>'+esc(ARTEN[x.art]||'')+'</span></div>'+
       '<div class="kwg"><div><small>Programm</small><b>KW '+x.kw+'</b></div></div></div>'+
       '<h2>'+esc(x.titel)+'</h2><p class="inhalt">'+esc(x.inhalt)+'</p><div class="tage">'+tage+'</div>'+
       (x.sprache?'<p class="sprache"><b>Sprache und Kommunikation</b>'+esc(x.sprache)+'</p>':'')+
       '<div class="unten">'+fort+'<div class="balken"><i id="bar"></i></div>'+
-      (nach?'<p class="danach">Danach: <b>KW '+nach.kw+' · '+esc(nach.titel)+'</b></p>':'')+'<p class="stand">Stand '+esc(doc.stand)+'</p></div></section>';
+      (nach?'<p class="danach">Danach: <b>KW '+nach.kw+' · '+esc(nach.titel)+'</b></p>':'')+(vorschau?'<p class="stand rueck">Vorschau · zurück zu KW '+w[basis].kw+' in <b id="zurueck">10</b> s</p>':'<p class="stand">Stand '+esc(doc.stand)+'</p>')+'</div></section>';
     var leg=LEG.map(function(a){ return '<span class="art-'+a[0]+'"><i></i>'+a[1]+'</span>'; }).join('');
     document.getElementById('rahmen').innerHTML='<header class="kopf"><div><p class="ueber">'+esc(doc.titel)+(KL&&doc.klassen[KL]?' · '+esc(doc.klassen[KL]):'')+'</p><h1>Programm bis zum QV</h1></div><div class="legende">'+leg+'</div></header>'+
       '<div class="haupt"><div class="liste">'+liste+'</div>'+karte+'</div>';
     einpassen();
     var bar=document.getElementById('bar'); setTimeout(function(){ bar.style.width=(x.art==='qv'?100:prozent)+'%'; },120);
   }
+  // Zeile im Plan anklicken: Woche als Vorschau zeigen, nach 10 Sekunden zurück zur Woche im Programm
+  function waehle(i){
+    clearTimeout(TIMER); clearInterval(TICK); TIMER=TICK=null; if(!DOC) return;
+    zeichne(DOC,i); if(!document.getElementById('zurueck')) return;
+    var rest=10;
+    TICK=setInterval(function(){ rest--; var e=document.getElementById('zurueck'); if(e&&rest>0) e.textContent=rest; },1000);
+    TIMER=setTimeout(function(){ clearInterval(TICK); TIMER=TICK=null; zeichne(DOC); },10000);
+  }
+  function zeile(e){ var t=e.target; while(t&&t.id!=='rahmen'){ if(t.getAttribute&&t.getAttribute('data-i')!==null) return t; t=t.parentNode; } return null; }
+  document.getElementById('rahmen').addEventListener('click',function(e){ var z=zeile(e); if(z) waehle(+z.getAttribute('data-i')); });
+  document.getElementById('rahmen').addEventListener('keydown',function(e){ if(e.key!=='Enter'&&e.key!==' ') return; var z=zeile(e); if(z){ e.preventDefault(); waehle(+z.getAttribute('data-i')); } });
   function einpassen(){
     var r=document.getElementById('rahmen'); r.style.zoom=1;
     var f=Math.min(1.4, window.innerWidth/r.offsetWidth, window.innerHeight/r.offsetHeight);
