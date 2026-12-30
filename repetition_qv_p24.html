@@ -109,6 +109,9 @@ h1{margin:2px 0 0;font-size:1.45rem;line-height:1.1;font-weight:700}
 
   function zeichne(doc){
     var w=doc.wochen, kl=KL&&doc.klassen[KL]?[KL]:Object.keys(doc.klassen), ia=aktuell(w), fi=ia;
+    // Klassenansicht: Angaben unter daten.<klasse> (art, titel, inhalt, sprache) gehen der gemeinsamen Zeile vor
+    if(KL&&doc.klassen[KL]) w=w.map(function(x){ var y=x.daten&&x.daten[KL]; if(!y) return x; var z={}, k; for(k in x) z[k]=x[k];
+      ['art','titel','inhalt','sprache'].forEach(function(n){ if(y[n]!==undefined) z[n]=y[n]; }); return z; });
     if(KW){ for(var j=0;j<w.length;j++) if(String(w[j].kw)===KW) fi=j; }
     // Unterrichtstermine (mindestens eine gewählte Klasse ohne Ausfall)
     function termin(x){ return x.daten && kl.some(function(k){ return !x.daten[k].aus; }); }
