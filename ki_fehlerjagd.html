@@ -65,7 +65,24 @@ html.eingebettet .karte.aussen{border:0;padding:4px 0}
 .leiste{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
 .ergebnis{font-weight:700}
 .tipp{font-size:13px;color:var(--grau)}
+.fachwahl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--grau)}
+.fachwahl button{font:inherit;font-size:13px;font-weight:700;border:1.5px solid var(--linie);background:var(--karte);color:var(--tinte);border-radius:20px;padding:4px 12px;cursor:pointer}
+.fachwahl button[aria-pressed="true"]{background:var(--hkv);border-color:var(--hkv);color:var(--karte)}
 </style>
+<script>
+/* Fachwahl: einmal waehlen, gilt fuer alle eingebetteten Tools (gleiche Herkunft) */
+window.FACH=(function(){
+  var K='hkv_ki_fach', L=[['abu','ABU'],['en','Englisch'],['wi','Wirtschaft']], cbs=[];
+  function get(){var v=null;try{v=localStorage.getItem(K);}catch(e){}return L.some(function(x){return x[0]===v;})?v:'abu';}
+  var cur=get();
+  function fire(){cbs.forEach(function(f){f(cur);});document.querySelectorAll('.fachwahl button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.f===cur);});}
+  function set(v){cur=v;try{localStorage.setItem(K,v);}catch(e){}fire();}
+  window.addEventListener('storage',function(e){if(e.key===K){cur=get();fire();}});
+  function bar(el){el.innerHTML='<span>Dein Fach:</span>'+L.map(function(x){return '<button type="button" data-f="'+x[0]+'" aria-pressed="'+(x[0]===cur)+'">'+x[1]+'</button>';}).join('');el.querySelectorAll('button').forEach(function(b){b.onclick=function(){set(b.dataset.f);};});}
+  return {get:function(){return cur;},set:set,on:function(f){cbs.push(f);},bar:bar};
+})();
+</script>
+
 </head>
 <body>
 <script>try{if(window.self!==window.top)document.documentElement.classList.add('eingebettet');}catch(e){document.documentElement.classList.add('eingebettet');}</script>
@@ -85,7 +102,7 @@ html.eingebettet .karte.aussen{border:0;padding:4px 0}
     <button class="btn leise" id="neu" type="button" hidden>Nochmals</button>
     <span class="ergebnis" id="ergebnis" aria-live="polite"></span>
   </div>
-  <p class="tipp">Beleg jeden Fehler mit dem Gesetz: Obligationenrecht, Art. 253 ff. OR auf fedlex.admin.ch.</p>
+  <p class="tipp">Beleg jeden Fehler mit dem passenden Artikel. Such ihn selbst im Obligationenrecht auf fedlex.admin.ch: Art. 257e OR (Sicherheiten) und Art. 259 bis 259i OR (Mängel während der Mietdauer).</p>
 </div>
 <div class="fuss"><span>Stand der Artikel vor dem Einsatz auf fedlex.admin.ch kontrollieren. · HKV Aarau · MoS</span></div>
 <script>
@@ -97,11 +114,11 @@ const S = [
  {t:"Die Vermieterin muss Mängel, die Sie nicht selbst zu verantworten haben, innert angemessener Frist beseitigen.", f:false,
   e:"Stimmt. Die Vermieterin muss die Sache in gebrauchstauglichem Zustand erhalten und Mängel beseitigen (Art. 256 und Art. 259a/259b OR)."},
  {t:"Bis der Mangel behoben ist, dürfen Sie die Miete einfach zurückbehalten.", f:true,
-  e:"<b>Falsch.</b> Zurückbehalten ist nicht erlaubt. Der richtige Weg ist die Hinterlegung: schriftlich eine angemessene Frist setzen, die Hinterlegung androhen und den Mietzins bei der vom Kanton bezeichneten Stelle einzahlen (Art. 259g OR). Wer einfach nicht zahlt, riskiert die Kündigung wegen Zahlungsrückstand (Art. 257d OR)."},
+  e:"<b>Falsch.</b> Zurückbehalten ist nicht erlaubt. Möglich ist nur die Hinterlegung unter den gesetzlichen Voraussetzungen: der Vermieterin schriftlich eine angemessene Frist zur Behebung setzen, die Hinterlegung ankündigen und den Mietzins bei der vom Kanton bezeichneten Stelle einzahlen (Art. 259g OR). Wer einfach nicht zahlt, riskiert die Kündigung wegen Zahlungsrückstand (Art. 257d OR)."},
  {t:"Bei einem Mangel, der die Tauglichkeit der Wohnung beeinträchtigt, können Sie eine Herabsetzung des Mietzinses verlangen, und zwar rückwirkend ab Mietbeginn.", f:true,
   e:"<b>Falsch.</b> Die Herabsetzung gilt ab dem Zeitpunkt, in dem die Vermieterin vom Mangel Kenntnis erhalten hat, bis zur Behebung, nicht ab Mietbeginn (Art. 259d OR)."},
- {t:"Kleine Ausbesserungen, die für den gewöhnlichen Unterhalt nötig sind, zum Beispiel ein neuer Duschschlauch, gehen nach Ortsgebrauch zu Ihren Lasten.", f:false,
-  e:"Stimmt. Kleine Mängel, die durch Reinigen oder kleine Ausbesserungen behoben werden können, muss die Mieterin selbst beseitigen (Art. 259 OR)."},
+ {t:"Kleine Ausbesserungen, die nach Ortsgebrauch zum gewöhnlichen Unterhalt gehören, gehen zu Ihren Lasten. Ob ein bestimmter Austausch darunterfällt, hängt vom Einzelfall ab.", f:false,
+  e:"Stimmt. Kleine Mängel, die nach Ortsgebrauch durch Reinigen oder kleine Ausbesserungen behoben werden können, beseitigt die Mieterin selbst (Art. 259 OR). Was genau darunterfällt, hängt vom Aufwand und von den Umständen ab."},
  {t:"Übrigens: Bei Wohnräumen darf die Vermieterin eine Sicherheit (Kaution) von bis zu sechs Monatszinsen verlangen.", f:true,
   e:"<b>Falsch.</b> Bei Wohnräumen darf die Sicherheit höchstens drei Monatszinse betragen (Art. 257e Abs. 2 OR)."},
  {t:"Die Kaution in Geld muss bei einer Bank auf einem Sparkonto oder Depot auf Ihren Namen hinterlegt werden.", f:false,

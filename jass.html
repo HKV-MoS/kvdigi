@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jass – Schieber, Sidi Barrani, Coiffeur – HKV Aarau</title>
+<style>
+  :root{
+    --tief:#213B42; --petrol:#3C6E73; --gold:#D8AE66; --papier:#f6f3ec; --ink:#152332; --muted:#5d6b78; --line:#d9d3c4;
+    --filz:#2c6a4d; --filz2:#1f4f39; --holz:#6b4526; --rot:#b3261e; --gruen:#2e7d4f;
+    --kb:clamp(50px, 12.5vw, 86px); --hb:clamp(64px, 17vw, 96px);
+  }
+  *{ box-sizing:border-box; }
+  [hidden]{ display:none !important; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{ margin:0; font-family:'Aptos','Segoe UI',system-ui,-apple-system,sans-serif; background:var(--papier); color:var(--ink); font-size:15px; line-height:1.5; }
+  header{ background:linear-gradient(135deg,#213B42 0%,#3C6E73 100%); color:#fff; padding:14px 18px 14px; text-align:center; box-shadow:0 2px 8px rgba(0,0,0,.12); }
+  .hkvlogo{ display:inline-block; line-height:0; margin:0 0 6px; opacity:.96; transition:opacity .15s, transform .15s; }
+  .hkvlogo img{ height:34px; width:auto; display:block; }
+  .hkvlogo:hover{ opacity:1; transform:scale(1.03); }
+  .augenbraue{ font-size:11px; font-weight:800; letter-spacing:2.2px; color:var(--gold); text-transform:uppercase; }
+  .augenbraue .cr{ font-weight:600; letter-spacing:.2px; opacity:.75; text-transform:none; }
+  .augenbraue a{ color:inherit; }
+  header h1{ margin:2px 0 2px; font-family:Georgia,'Times New Roman',serif; font-size:clamp(24px,4vw,32px); font-weight:700; }
+  header .sub{ font-size:13.5px; opacity:.92; }
+
+  .wrap{ max-width:920px; margin:0 auto; padding:12px 12px 30px; }
+  .leiste{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .spielwahl{ display:flex; gap:4px; background:#fff; border:1px solid var(--line); border-radius:999px; padding:3px; }
+  .spielwahl button{ font:inherit; font-size:13.5px; font-weight:700; border:none; background:none; padding:7px 14px; border-radius:999px; cursor:pointer; color:var(--muted); }
+  .spielwahl button.an{ background:var(--tief); color:#fff; }
+  .knoepfe{ display:flex; gap:6px; flex-wrap:wrap; }
+  .btn{ font:inherit; font-size:13px; font-weight:700; border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:999px; padding:7px 13px; cursor:pointer; }
+  .btn:hover{ border-color:var(--petrol); }
+  .btn:disabled{ opacity:.45; cursor:default; }
+  .btn.prim{ background:var(--tief); color:#fff; border-color:var(--tief); }
+
+  /* Punktetafel */
+  .tafel{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
+  .team{ background:#fff; border:1px solid var(--line); border-radius:12px; padding:8px 12px; }
+  .team .tn{ font-size:12px; font-weight:800; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); }
+  .team .tp{ font-family:Georgia,serif; font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.1; }
+  .team.wir .tp{ color:var(--tief); }
+  .team.ihr .tp{ color:#7a3b1a; }
+  .balk{ height:6px; background:#ece6d8; border-radius:999px; overflow:hidden; margin-top:4px; }
+  .balk i{ display:block; height:100%; background:var(--petrol); border-radius:999px; transition:width .4s; }
+  .team.ihr .balk i{ background:#b9692f; }
+  .zeile2{ display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; font-size:13px; color:var(--muted); margin-bottom:8px; min-height:30px; }
+  .vertrag{ display:inline-flex; align-items:center; gap:7px; background:#fff; border:1px solid var(--line); border-radius:999px; padding:4px 12px 4px 8px; color:var(--ink); }
+  .vertrag b{ font-size:14px; }
+  .vertrag .fakt{ background:var(--gold); color:#3a2a00; font-weight:800; font-size:12px; border-radius:6px; padding:0 6px; }
+  .vertrag .wer{ font-size:12px; color:var(--muted); }
+  .mico{ display:inline-block; width:1.2em; text-align:center; font-weight:800; color:var(--tief); }
+  svg.sym{ display:inline-block; vertical-align:middle; }
+
+  /* Tisch */
+  .tisch{ position:relative; height:clamp(270px, 48vh, 430px); background:radial-gradient(ellipse at 50% 45%, var(--filz) 0%, var(--filz2) 78%);
+          border:7px solid var(--holz); border-radius:26px; box-shadow:inset 0 0 30px rgba(0,0,0,.35), 0 6px 18px rgba(0,0,0,.18); overflow:hidden; user-select:none; }
+  .sitz{ position:absolute; display:flex; align-items:center; gap:6px; color:#f2efe4; font-size:12.5px; font-weight:700; }
+  .sitz .nm{ background:rgba(0,0,0,.28); padding:2px 9px; border-radius:999px; white-space:nowrap; }
+  .sitz.zug .nm{ background:var(--gold); color:#2a1f00; }
+  #sitz2{ top:8px; left:50%; transform:translateX(-50%); flex-direction:column; }
+  #sitz1{ right:8px; top:50%; transform:translateY(-50%); flex-direction:column; }
+  #sitz3{ left:8px; top:50%; transform:translateY(-50%); flex-direction:column; }
+  #sitz0{ bottom:6px; left:50%; transform:translateX(-50%); }
+  .facher{ display:flex; }
+  .facher .karte{ width:calc(var(--kb)*.42); margin-left:calc(var(--kb)*-.3); }
+  .facher .karte:first-child{ margin-left:0; }
+  #sitz1 .facher, #sitz3 .facher{ flex-direction:column; }
+  #sitz1 .facher .karte, #sitz3 .facher .karte{ margin-left:0; margin-top:calc(var(--kb)*-.5); }
+  #sitz1 .facher .karte:first-child, #sitz3 .facher .karte:first-child{ margin-top:0; }
+  .mitte{ position:absolute; left:50%; top:50%; width:0; height:0; }
+  .slot{ position:absolute; width:var(--kb); transform:translate(-50%,-50%); }
+  #slot0{ left:0; top:calc(var(--kb)*.78); }
+  #slot2{ left:0; top:calc(var(--kb)*-.78); }
+  #slot1{ left:calc(var(--kb)*1.05); top:0; }
+  #slot3{ left:calc(var(--kb)*-1.05); top:0; }
+  .slot .karte{ animation:rein .22s ease-out; }
+  .slot .karte.sieger{ box-shadow:0 0 0 3px var(--gold), 0 6px 14px rgba(0,0,0,.35); }
+  .slot .karte.weg{ transition:transform .25s ease-in, opacity .25s; opacity:0; }
+  @keyframes rein{ from{ transform:scale(.7); opacity:.2; } to{ transform:none; opacity:1; } }
+  .blase{ position:absolute; z-index:5; background:#fffdf6; color:var(--ink); font-size:12.5px; font-weight:700; padding:5px 10px; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,.3);
+          opacity:0; transform:scale(.85); transition:opacity .18s, transform .18s; pointer-events:none; max-width:210px; text-align:center; }
+  .blase.zeig{ opacity:1; transform:none; }
+  #blase2{ top:calc(var(--kb)*.75 + 26px); left:50%; margin-left:-60px; }
+  #blase1{ right:calc(var(--kb)*.5 + 22px); top:24%; }
+  #blase3{ left:calc(var(--kb)*.5 + 22px); top:24%; }
+  #blase0{ bottom:34px; left:50%; margin-left:-60px; }
+
+  .karte{ width:var(--kb); border-radius:7%/4.6%; box-shadow:0 2px 5px rgba(0,0,0,.28); background:#fffdf6; line-height:0; }
+  .karte svg.kbild{ width:100%; height:auto; display:block; }
+  .karte.ruecken{ box-shadow:0 1px 3px rgba(0,0,0,.35); }
+
+  /* eigene Hand */
+  .hand{ display:flex; justify-content:center; padding:14px 6px 4px; min-height:calc(var(--hb)*1.53 + 20px); }
+  .hand .karte{ width:var(--hb); position:relative; transition:transform .12s; cursor:default; flex:0 0 auto; }
+  .hand .karte:first-child{ margin-left:0 !important; }
+  .hand .karte.spielbar{ cursor:pointer; }
+  .hand .karte.spielbar:hover, .hand .karte.spielbar:focus-visible{ transform:translateY(-12px); }
+  .hand .karte.gesperrt{ filter:brightness(.72) saturate(.6); }
+  .hand .karte.wackel{ animation:wackel .35s; }
+  @keyframes wackel{ 0%,100%{ transform:none; } 25%{ transform:translateX(-5px); } 75%{ transform:translateX(5px); } }
+  .infozeile{ text-align:center; font-size:14px; min-height:42px; padding:4px 8px; color:var(--ink); }
+  .infozeile b{ color:var(--tief); }
+  .handpkt{ text-align:center; font-size:12px; color:var(--muted); min-height:18px; }
+
+  /* Wahl / Reizen */
+  .wahl{ background:#fff; border:2px solid var(--gold); border-radius:14px; padding:12px; margin:6px 0 10px; box-shadow:0 6px 18px rgba(0,0,0,.08); }
+  .wtitel{ font-weight:700; margin-bottom:8px; text-align:center; }
+  .wknoepfe{ display:grid; grid-template-columns:repeat(auto-fill,minmax(128px,1fr)); gap:7px; }
+  .wk{ font:inherit; display:flex; align-items:center; gap:8px; justify-content:flex-start; text-align:left; border:1.5px solid var(--line); background:var(--papier); border-radius:10px; padding:8px 10px; cursor:pointer; font-weight:700; font-size:14px; color:var(--ink); }
+  .wk:hover{ border-color:var(--petrol); background:#fff; }
+  .wk:disabled{ opacity:.4; cursor:default; }
+  .wk small{ display:block; font-weight:600; font-size:11px; color:var(--muted); }
+  .wk em{ margin-left:auto; font-style:normal; background:var(--gold); color:#3a2a00; font-size:12px; border-radius:6px; padding:0 6px; }
+  .wk.schieb{ background:#eef4f4; }
+  .wk.kontra{ background:#fbecea; border-color:#e5b4ae; }
+  .reizzeile{ text-align:center; margin-bottom:8px; }
+  .reizzeile select{ font:inherit; font-weight:700; padding:4px 8px; border-radius:8px; border:1.5px solid var(--line); margin-left:6px; }
+
+  /* Coiffeur */
+  .coif{ margin-top:12px; overflow-x:auto; }
+  .coif table{ width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; font-size:14px; }
+  .coif th, .coif td{ padding:6px 10px; border-bottom:1px solid #eee7d8; text-align:right; white-space:nowrap; }
+  .coif th:first-child, .coif td:first-child{ text-align:left; }
+  .coif th{ background:var(--tief); color:#fff; font-size:12px; letter-spacing:.4px; }
+  .coif td.leer{ color:#b9b2a0; }
+  .coif tr.aktiv td{ background:#fff7e3; }
+  .coif td.jetzt{ outline:2px solid var(--gold); outline-offset:-2px; }
+  .coif tfoot td{ font-weight:800; font-family:Georgia,serif; font-size:16px; background:#f6f3ec; }
+
+  /* Dialog */
+  .dlg{ position:fixed; inset:0; z-index:9000; background:rgba(15,25,30,.45); display:flex; align-items:center; justify-content:center; padding:16px; }
+  .dlg .box{ background:#fff; border-radius:16px; padding:18px 20px; max-width:460px; width:100%; box-shadow:0 18px 40px rgba(0,0,0,.3); max-height:90vh; overflow:auto; }
+  .dlg h3{ margin:0 0 8px; font-family:Georgia,serif; font-size:22px; color:var(--tief); }
+  .dlg p{ margin:6px 0; }
+  .abr{ width:100%; border-collapse:collapse; margin:8px 0; font-variant-numeric:tabular-nums; }
+  .abr th, .abr td{ padding:5px 8px; border-bottom:1px solid #eee7d8; text-align:right; }
+  .abr th:first-child, .abr td:first-child{ text-align:left; }
+  .abr tr.f td{ font-weight:800; border-top:2px solid var(--tief); }
+  .dknopf{ text-align:center; margin-top:12px; }
+  .letzter{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+  .letzter div{ text-align:center; font-size:12px; font-weight:700; }
+  .letzter .karte{ --kb:64px; margin-top:4px; }
+  .letzter .karte.sieger{ box-shadow:0 0 0 3px var(--gold); }
+  .schneider{ font-weight:700; color:var(--rot); }
+
+  /* Einstellungen, Regeln */
+  .panel{ background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin:10px 0; }
+  .panel h2{ margin:0 0 8px; font-family:Georgia,serif; font-size:20px; color:var(--tief); }
+  .panel h3{ margin:14px 0 4px; font-size:15px; color:var(--petrol); }
+  .einst{ display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px 16px; }
+  .einst label{ display:flex; flex-direction:column; gap:3px; font-size:12px; font-weight:800; letter-spacing:.4px; text-transform:uppercase; color:var(--muted); }
+  .einst select{ font:inherit; font-size:14px; text-transform:none; letter-spacing:0; font-weight:600; color:var(--ink); padding:6px 8px; border-radius:8px; border:1.5px solid var(--line); }
+  .einst .cb{ flex-direction:row; align-items:center; gap:8px; text-transform:none; font-size:14px; letter-spacing:0; color:var(--ink); font-weight:600; }
+  .hinweis{ font-size:12.5px; color:var(--petrol); min-height:18px; margin-top:6px; }
+  .regeln p, .regeln li{ font-size:14px; }
+  .regeln table{ border-collapse:collapse; font-size:13.5px; margin:6px 0; }
+  .regeln th, .regeln td{ border:1px solid #e6dfcf; padding:4px 8px; text-align:center; }
+  .regeln th{ background:#f6f3ec; }
+  footer.fuss{ max-width:920px; margin:24px auto 0; padding:12px 16px 30px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); }
+  footer.fuss a{ color:var(--petrol); }
+
+  .zoomleiste{ position:fixed; right:12px; top:12px; z-index:99999; display:flex; gap:2px; background:rgba(255,255,255,.78); border:1px solid rgba(21,35,50,.14); border-radius:999px; padding:3px; box-shadow:0 3px 12px rgba(21,35,50,.18); opacity:.55; transition:opacity .18s; backdrop-filter:blur(4px); }
+  .zoomleiste:hover,.zoomleiste:focus-within{ opacity:1; }
+  .zoomleiste button{ width:27px; height:27px; border-radius:999px; padding:0; border:none; background:transparent; color:#152332; font-size:14px; line-height:1; cursor:pointer; }
+  .zoomleiste button:hover{ background:rgba(21,35,50,.09); }
+
+  @media (max-width:560px){
+    .wrap{ padding:8px 8px 24px; }
+    .spielwahl button{ padding:6px 10px; font-size:12.5px; }
+    .team .tp{ font-size:21px; }
+    .tisch{ border-width:5px; border-radius:18px; height:clamp(250px, 40vh, 330px); }
+    .wknoepfe{ grid-template-columns:repeat(2,1fr); }
+    header .sub{ display:none; }
+  }
+  @media (prefers-reduced-motion:reduce){ *{ animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+</style>
+<style>
+/* Kompaktmodus im iframe (KV Digital) */
+html.eingebettet body{ zoom:.85; }
+</style>
+</head>
+<body>
+<script>if(window.self!==window.top){document.documentElement.classList.add('eingebettet');}</script>
+<header>
+  <a class="hkvlogo" href="https://www.hkvaarau.ch/berufsfachschule" target="_blank" rel="noopener" title="Handelsschule KV Aarau"><img src="hkv_logo_weiss.png?v=1" alt="HKV Aarau" onerror="this.parentNode.style.display='none'"></a>
+  <div class="augenbraue">Spielen und rechnen <span class="cr">· © 2026 <a href="mailto:samuel.mollet@hkv.ch" title="E-Mail an Samuel Mollet">S. Mollet</a></span></div>
+  <h1>Jass</h1>
+  <div class="sub">Schieber · Sidi Barrani · Coiffeur – mit Vreni als Partnerin gegen Ruedi und Fränzi</div>
+</header>
+
+<div class="wrap">
+  <div class="leiste">
+    <div class="spielwahl" id="spielWahl" role="tablist" aria-label="Spielart">
+      <button data-s="schieber">Schieber</button><button data-s="sidi">Sidi Barrani</button><button data-s="coiffeur">Coiffeur</button>
+    </div>
+    <div class="knoepfe">
+      <button class="btn" id="btnLetzter" disabled>Letzter Stich</button>
+      <button class="btn" id="btnRegeln">Regeln</button>
+      <button class="btn" id="btnEinst">⚙︎ Einstellungen</button>
+      <button class="btn prim" id="btnNeu">Neues Spiel</button>
+    </div>
+  </div>
+
+  <div class="panel" id="einstPanel" hidden>
+    <h2>Einstellungen</h2>
+    <form class="einst" id="einst" onsubmit="return false">
+      <label>Karten <select name="deck"><option value="ch">Deutschschweizer (Schellen, Schilten, Rosen, Eicheln)</option><option value="fr">Französisch (Herz, Karo, Pik, Kreuz)</option></select></label>
+      <label>Tempo <select name="tempo"><option value="langsam">langsam</option><option value="normal">normal</option><option value="schnell">schnell</option></select></label>
+      <label>Schieber: Ziel <select name="ziel"><option value="1000">1000</option><option value="1500">1500</option><option value="2500">2500</option><option value="3000">3000</option></select></label>
+      <label>Schieber: Faktoren <select name="mult"><option value="1">alles einfach</option><option value="112233">Eicheln/Rosen ×1 · Schilten/Schellen ×2 · Obenabe/Undenufe ×3</option><option value="112234">… und Undenufe ×4</option></select></label>
+      <label class="cb"><input type="checkbox" name="weis"> Weis und Stöck (Schieber, Sidi)</label>
+      <label class="cb"><input type="checkbox" name="coifWeis"> Weis und Stöck auch im Coiffeur</label>
+    </form>
+    <div class="hinweis" id="einstHinweis"></div>
+  </div>
+
+  <div class="tafel">
+    <div class="team wir"><div class="tn">Sie &amp; Vreni</div><div class="tp" id="pkt0">0</div><div class="balk"><i id="bar0"></i></div></div>
+    <div class="team ihr"><div class="tn">Ruedi &amp; Fränzi</div><div class="tp" id="pkt1">0</div><div class="balk"><i id="bar1"></i></div></div>
+  </div>
+  <div class="zeile2"><span><b id="spielName">Schieber</b> · <span id="zielInfo"></span></span><span class="vertrag" id="vertrag" hidden></span></div>
+
+  <div class="tisch" id="tisch">
+    <div class="sitz" id="sitz2"><span class="nm">Vreni · Partnerin</span><div class="facher"></div></div>
+    <div class="sitz" id="sitz1"><span class="nm">Ruedi</span><div class="facher"></div></div>
+    <div class="sitz" id="sitz3"><span class="nm">Fränzi</span><div class="facher"></div></div>
+    <div class="sitz" id="sitz0"><span class="nm">Sie</span></div>
+    <div class="mitte"><div class="slot" id="slot0"></div><div class="slot" id="slot1"></div><div class="slot" id="slot2"></div><div class="slot" id="slot3"></div></div>
+    <div class="blase" id="blase0"></div><div class="blase" id="blase1"></div><div class="blase" id="blase2"></div><div class="blase" id="blase3"></div>
+  </div>
+  <div class="infozeile" id="info" aria-live="polite"></div>
+  <div class="wahl" id="wahl" hidden></div>
+  <div class="hand" id="hand" aria-label="Ihre Karten"></div>
+  <div class="handpkt" id="handPkt"></div>
+  <div class="coif" id="coifTab" hidden></div>
+  <div class="panel regeln" id="regeln" hidden>
+    <h2>Regeln in Kürze</h2>
+    <p>Gespielt wird zu viert mit 36 Karten, Sie und Vreni gegen Ruedi und Fränzi. Gespielt wird gegen den Uhrzeigersinn: Nach Ihnen kommt Ruedi rechts, dann Vreni, dann Fränzi.</p>
+    <h3>Rangfolge und Punkte</h3>
+    <table>
+      <tr><th></th><th>Puur (Under/Bauer)</th><th>Näll (9)</th><th>Ass</th><th>König</th><th>Ober/Dame</th><th>Banner (10)</th><th>8</th><th>7, 6</th></tr>
+      <tr><th>Trumpf</th><td>20</td><td>14</td><td>11</td><td>4</td><td>3</td><td>10</td><td>0</td><td>0</td></tr>
+      <tr><th>Nebenfarbe</th><td>2</td><td>0</td><td>11</td><td>4</td><td>3</td><td>10</td><td>0</td><td>0</td></tr>
+      <tr><th>Obenabe/Undenufe</th><td>2</td><td>0</td><td>11</td><td>4</td><td>3</td><td>10</td><td>8</td><td>0</td></tr>
+    </table>
+    <p>Im Trumpf sticht der Puur alles, dann die Näll, dann Ass, König, Ober, Banner, 8, 7, 6. In den anderen Farben gilt Ass, König, Ober, Under, Banner, 9, 8, 7, 6. Bei <b>Obenabe</b> gibt es keinen Trumpf, das Ass ist am höchsten. Bei <b>Undenufe</b> ist es umgekehrt: Die 6 ist die höchste Karte. Pro Runde gibt es 157 Punkte (152 auf den Karten und 5 für den letzten Stich). Wer alle neun Stiche macht, hat einen <b>Match</b>: 257 Punkte.</p>
+    <h3>Was man spielen darf</h3>
+    <ul>
+      <li>Wird eine Farbe ausgespielt, müssen Sie Farbe angeben. Mit Trumpf stechen dürfen Sie aber immer.</li>
+      <li><b>Untertrumpfen ist verboten:</b> Liegt schon ein Trumpf im Stich, dürfen Sie keinen tieferen Trumpf legen – ausser Sie haben nur noch Trümpfe.</li>
+      <li>Wird Trumpf ausgespielt, müssen Sie Trumpf geben. Der Puur muss nie: Ist er Ihr einziger Trumpf, dürfen Sie eine andere Karte spielen.</li>
+    </ul>
+    <p>Nicht erlaubte Karten sind in Ihrer Hand abgedunkelt.</p>
+    <h3>Weis und Stöck</h3>
+    <p>Wer beim ersten Stich eine Folge in einer Farbe oder vier gleiche Karten hält, darf weisen: Dreiblatt 20, Vierblatt 50, Fünfblatt 100, Sechsblatt 150, Siebenblatt 200, Achtblatt 250, Neunblatt 300; vier Ass, Könige, Ober oder Banner 100, vier Näll 150, vier Puure 200. Nur das Team mit dem höchsten Weis schreibt – dafür alle seine Weis. König und Ober im Trumpf in derselben Hand sind <b>Stöck</b> und zählen immer 20, sobald die zweite der beiden Karten gespielt ist. Die App weist automatisch.</p>
+    <h3>Schieber</h3>
+    <p>Wer Vorhand ist, bestimmt das Spiel (eine Trumpffarbe, Obenabe oder Undenufe) – oder <b>schiebt</b>: Dann muss die Partnerin wählen. Ausgespielt wird trotzdem von der Vorhand. Im ersten Spiel beginnt, wer die Rosen-7 (Kreuz-7) hat. Je nach Einstellung zählen Schilten und Schellen doppelt, Obenabe und Undenufe dreifach (oder Undenufe vierfach). Gezählt wird laufend: Wer das Ziel zuerst erreicht, <b>bedankt sich</b> und gewinnt – auch mitten in der Runde. Stöck kommt vor Weis, Weis vor den Stichen.</p>
+    <h3>Sidi Barrani</h3>
+    <p>Vor dem Spiel wird <b>gereizt</b>: Jede Person bietet, wie viele Kartenpunkte ihr Team mindestens macht, und in welchem Spiel – 40, 50 … 150, 157 (alle Punkte) oder 257 (Match). Jedes Gebot muss höher sein als das letzte. Weis und Stöck zählen dabei nicht mit. Wer nach drei Pässen das höchste Gebot hat, spielt aus. Ein Gegner darf <b>Kontra</b> geben, dann zählt das Gebot doppelt und das Reizen ist sofort fertig.</p>
+    <p>Abrechnung: Beide Teams schreiben ihre Karten-, Weis- und Stöckpunkte. Erreicht das reizende Team sein Gebot, bekommt es den Wert des Gebots dazu; sonst bekommen ihn die Gegner. Wer zuerst 2000 Punkte hat, gewinnt.</p>
+    <h3>Coiffeur</h3>
+    <p>Jedes Team muss jedes Spiel der Tabelle genau einmal spielen: Eicheln ×1, Rosen ×2, Schilten ×3, Schellen ×4, Obenabe ×5, Undenufe ×6 und <b>Slalom</b> ×7 (die Stiche wechseln zwischen Obenabe und Undenufe, wer wählt, bestimmt den Anfang). Die Punkte des wählenden Teams werden mit dem Faktor in seine Zeile geschrieben. Schieben ist erlaubt. Wenn die Tabelle voll ist, gewinnt das höhere Total.</p>
+  </div>
+</div>
+
+<div class="dlg" id="dlg" hidden><div class="box" id="dlgInhalt"></div></div>
+
+<footer class="fuss">
+  <p><b>Jass</b> · Schieber, Sidi Barrani, Coiffeur · HKV Aarau · © 2026 <a href="mailto:samuel.mollet@hkv.ch" title="E-Mail an Samuel Mollet">Samuel Mollet</a> · realisiert mit Claude (Anthropic)</p>
+  <p>Regeln nach der verbreiteten Schweizer Praxis; Hausregeln gibt es viele – einiges lässt sich unter «Einstellungen» umstellen. Die Kartenbilder sind eigens für dieses Werkzeug gezeichnet. Die Computer-Spielerinnen und -Spieler folgen einfachen Faustregeln: Sie ziehen Trümpfe, schmieren der Partnerin und stechen, wenn es sich lohnt – sie schauen Ihnen aber nicht in die Karten.</p>
+</footer>
+
+<script>
+/* =====================================================================
+   JASS-ENGINE — Regeln, Wertung, Computer-Spieler. Ohne DOM.
+   Karte c = Farbe*9 + Rang.  Farben: 0 Eicheln/Pik, 1 Rosen/Kreuz,
+   2 Schilten/Karo, 3 Schellen/Herz.  Rang 0..8 = 6,7,8,9,10,U,O,K,A.
+   Sitze 0..3: 0 Sie (unten), 1 rechts, 2 Partner (oben), 3 links.
+   Gespielt wird gegen den Uhrzeigersinn: nach Sitz i kommt (i+1)%4.
+   Modus m: {k:'t',s} Trumpf · {k:'o'} Obenabe · {k:'u'} Undenufe ·
+            {k:'sl',first:'o'|'u'} Slalom (Stich für Stich abwechselnd)
+   ===================================================================== */
+var J = (function(){
+  'use strict';
+  var R6=0,R7=1,R8=2,R9=3,R10=4,RU=5,RO=6,RK=7,RA=8;
+  function suit(c){ return Math.floor(c/9); }
+  function rank(c){ return c%9; }
+  function team(seat){ return seat%2; }
+  var TSTR=[0,1,2,7,3,8,4,5,6];          // Stärke im Trumpf: Puur > Näll > A > K > O > 10 > 8 > 7 > 6
+  var P_NT=[0,0,0,0,10,2,3,4,11];        // Nebenfarbe im Trumpfspiel
+  var P_T =[0,0,0,14,10,20,3,4,11];      // Trumpffarbe
+  var P_OU=[0,0,8,0,10,2,3,4,11];        // Obenabe / Undenufe / Slalom: die 8 zählt 8
+
+  function trickMode(m, ti){
+    if(m.k==='sl'){ return (ti%2===0) ? m.first : (m.first==='o'?'u':'o'); }
+    return m.k;
+  }
+  function isTrump(c,m){ return m.k==='t' && suit(c)===m.s; }
+  function pts(c,m){
+    if(m.k==='t') return suit(c)===m.s ? P_T[rank(c)] : P_NT[rank(c)];
+    return P_OU[rank(c)];
+  }
+  /* x schlägt den bisher besten y? (y ist immer Ausspielfarbe oder Trumpf) */
+  function better(x,y,m,tm,lead){
+    if(tm==='t'){
+      var tx=suit(x)===m.s, ty=suit(y)===m.s;
+      if(tx&&!ty) return true; if(!tx&&ty) return false;
+      if(tx&&ty) return TSTR[rank(x)]>TSTR[rank(y)];
+    }
+    if(suit(x)!==lead) return false;
+    if(suit(y)!==lead) return true;
+    return tm==='u' ? rank(x)<rank(y) : rank(x)>rank(y);
+  }
+  function winnerPos(cards,m,ti){
+    var tm=trickMode(m,ti), lead=suit(cards[0]), b=0;
+    for(var i=1;i<cards.length;i++) if(better(cards[i],cards[b],m,tm,lead)) b=i;
+    return b;
+  }
+  function legal(hand,trick,m,ti){
+    if(!trick.length) return hand.slice();
+    var tm=trickMode(m,ti), lead=suit(trick[0]);
+    if(tm!=='t'){
+      var f=hand.filter(function(c){return suit(c)===lead;});
+      return f.length?f:hand.slice();
+    }
+    var T=m.s;
+    if(lead===T){
+      var tr=hand.filter(function(c){return suit(c)===T;});
+      if(!tr.length) return hand.slice();
+      if(tr.length===1 && rank(tr[0])===RU) return hand.slice();   // der Puur muss nie
+      return tr;
+    }
+    var trumps=hand.filter(function(c){return suit(c)===T;});
+    if(trumps.length===hand.length) return hand.slice();              // nur noch Trümpfe
+    var hi=-1; trick.forEach(function(c){ if(suit(c)===T) hi=Math.max(hi,TSTR[rank(c)]); });
+    var okT=trumps.filter(function(c){ return hi<0 || TSTR[rank(c)]>hi; });   // nicht untertrumpfen
+    var follow=hand.filter(function(c){return suit(c)===lead;});
+    if(follow.length) return follow.concat(okT);
+    return hand.filter(function(c){return suit(c)!==T;}).concat(okT);
+  }
+
+  /* ---------- Weis ---------- */
+  var SEQ_P={3:20,4:50,5:100,6:150,7:200,8:250,9:300};
+  function weisOf(hand){
+    var res=[];
+    for(var s=0;s<4;s++){
+      var have=[]; for(var r=0;r<9;r++) have[r]=hand.indexOf(s*9+r)>=0;
+      var r0=0;
+      while(r0<9){
+        if(!have[r0]){ r0++; continue; }
+        var r1=r0; while(r1+1<9 && have[r1+1]) r1++;
+        var len=r1-r0+1;
+        if(len>=3){ var cs=[]; for(var q=r0;q<=r1;q++) cs.push(s*9+q);
+          res.push({typ:'seq', s:s, lo:r0, hi:r1, len:len, pts:SEQ_P[len], cards:cs}); }
+        r0=r1+1;
+      }
+    }
+    [R9,R10,RU,RO,RK,RA].forEach(function(r){
+      var cs=[0,1,2,3].map(function(s){return s*9+r;});
+      if(cs.every(function(c){return hand.indexOf(c)>=0;}))
+        res.push({typ:'quad', s:-1, lo:r, hi:r, len:4, pts: r===RU?200 : r===R9?150 : 100, cards:cs});
+    });
+    return res;
+  }
+  function weisKey(w,m){
+    var unten = m.k==='u' || (m.k==='sl' && m.first==='u');
+    var hi = unten ? (8-w.lo) : w.hi;
+    var tr = (w.typ==='seq' && m.k==='t' && w.s===m.s) ? 1 : 0;
+    return [w.pts, w.len, hi, tr];
+  }
+  function cmpKey(a,b){ for(var i=0;i<a.length;i++){ if(a[i]!==b[i]) return a[i]-b[i]; } return 0; }
+  /* Liefert {team, alle:[{seat,w}], summe} oder null. order = Sitzreihenfolge im ersten Stich. */
+  function weisWinner(weisBySeat,m,order){
+    var best=null, bestSeat=-1;
+    order.forEach(function(seat){
+      (weisBySeat[seat]||[]).forEach(function(w){
+        var k=weisKey(w,m);
+        if(!best || cmpKey(k,best)>0){ best=k; bestSeat=seat; }   // gleich: wer früher dran war, bleibt
+      });
+    });
+    if(bestSeat<0) return null;
+    var t=team(bestSeat), alle=[], sum=0;
+    [0,1,2,3].forEach(function(seat){ if(team(seat)===t) (weisBySeat[seat]||[]).forEach(function(w){ alle.push({seat:seat,w:w}); sum+=w.pts; }); });
+    return {team:t, alle:alle, summe:sum, bestSeat:bestSeat};
+  }
+
+  /* ---------- Mischen ---------- */
+  function deal(rng){
+    rng=rng||Math.random;
+    var d=[]; for(var i=0;i<36;i++) d.push(i);
+    for(var j=35;j>0;j--){ var k=Math.floor(rng()*(j+1)); var t=d[j]; d[j]=d[k]; d[k]=t; }
+    return [0,1,2,3].map(function(p){ return d.slice(p*9,p*9+9).sort(sortKey); });
+  }
+  function sortKey(a,b){ return a-b; }
+
+  /* =================================================================
+     COMPUTER: Bewertung einer Hand für einen Spielmodus
+     ================================================================= */
+  function strength(hand,m){
+    var bySuit=[[],[],[],[]]; hand.forEach(function(c){ bySuit[suit(c)].push(rank(c)); });
+    var sc=0;
+    if(m.k==='t'){
+      var t=bySuit[m.s], has=function(r){return t.indexOf(r)>=0;};
+      if(has(RU)) sc+=17; if(has(R9)) sc+= has(RU)?13:8; if(has(RA)) sc+=7;
+      if(has(RK)) sc+=4; if(has(RO)) sc+=3; if(has(R10)) sc+=4;
+      sc+= t.length*4 + Math.max(0,t.length-3)*6;
+      for(var s=0;s<4;s++){ if(s===m.s) continue; var x=bySuit[s];
+        if(x.indexOf(RA)>=0){ sc+=8; if(x.indexOf(R10)>=0) sc+=4; if(x.indexOf(RK)>=0) sc+=2; }
+        else if(x.length===0) sc+= t.length>=3?5:1;
+      }
+      return sc;
+    }
+    if(m.k==='o' || m.k==='u'){
+      var top = m.k==='o' ? [RA,RK,RO,RU,R10,R9] : [R6,R7,R8,R9,R10,RU];
+      for(var s2=0;s2<4;s2++){
+        var y=bySuit[s2], run=0;
+        while(run<top.length && y.indexOf(top[run])>=0) run++;
+        sc+= run*11 + (run>0 ? Math.max(0,y.length-run)*5 : 0);
+        if(run===0 && y.length>=1){ var second=top[1]; if(y.indexOf(second)>=0 && y.length>=2) sc+=4; }
+      }
+      return sc;
+    }
+    if(m.k==='sl') return (strength(hand,{k:'o'})+strength(hand,{k:'u'}))/2 + 3;
+    return 0;
+  }
+  /* geschätzte Kartenpunkte des eigenen Teams (grobe Kalibrierung, siehe Test) */
+  /* Kalibriert mit 4000 simulierten Händen (Computer gegen Computer), lineare Regression
+     Teampunkte ~ Stärke der Hand des Wählenden. */
+  var KAL={t:{a:48.4,b:1.111}, o:{a:56.9,b:0.859}, u:{a:51.6,b:1.07}, sl:{a:31.4,b:2.421}};
+  function estimate(hand,m){ var k=KAL[m.k]; return Math.max(0,Math.min(257, k.a + k.b*strength(hand,m))); }
+
+  function allModes(slalom){
+    var r=[{k:'t',s:0},{k:'t',s:1},{k:'t',s:2},{k:'t',s:3},{k:'o'},{k:'u'}];
+    if(slalom){ r.push({k:'sl',first:'o'}); r.push({k:'sl',first:'u'}); }
+    return r;
+  }
+  function modeId(m){ return m.k==='t' ? 't'+m.s : m.k==='sl' ? 'sl' : m.k; }
+
+  /* Trumpfwahl. modes = erlaubte Modi; kannSchieben; Rückgabe Modus oder 'schieben' */
+  function aiChoose(hand,modes,kannSchieben){
+    var best=null, bs=-1;
+    modes.forEach(function(m){ var s=estimate(hand,m)*(m.gew||1); if(s>bs){ bs=s; best=m; } });
+    if(kannSchieben && estimate(hand,best)<95) return 'schieben';
+    return best;
+  }
+
+  /* =================================================================
+     COMPUTER: Karte spielen
+     st = {seat, hand, trick:[{seat,c}], m, ti, played:Set-Array(36 bool), declTeam}
+     ================================================================= */
+  function aiPlay(st){
+    var hand=st.hand, m=st.m, ti=st.ti, trickCards=st.trick.map(function(x){return x.c;});
+    var L=legal(hand,trickCards,m,ti);
+    if(L.length===1) return L[0];
+    var tm=trickMode(m,ti);
+    var seen=st.played.slice(); hand.forEach(function(c){ seen[c]=true; }); trickCards.forEach(function(c){ seen[c]=true; });
+    var unseen=[]; for(var c=0;c<36;c++) if(!seen[c]) unseen.push(c);
+    var trumpsOut = m.k==='t' ? unseen.filter(function(x){return suit(x)===m.s;}).length : 0;
+
+    function strengthIn(c,mode){ // Rangstärke für Meister-Prüfung
+      if(mode==='t' && suit(c)===m.s) return 100+TSTR[rank(c)];
+      return mode==='u' ? 8-rank(c) : rank(c);
+    }
+    function isMaster(c){ // kann von keiner ungesehenen Karte derselben Farbe geschlagen werden
+      return !unseen.some(function(x){ return suit(x)===suit(c) && strengthIn(x,tm)>strengthIn(c,tm); });
+    }
+    function keepVal(c){
+      var v=pts(c,m);
+      if(isTrump(c,m)) v+=12+TSTR[rank(c)]*3;
+      if(isMaster(c)) v+=10;
+      return v;
+    }
+    function lowest(list){ return list.slice().sort(function(a,b){ return keepVal(a)-keepVal(b) || (a-b); })[0]; }
+    var meTeam=team(st.seat);
+
+    /* ---- Ausspiel ---- */
+    if(!trickCards.length){
+      if(m.k==='t'){
+        var myT=hand.filter(function(x){return suit(x)===m.s;});
+        var ourGame = st.declTeam===meTeam;
+        if(myT.length && trumpsOut>0){
+          var masterT=myT.filter(isMaster);
+          if(masterT.length && (ourGame || myT.length>=3)) return masterT.sort(function(a,b){return TSTR[rank(b)]-TSTR[rank(a)];})[0];
+          if(ourGame && st.seat===st.declSeat && myT.length>=2) return myT.sort(function(a,b){return TSTR[rank(a)]-TSTR[rank(b)];})[0];
+        }
+        var sideMasters=hand.filter(function(x){return suit(x)!==m.s && isMaster(x);});
+        if(sideMasters.length) return sideMasters.sort(function(a,b){return pts(b,m)-pts(a,m);})[0];
+      } else {
+        var masters=hand.filter(isMaster);
+        if(masters.length) return masters.sort(function(a,b){return pts(b,m)-pts(a,m);})[0];
+      }
+      /* sonst: tiefe Karte aus der längsten Nebenfarbe, keine 10 anbieten */
+      var cnt=[0,0,0,0]; hand.forEach(function(x){cnt[suit(x)]++;});
+      var cand=hand.filter(function(x){ return !isTrump(x,m); });
+      if(!cand.length) cand=hand.slice();
+      cand.sort(function(a,b){
+        var pa=pts(a,m)+(rank(a)===R10?8:0), pb=pts(b,m)+(rank(b)===R10?8:0);
+        return (pa-pb) || (cnt[suit(b)]-cnt[suit(a)]);
+      });
+      return cand[0];
+    }
+
+    /* ---- Zugeben ---- */
+    var wp=winnerPos(trickCards,m,ti), winSeat=st.trick[wp].seat, winCard=trickCards[wp];
+    var partnerWins = team(winSeat)===meTeam;
+    var last = trickCards.length===3;
+    var trickPts = trickCards.reduce(function(a,x){return a+pts(x,m);},0) + (ti===8?5:0);
+    var lead=suit(trickCards[0]);
+    function winsNow(c){ return better(c,winCard,m,tm,lead); }
+
+    if(partnerWins){
+      var safe = last || isMaster(winCard) && !(m.k==='t' && !isTrump(winCard,m) && trumpsOut>0 && trickCards.length<3 && Math.random()<0.5);
+      if(safe){
+        var smear=L.filter(function(x){ return !isTrump(x,m) && !(isMaster(x) && rank(x)===RA && tm!=='t'); });
+        if(!smear.length) smear=L.filter(function(x){return !isTrump(x,m);});
+        if(smear.length) return smear.sort(function(a,b){ return pts(b,m)-pts(a,m) || keepVal(a)-keepVal(b); })[0];
+        return lowest(L);
+      }
+      return lowest(L);
+    }
+    var winners=L.filter(winsNow);
+    if(winners.length){
+      if(last){
+        var nonT=winners.filter(function(x){return !isTrump(x,m);});
+        if(nonT.length) return nonT.sort(function(a,b){ return (pts(b,m)-pts(a,m)) || (keepVal(a)-keepVal(b)); })[0];
+        if(trickPts>=8 || ti>=7) return winners.sort(function(a,b){return TSTR[rank(a)]-TSTR[rank(b)];})[0];
+        return lowest(L);
+      }
+      var sure=winners.filter(isMaster);
+      if(sure.length){
+        var sNT=sure.filter(function(x){return !isTrump(x,m);});
+        if(sNT.length && !(m.k==='t' && trumpsOut>0 && suit(sNT[0])!==m.s && Math.random()<0.15)) return sNT.sort(function(a,b){return pts(b,m)-pts(a,m);})[0];
+        if(trickPts>=10) return sure.sort(function(a,b){return TSTR[rank(a)]-TSTR[rank(b)];})[0];
+      }
+      if(trickPts>=10){
+        var tw=winners.filter(function(x){return isTrump(x,m);});
+        if(tw.length) return tw.sort(function(a,b){return TSTR[rank(a)]-TSTR[rank(b)];})[0];
+        return winners.sort(function(a,b){return strengthIn(b,tm)-strengthIn(a,tm);})[0];
+      }
+    }
+    /* abwerfen: wenig Wert, möglichst aus kurzer Farbe */
+    var cnt2=[0,0,0,0]; hand.forEach(function(x){cnt2[suit(x)]++;});
+    return L.slice().sort(function(a,b){ return (keepVal(a)-keepVal(b)) || (cnt2[suit(a)]-cnt2[suit(b)]); })[0];
+  }
+
+  /* =================================================================
+     EINE HAND SPIELEN (ohne Anzeige) — für Tests und Kalibrierung.
+     opts: {m, lead, weis:bool, stoeck:bool}
+     ================================================================= */
+  function playHand(hands,m,leadSeat,declTeam,declSeat,opts){
+    opts=opts||{};
+    hands=hands.map(function(h){return h.slice();});
+    var played=[]; for(var i=0;i<36;i++) played[i]=false;
+    var pp=[0,0], tricks=[0,0], leader=leadSeat;
+    var weisBy=[[],[],[],[]];
+    if(opts.weis) for(var s=0;s<4;s++) weisBy[s]=weisOf(hands[s]);
+    for(var ti=0;ti<9;ti++){
+      var trick=[];
+      for(var k=0;k<4;k++){
+        var seat=(leader+k)%4;
+        var c=aiPlay({seat:seat,hand:hands[seat],trick:trick,m:m,ti:ti,played:played,declTeam:declTeam,declSeat:declSeat});
+        var L=legal(hands[seat],trick.map(function(x){return x.c;}),m,ti);
+        if(L.indexOf(c)<0) throw new Error('illegal '+c+' seat '+seat);
+        hands[seat].splice(hands[seat].indexOf(c),1);
+        trick.push({seat:seat,c:c});
+      }
+      var cards=trick.map(function(x){return x.c;});
+      var w=trick[winnerPos(cards,m,ti)].seat;
+      var p=cards.reduce(function(a,x){return a+pts(x,m);},0)+(ti===8?5:0);
+      pp[team(w)]+=p; tricks[team(w)]++;
+      cards.forEach(function(x){played[x]=true;});
+      leader=w;
+    }
+    if(tricks[0]===9) pp[0]+=100; if(tricks[1]===9) pp[1]+=100;
+    return {pp:pp, tricks:tricks};
+  }
+
+  return {suit:suit,rank:rank,team:team,trickMode:trickMode,isTrump:isTrump,pts:pts,better:better,
+          winnerPos:winnerPos,legal:legal,weisOf:weisOf,weisKey:weisKey,weisWinner:weisWinner,
+          deal:deal,strength:strength,estimate:estimate,KAL:KAL,allModes:allModes,modeId:modeId,
+          aiChoose:aiChoose,aiPlay:aiPlay,playHand:playHand,TSTR:TSTR};
+})();
+if(typeof module!=='undefined') module.exports=J;
+
+/* =====================================================================
+   KARTENBILDER — selbst gezeichnet, zwei Sätze: Deutschschweizer und
+   französische Farben. Liefert SVG-Text.
+   ===================================================================== */
+var KARTE = (function(){
+  'use strict';
+  var NAME_CH=['Eicheln','Rosen','Schilten','Schellen'];
+  var NAME_FR=['Pik','Kreuz','Karo','Herz'];
+  var RANG_CH=['6','7','8','9','10','U','O','K','A'];
+  var RANG_FR=['6','7','8','9','10','B','D','K','A'];
+  var RANGNAME_CH=['Sechs','Sieben','Acht','Neun','Banner','Under','Ober','König','Ass'];
+  var RANGNAME_FR=['Sechs','Sieben','Acht','Neun','Zehn','Bauer','Dame','König','Ass'];
+
+  /* Farbsymbole, Mittelpunkt 0/0, Ausdehnung etwa ±9 */
+  var SYM_CH=[
+    /* Eicheln */ '<path d="M0 -6.5 V-9.6" stroke="#3d6b2c" stroke-width="1.6" stroke-linecap="round"/>'+
+      '<ellipse cx="0" cy="2.6" rx="5.2" ry="6.4" fill="#d9a23a" stroke="#6b4214" stroke-width="1"/>'+
+      '<path d="M-6.4 -0.6 C-6.4 -7.2 6.4 -7.2 6.4 -0.6 Z" fill="#7a4a1c" stroke="#4a2a0c" stroke-width="1"/>'+
+      '<path d="M-4.6 -3.6 L4.6 -3.6 M-5.6 -1.6 L5.6 -1.6 M-2.6 -5.6 L-1.2 -1 M1.2 -5.6 L2.6 -1" stroke="#c48a4a" stroke-width=".6"/>',
+    /* Rosen */ '<path d="M-2 4.5 C-6 7 -8.5 5.5 -9 3 C-6.5 3 -4.5 3.5 -2 4.5 Z M2 4.5 C6 7 8.5 5.5 9 3 C6.5 3 4.5 3.5 2 4.5 Z" fill="#3d7d34"/>'+
+      '<g fill="#c8312a" stroke="#7d1510" stroke-width=".7">'+
+      '<circle cx="0" cy="-4.6" r="3.6"/><circle cx="4.4" cy="-1.4" r="3.6"/><circle cx="2.7" cy="3.7" r="3.6"/><circle cx="-2.7" cy="3.7" r="3.6"/><circle cx="-4.4" cy="-1.4" r="3.6"/></g>'+
+      '<circle cx="0" cy="0" r="3" fill="#f3c93c" stroke="#9b6b00" stroke-width=".7"/><circle cx="0" cy="0" r="1.1" fill="#9b6b00"/>',
+    /* Schilten */ '<path d="M-7.2 -8.4 H7.2 V0 C7.2 5.4 3.4 8.4 0 9.8 C-3.4 8.4 -7.2 5.4 -7.2 0 Z" fill="#f0c43a" stroke="#5a2a10" stroke-width="1.1"/>'+
+      '<path d="M-7.2 -8.4 H7.2 V-2.4 H-7.2 Z" fill="#c8312a"/>'+
+      '<path d="M-7.2 -2.4 H7.2" stroke="#1d1d1d" stroke-width="1.4"/>'+
+      '<path d="M0 -2.4 V9.6" stroke="#1d1d1d" stroke-width="1.1"/>'+
+      '<path d="M-7.2 -8.4 H7.2 V0 C7.2 5.4 3.4 8.4 0 9.8 C-3.4 8.4 -7.2 5.4 -7.2 0 Z" fill="none" stroke="#5a2a10" stroke-width="1.1"/>',
+    /* Schellen */ '<circle cx="0" cy="-9" r="1.7" fill="none" stroke="#6b4b00" stroke-width="1.1"/>'+
+      '<circle cx="0" cy="0.4" r="8" fill="#e9b824" stroke="#6b4b00" stroke-width="1.1"/>'+
+      '<path d="M-7.6 -2.2 H7.6 M-7.6 0.8 H7.6" stroke="#c8312a" stroke-width="1.6"/>'+
+      '<circle cx="0" cy="4.6" r="1.4" fill="#4a3300"/><path d="M0 5.8 V8.3" stroke="#4a3300" stroke-width="1.1"/>'+
+      '<path d="M-3.4 -5.6 C-2 -6.8 1 -7 3 -6" stroke="#fff3c0" stroke-width="1" fill="none" stroke-linecap="round"/>'
+  ];
+  var SYM_FR=[
+    /* Pik */ '<path d="M0 -9 C-3 -4.2 -9 -1.2 -8.2 3 C-7.4 6.4 -3.2 6.6 -1.2 4.2 L-2.8 9 H2.8 L1.2 4.2 C3.2 6.6 7.4 6.4 8.2 3 C9 -1.2 3 -4.2 0 -9 Z" fill="#1d1d1d"/>',
+    /* Kreuz */ '<g fill="#1d1d1d"><circle cx="0" cy="-4.6" r="3.9"/><circle cx="-4.4" cy="1.6" r="3.9"/><circle cx="4.4" cy="1.6" r="3.9"/><path d="M-1.1 0 L-2.8 9 H2.8 L1.1 0 Z"/></g>',
+    /* Karo */ '<path d="M0 -9.4 L7 0 L0 9.4 L-7 0 Z" fill="#d0202e"/>',
+    /* Herz */ '<path d="M0 8.6 C-10 0.4 -8.6 -8.2 -3.6 -8 C-1.6 -7.9 0 -6 0 -4.8 C0 -6 1.6 -7.9 3.6 -8 C8.6 -8.2 10 0.4 0 8.6 Z" fill="#d0202e"/>'
+  ];
+  function sym(s,deck){ return (deck==='fr'?SYM_FR:SYM_CH)[s]; }
+  function symAt(s,deck,x,y,sc,rot){
+    return '<g transform="translate('+x+' '+y+') scale('+sc+')'+(rot?' rotate(180)':'')+'">'+sym(s,deck)+'</g>';
+  }
+  function symbolSVG(s,deck,px){
+    px=px||18;
+    return '<svg class="sym" viewBox="-10.5 -10.5 21 21" width="'+px+'" height="'+px+'" aria-hidden="true">'+sym(s,deck)+'</svg>';
+  }
+  var PIPS={
+    0:[[19,25],[41,25],[19,46],[41,46],[19,67],[41,67]],
+    1:[[19,25],[41,25],[19,46],[41,46],[19,67],[41,67],[30,35.5]],
+    2:[[19,25],[41,25],[19,46],[41,46],[19,67],[41,67],[30,35.5],[30,56.5]],
+    3:[[19,22],[41,22],[19,38],[41,38],[19,54],[41,54],[19,70],[41,70],[30,46]],
+    4:[[19,22],[41,22],[19,38],[41,38],[19,54],[41,54],[19,70],[41,70],[30,30],[30,62]]
+  };
+  function face(c,deck){
+    var s=Math.floor(c/9), r=c%9;
+    var rt=(deck==='fr'?RANG_FR:RANG_CH)[r];
+    var rot = deck==='fr' && (s===2||s===3) ? '#c0141f' : '#1b1b1b';
+    var out='<svg class="kbild" viewBox="0 0 60 92" xmlns="http://www.w3.org/2000/svg">'+
+      '<rect x=".8" y=".8" width="58.4" height="90.4" rx="5.5" fill="#fffdf6" stroke="#b9b2a0" stroke-width="1"/>';
+    var ecke=function(flip){
+      var g='<g'+(flip?' transform="rotate(180 30 46)"':'')+'>'+
+        '<text x="7" y="13.5" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="'+(rt.length>1?9.5:11.5)+'" fill="'+rot+'">'+rt+'</text>'+
+        symAt(s,deck,7,21.5,0.42)+
+        ((r===0||r===3) ? '<path d="M4 15.6 H10" stroke="'+rot+'" stroke-width="1"/>' : '')+'</g>';
+      return g;
+    };
+    out+=ecke(false)+ecke(true);
+    if(r<=3 || (r===4 && deck==='fr')){
+      PIPS[r].forEach(function(p,i){ out+=symAt(s,deck,p[0],p[1],0.6, p[1]>48 && deck==='fr'); });
+    } else if(r===4){ /* Banner */
+      out+='<path d="M18 16 V78" stroke="#6b4b2a" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="15" r="2" fill="#c9a24a"/>'+
+           '<path d="M19 19 H45 C42 27 42 35 45 43 H19 Z" fill="#f4efe0" stroke="#7a6a4a" stroke-width="1"/>'+
+           '<path d="M19 19 H45 C42 27 42 35 45 43 H19 Z" fill="'+(['#3d6b2c','#c8312a','#c8312a','#e9b824'][s])+'" opacity=".18"/>'+
+           symAt(s,deck,31,31,0.85)+symAt(s,deck,31,62,0.7);
+    } else if(r===8){ /* Ass */
+      out+=symAt(s,deck,30,46,1.9);
+      if(deck==='ch') out+='<path d="M14 76 Q30 70 46 76" stroke="#c9a24a" stroke-width="1.4" fill="none"/>';
+    } else { /* Under, Ober, König */
+      var farbe= deck==='fr' ? ['#2b2b2b','#2b2b2b','#b0182a','#b0182a'][s] : ['#2f5d3a','#8c2a24','#8c2a24','#9a7414'][s];
+      out+='<rect x="13" y="16" width="34" height="60" rx="4" fill="'+farbe+'" opacity=".09" stroke="'+farbe+'" stroke-opacity=".45" stroke-width="1"/>';
+      if(r===7) out+='<path d="M21 31 L23 23 L27 28 L30 21 L33 28 L37 23 L39 31 Z" fill="#e2b33a" stroke="#8a6410" stroke-width=".9"/>';
+      if(r===6) out+='<path d="M22 30 Q30 20 38 30 Z" fill="#e2b33a" stroke="#8a6410" stroke-width=".9"/><circle cx="30" cy="23" r="1.6" fill="#8a6410"/>';
+      if(r===5) out+='<path d="M23 30 H37 L35 25 H25 Z" fill="'+farbe+'" opacity=".75"/>';
+      out+='<text x="30" y="52" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="17" fill="'+farbe+'">'+rt+'</text>'+
+           symAt(s,deck,30,66,0.72);
+    }
+    return out+'</svg>';
+  }
+  function back(){
+    return '<svg class="kbild" viewBox="0 0 60 92" xmlns="http://www.w3.org/2000/svg">'+
+      '<defs><pattern id="kmuster" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'+
+      '<rect width="8" height="8" fill="#2a4c55"/><path d="M0 0 H8 M0 0 V8" stroke="#3c6e73" stroke-width="1.4"/></pattern></defs>'+
+      '<rect x=".8" y=".8" width="58.4" height="90.4" rx="5.5" fill="#213b42" stroke="#0f2226" stroke-width="1"/>'+
+      '<rect x="5" y="5" width="50" height="82" rx="3.5" fill="url(#kmuster)" stroke="#d8ae66" stroke-width="1"/>'+
+      '<circle cx="30" cy="46" r="10" fill="#213b42" stroke="#d8ae66" stroke-width="1.2"/>'+
+      '<text x="30" y="50.5" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="12" fill="#d8ae66">J</text></svg>';
+  }
+  function name(c,deck){
+    var s=Math.floor(c/9), r=c%9;
+    return (deck==='fr'?NAME_FR:NAME_CH)[s]+' '+(deck==='fr'?RANGNAME_FR:RANGNAME_CH)[r];
+  }
+  function farbName(s,deck){ return (deck==='fr'?NAME_FR:NAME_CH)[s]; }
+  return {face:face, back:back, name:name, farbName:farbName, symbolSVG:symbolSVG};
+})();
+
+/* =====================================================================
+   SPIELABLAUF UND ANZEIGE — Schieber, Sidi Barrani, Coiffeur
+   ===================================================================== */
+(function(){
+'use strict';
+var $=function(id){ return document.getElementById(id); };
+var NAMEN=['Sie','Ruedi','Vreni','Fränzi'];
+var TEAMNAME=['Sie & Vreni','Ruedi & Fränzi'];
+var GEBOTE=[40,50,60,70,80,90,100,110,120,130,140,150,157,257];
+var ABBRUCH={abbruch:true};
+
+/* ---------- Einstellungen (pro Gerät gemerkt) ---------- */
+var E={deck:'ch', tempo:'normal', ziel:2500, mult:'112233', weis:true, spiel:'schieber', coifWeis:false};
+try{ var e0=JSON.parse(localStorage.getItem('jass-einst')||'null'); if(e0) for(var k in e0) if(k in E) E[k]=e0[k]; }catch(e){}
+function merke(){ try{ localStorage.setItem('jass-einst', JSON.stringify(E)); }catch(e){} }
+var TEMPO={langsam:[950,1600], normal:[560,1150], schnell:[240,650]};
+
+/* ---------- Spielarten, Faktoren ---------- */
+function modeName(m){
+  if(m.k==='t') return KARTE.farbName(m.s,E.deck);
+  if(m.k==='o') return 'Obenabe';
+  if(m.k==='u') return 'Undenufe';
+  if(m.k==='sl') return 'Slalom';
+  return '';
+}
+function modeIcon(m,px){
+  px=px||20;
+  if(m.k==='t') return KARTE.symbolSVG(m.s,E.deck,px);
+  if(m.k==='o') return '<span class="mico" style="font-size:'+(px*0.8)+'px">⬆︎</span>';
+  if(m.k==='u') return '<span class="mico" style="font-size:'+(px*0.8)+'px">⬇︎</span>';
+  return '<span class="mico" style="font-size:'+(px*0.8)+'px">⇅</span>';
+}
+function faktorSchieber(m){
+  if(E.mult==='1') return 1;
+  if(m.k==='t') return m.s<2 ? 1 : 2;
+  if(m.k==='o') return 3;
+  if(m.k==='u') return E.mult==='112234' ? 4 : 3;
+  return 1;
+}
+var COIF_ZEILEN=[
+  {id:'t0', m:{k:'t',s:0}, f:1}, {id:'t1', m:{k:'t',s:1}, f:2}, {id:'t2', m:{k:'t',s:2}, f:3},
+  {id:'t3', m:{k:'t',s:3}, f:4}, {id:'o', m:{k:'o'}, f:5}, {id:'u', m:{k:'u'}, f:6}, {id:'sl', m:{k:'sl',first:'o'}, f:7}
+];
+
+/* ---------- Spielzustand ---------- */
+var G=null, gen=0;
+function neuerZustand(){
+  return {spiel:E.spiel, score:[0,0], dealer:Math.floor(Math.random()*4), erste:true, sieger:-1, handNr:0,
+          coif:{zellen:[{},{}]}, letzter:null, verlauf:[]};
+}
+
+/* ---------- Warten und Abbruch ---------- */
+var weiterFn=null;
+function warte(ms){
+  var g=gen;
+  return new Promise(function(res,rej){
+    var t=setTimeout(function(){ weiterFn=null; g===gen?res():rej(ABBRUCH); }, ms);
+    weiterFn=function(){ clearTimeout(t); weiterFn=null; g===gen?res():rej(ABBRUCH); };
+  });
+}
+function pruefe(g){ if(g!==gen) throw ABBRUCH; }
+var eingabe=null;   // {typ, resolve}
+function frage(typ, daten){
+  var g=gen;
+  return new Promise(function(res,rej){
+    eingabe={typ:typ, daten:daten, resolve:function(v){ eingabe=null; g===gen?res(v):rej(ABBRUCH); }, g:g};
+  });
+}
+
+/* =====================================================================
+   ANZEIGE
+   ===================================================================== */
+function karteHTML(c, cls){ return '<div class="karte '+(cls||'')+'" data-c="'+c+'" role="button" tabindex="-1" aria-label="'+KARTE.name(c,E.deck)+'">'+KARTE.face(c,E.deck)+'</div>'; }
+function rueckenHTML(){ return '<div class="karte ruecken">'+KARTE.back()+'</div>'; }
+function sortHand(h,m){
+  var order=[0,1,3,2]; // Farben abwechselnd dunkel/hell
+  return h.slice().sort(function(a,b){
+    var sa=J.suit(a), sb=J.suit(b);
+    var ta = m && m.k==='t' && sa===m.s ? -1 : order.indexOf(sa);
+    var tb = m && m.k==='t' && sb===m.s ? -1 : order.indexOf(sb);
+    if(ta!==tb) return ta-tb;
+    var ra=J.rank(a), rb=J.rank(b);
+    if(m && m.k==='t' && sa===m.s) return J.TSTR[rb]-J.TSTR[ra];
+    if(m && m.k==='u') return ra-rb;
+    return rb-ra;
+  });
+}
+function zeichneHand(legalSet){
+  var h=$('hand'), cards=sortHand(G.hands[0], G.m);
+  h.innerHTML=cards.map(function(c){
+    var cls = legalSet ? (legalSet.indexOf(c)>=0 ? 'spielbar' : 'gesperrt') : '';
+    return karteHTML(c, cls);
+  }).join('');
+  abstaende();
+}
+function abstaende(){
+  var h=$('hand'), ks=h.querySelectorAll('.karte'), n=ks.length; if(!n) return;
+  var kb=ks[0].getBoundingClientRect().width, W=h.clientWidth-12;
+  var schritt = n>1 ? Math.min(kb*1.06, (W-kb)/(n-1)) : kb;
+  for(var i=1;i<n;i++) ks[i].style.marginLeft=(schritt-kb)+'px';
+}
+window.addEventListener('resize', abstaende);
+function zeichneGegner(){
+  [1,2,3].forEach(function(s){
+    var n=G.hands ? G.hands[s].length : 0, el=$('sitz'+s).querySelector('.facher'), x='';
+    for(var i=0;i<n;i++) x+=rueckenHTML();
+    el.innerHTML=x;
+  });
+}
+function zeichneStich(){
+  [0,1,2,3].forEach(function(s){ $('slot'+s).innerHTML=''; });
+  (G.trick||[]).forEach(function(t){ $('slot'+t.seat).innerHTML=karteHTML(t.c,'gelegt'); });
+}
+function blase(seat, text, dauer){
+  var b=$('blase'+seat);
+  b.innerHTML=text; b.classList.add('zeig');
+  clearTimeout(b._t);
+  if(dauer!==0) b._t=setTimeout(function(){ b.classList.remove('zeig'); }, dauer||1800);
+}
+function blasenWeg(){ [0,1,2,3].forEach(function(s){ $('blase'+s).classList.remove('zeig'); }); }
+function info(t){ $('info').innerHTML=t||''; }
+function amZug(seat){ [0,1,2,3].forEach(function(s){ $('sitz'+s).classList.toggle('zug', s===seat); }); }
+function zeichneKopf(){
+  var sp=G.spiel;
+  $('spielName').textContent = sp==='schieber'?'Schieber':sp==='sidi'?'Sidi Barrani':'Coiffeur';
+  var ziel = sp==='schieber' ? E.ziel : sp==='sidi' ? 2000 : null;
+  var punkte=[0,0];
+  if(sp==='coiffeur'){ punkte=coifSummen(); } else punkte=G.score;
+  [0,1].forEach(function(t){
+    $('pkt'+t).textContent = punkte[t].toLocaleString('de-CH');
+    var bar=$('bar'+t);
+    if(ziel){ bar.style.width=Math.min(100, punkte[t]/ziel*100)+'%'; bar.parentNode.hidden=false; }
+    else bar.parentNode.hidden=true;
+  });
+  $('zielInfo').textContent = ziel ? 'Ziel '+ziel.toLocaleString('de-CH') : (G.coifFertig?'Tabelle fertig':'Tabelle: '+coifOffen()+' Felder offen');
+  var vt=$('vertrag');
+  if(G.m){
+    var f = G.spiel==='schieber' ? faktorSchieber(G.m) : G.spiel==='coiffeur' ? (G.coifZeile?G.coifZeile.f:1) : 1;
+    var zus = G.m.k==='sl' ? ' · beginnt '+(G.m.first==='o'?'obenabe':'undenufe') : '';
+    var sidi = G.spiel==='sidi' && G.sidi ? ' · Gebot '+G.sidi.bid+(G.sidi.kontra?' · Kontra':'') : '';
+    vt.innerHTML = modeIcon(G.m,22)+'<b>'+modeName(G.m)+'</b>'+(f>1?'<span class="fakt">×'+f+'</span>':'')+
+      '<span class="wer">'+NAMEN[G.declSeat]+(G.geschoben?' (geschoben)':'')+zus+sidi+'</span>';
+    vt.hidden=false;
+  } else vt.hidden=true;
+  if(G.spiel==='coiffeur') zeichneCoif(); else $('coifTab').hidden=true;
+  $('handPkt').textContent = G.pp ? 'Diese Runde: '+TEAMNAME[0]+' '+G.pp[0]+' · '+TEAMNAME[1]+' '+G.pp[1] : '';
+}
+
+/* ---------- Coiffeur-Tabelle ---------- */
+function coifSummen(){
+  var s=[0,0];
+  [0,1].forEach(function(t){ COIF_ZEILEN.forEach(function(z){ var v=G.coif.zellen[t][z.id]; if(v!=null) s[t]+=v; }); });
+  return s;
+}
+function coifOffen(){ var n=0; [0,1].forEach(function(t){ COIF_ZEILEN.forEach(function(z){ if(G.coif.zellen[t][z.id]==null) n++; }); }); return n; }
+function coifOffenTeam(t){ return COIF_ZEILEN.filter(function(z){ return G.coif.zellen[t][z.id]==null; }); }
+function zeichneCoif(){
+  var tb=$('coifTab'); tb.hidden=false;
+  var sum=coifSummen();
+  var h='<table><thead><tr><th>Spiel</th><th>×</th><th>'+TEAMNAME[0]+'</th><th>'+TEAMNAME[1]+'</th></tr></thead><tbody>';
+  COIF_ZEILEN.forEach(function(z){
+    var aktiv = G.coifZeile && G.coifZeile.id===z.id;
+    h+='<tr'+(aktiv?' class="aktiv"':'')+'><td>'+modeIcon(z.m,16)+' '+modeName(z.m)+'</td><td>'+z.f+'</td>';
+    [0,1].forEach(function(t){ var v=G.coif.zellen[t][z.id]; h+='<td class="'+(v==null?'leer':'')+(aktiv&&G.declTeam===t?' jetzt':'')+'">'+(v==null?'–':v.toLocaleString('de-CH'))+'</td>'; });
+    h+='</tr>';
+  });
+  h+='</tbody><tfoot><tr><td colspan="2">Total</td><td>'+sum[0].toLocaleString('de-CH')+'</td><td>'+sum[1].toLocaleString('de-CH')+'</td></tr></tfoot></table>';
+  tb.innerHTML=h;
+}
+
+/* =====================================================================
+   PUNKTE GUTSCHREIBEN
+   ===================================================================== */
+function gutschrift(team, punkte, grund){
+  if(!punkte) return false;
+  if(G.spiel==='schieber'){
+    G.score[team]+=punkte;
+    if(G.sieger<0 && G.score[team]>=E.ziel){ G.sieger=team; G.siegGrund=grund; }
+    zeichneKopf();
+    return G.sieger>=0;
+  }
+  return false;
+}
+
+/* =====================================================================
+   EINE HAND
+   ===================================================================== */
+async function spieleHand(){
+  var g=gen;
+  G.handNr++;
+  G.m=null; G.trick=[]; G.pp=[0,0]; G.tricks=[0,0]; G.geschoben=false; G.sidi=null; G.coifZeile=null;
+  G.hands=J.deal(); G.played=[]; for(var i=0;i<36;i++) G.played[i]=false;
+  G.letzter=null; $('btnLetzter').disabled=true;
+  var vorhand=(G.dealer+1)%4;
+  if(G.spiel==='schieber' && G.erste){ for(var s=0;s<4;s++) if(G.hands[s].indexOf(1*9+1)>=0) vorhand=s; }
+  G.vorhand=vorhand;
+  zeichneHand(null); zeichneGegner(); zeichneStich(); blasenWeg(); zeichneKopf();
+  info(G.spiel==='schieber' && G.erste ? NAMEN[vorhand]+' hat die '+KARTE.name(1*9+1,E.deck)+' und beginnt.' : 'Neue Runde: '+NAMEN[G.dealer]+' hat gegeben.');
+  await warte(TEMPO[E.tempo][1]); pruefe(g);
+
+  /* ---- Spielart bestimmen ---- */
+  var lead;
+  if(G.spiel==='sidi'){
+    var r=await reizen(vorhand); pruefe(g);
+    if(!r){ info('Alle haben gepasst – es wird neu gegeben.'); await warte(1500); G.dealer=(G.dealer+1)%4; return; }
+    G.m=r.m; G.declSeat=r.seat; G.declTeam=J.team(r.seat); G.sidi=r; lead=r.seat;
+  } else {
+    var wahl=await waehlen(vorhand); pruefe(g);
+    G.m=wahl.m; G.declSeat=wahl.seat; G.declTeam=J.team(wahl.seat); G.geschoben=wahl.geschoben; G.coifZeile=wahl.zeile||null;
+    lead = G.spiel==='schieber' ? vorhand : wahl.chooser;
+  }
+  zeichneKopf(); zeichneHand(null);
+  info(NAMEN[G.declSeat]+(G.declSeat===0?' spielen ':' spielt ')+'<b>'+modeName(G.m)+'</b>'+(G.m.k==='sl'?' (beginnt '+(G.m.first==='o'?'obenabe':'undenufe')+')':'')+'.');
+  await warte(TEMPO[E.tempo][0]+300); pruefe(g);
+
+  /* ---- Weis und Stöck vorbereiten ---- */
+  var mitWeis = G.spiel==='coiffeur' ? E.coifWeis : E.weis;
+  G.weisBy=[[],[],[],[]];
+  if(mitWeis) for(var s2=0;s2<4;s2++) G.weisBy[s2]=J.weisOf(G.hands[s2]);
+  G.stoeckSeat=-1; G.stoeckZaehlt=[false,false];
+  if(mitWeis && G.m.k==='t'){
+    for(var s3=0;s3<4;s3++){ var h=G.hands[s3]; if(h.indexOf(G.m.s*9+7)>=0 && h.indexOf(G.m.s*9+6)>=0) G.stoeckSeat=s3; }
+  }
+  G.weisPunkte=[0,0]; G.stoeckPunkte=[0,0];
+  var f = G.spiel==='schieber' ? faktorSchieber(G.m) : 1;
+
+  /* ---- neun Stiche ---- */
+  var leader=lead, stoeckGespielt=0;
+  for(var ti=0;ti<9;ti++){
+    G.ti=ti; G.trick=[];
+    var order=[]; for(var k=0;k<4;k++) order.push((leader+k)%4);
+    if(ti===0) G.ordnungErsterStich=order;
+    for(k=0;k<4;k++){
+      var seat=order[k], c;
+      var legalCards=J.legal(G.hands[seat], G.trick.map(function(x){return x.c;}), G.m, ti);
+      amZug(seat);
+      if(seat===0){
+        zeichneHand(legalCards);
+        info(ti===0 && k===0 ? 'Sie spielen aus.' : 'Sie sind am Zug.');
+        c=await frage('karte', legalCards); pruefe(g);
+      } else {
+        await warte(TEMPO[E.tempo][0]); pruefe(g);
+        c=J.aiPlay({seat:seat, hand:G.hands[seat], trick:G.trick, m:G.m, ti:ti, played:G.played, declTeam:G.declTeam, declSeat:G.declSeat});
+      }
+      G.hands[seat].splice(G.hands[seat].indexOf(c),1);
+      G.trick.push({seat:seat,c:c});
+      if(seat===0) zeichneHand(null); else zeichneGegner();
+      zeichneStich();
+      /* Weis ansagen beim ersten Stich */
+      if(ti===0 && G.weisBy[seat].length){
+        var tot=G.weisBy[seat].reduce(function(a,w){return a+w.pts;},0);
+        blase(seat, 'Weis: '+G.weisBy[seat].map(weisWort).join(' + ')+' ('+tot+')', 2600);
+      }
+      /* Stöck */
+      if(seat===G.stoeckSeat && J.suit(c)===G.m.s && (J.rank(c)===6 || J.rank(c)===7)){
+        stoeckGespielt++;
+        if(stoeckGespielt===2){
+          var st=J.team(seat); G.stoeckPunkte[st]+=20;
+          blase(seat,'Stöck! (20'+(f>1?' ×'+f:'')+')',2200);
+          if(gutschrift(st, 20*f, 'Stöck')) return await handEnde(true);
+        }
+      }
+    }
+    var cards=G.trick.map(function(x){return x.c;});
+    var w=G.trick[J.winnerPos(cards,G.m,ti)].seat;
+    var p=cards.reduce(function(a,x){return a+J.pts(x,G.m);},0)+(ti===8?5:0);
+    /* Weis werten nach dem ersten Stich (vor den Stichpunkten) */
+    if(ti===0 && mitWeis){
+      var ww=J.weisWinner(G.weisBy, G.m, G.ordnungErsterStich);
+      if(ww){
+        G.weisPunkte[ww.team]=ww.summe;
+        info('Weis für <b>'+TEAMNAME[ww.team]+'</b>: '+ww.alle.map(function(x){return NAMEN[x.seat]+' '+weisWort(x.w)+' '+x.w.pts;}).join(', ')+
+             ' = '+ww.summe+(f>1?' ×'+f+' = '+(ww.summe*f):''));
+        G.weisGezeigt=ww;
+        if(gutschrift(ww.team, ww.summe*f, 'Weis')){ await warte(1400); return await handEnde(true); }
+      }
+    }
+    G.pp[J.team(w)]+=p; G.tricks[J.team(w)]++;
+    cards.forEach(function(x){ G.played[x]=true; });
+    $('slot'+w).querySelector('.karte') && $('slot'+w).querySelector('.karte').classList.add('sieger');
+    zeichneKopf();
+    var ende = gutschrift(J.team(w), p*f, 'Stich');
+    await warte(TEMPO[E.tempo][1]); pruefe(g);
+    G.letzter={trick:G.trick.slice(), winner:w}; $('btnLetzter').disabled=false;
+    zeichneStichEinsammeln(w);
+    if(ende) return await handEnde(true);
+    leader=w;
+  }
+  amZug(-1);
+  return await handEnde(false);
+}
+function weisWort(w){
+  if(w.typ==='quad'){
+    var r=w.hi; return 'vier '+['','','','Näll','Banner','Puure','Ober','Könige','Asse'][r];
+  }
+  return ({3:'Dreiblatt',4:'Vierblatt',5:'Fünfblatt',6:'Sechsblatt',7:'Siebenblatt',8:'Achtblatt',9:'Neunblatt'})[w.len];
+}
+function zeichneStichEinsammeln(w){
+  [0,1,2,3].forEach(function(s){ var k=$('slot'+s).querySelector('.karte'); if(k){ k.classList.add('weg'); k.dataset.zu=w; } });
+  setTimeout(zeichneStich, 260);
+  G.trick=[];
+}
+
+/* ---------- Abrechnung einer Hand ---------- */
+async function handEnde(abgebrochen){
+  var g=gen;
+  var f = G.spiel==='schieber' ? faktorSchieber(G.m) : 1;
+  var zeilen=[];
+  if(!abgebrochen){
+    [0,1].forEach(function(t){ if(G.tricks[t]===9){ G.pp[t]+=100; zeilen.push('<b>Match</b> für '+TEAMNAME[t]+'! +100'); if(G.spiel==='schieber') gutschrift(t,100*f,'Match'); } });
+  }
+  var txt='';
+  if(G.spiel==='schieber'){
+    txt='<h3>'+(abgebrochen?'Bedankt!':'Abrechnung')+'</h3>'+
+      tabelle([['Stiche', G.pp[0], G.pp[1]], ['Weis', G.weisPunkte[0], G.weisPunkte[1]], ['Stöck', G.stoeckPunkte[0], G.stoeckPunkte[1]]], f)+
+      zeilen.join('<br>');
+  }
+  if(G.spiel==='sidi' && !abgebrochen){
+    var bt=G.declTeam, wert=G.sidi.bid*(G.sidi.kontra?2:1), erfuellt=G.pp[bt]>=G.sidi.bid;
+    var gut=[G.pp[0]+G.weisPunkte[0]+G.stoeckPunkte[0], G.pp[1]+G.weisPunkte[1]+G.stoeckPunkte[1]];
+    gut[erfuellt?bt:1-bt]+=wert;
+    G.score[0]+=gut[0]; G.score[1]+=gut[1];
+    txt='<h3>'+(erfuellt?'Gebot erfüllt':'Gebot nicht erfüllt')+'</h3><p>'+TEAMNAME[bt]+' hat <b>'+G.sidi.bid+'</b> '+modeName(G.m)+' geboten'+(G.sidi.kontra?' (Kontra, zählt doppelt)':'')+' und '+G.pp[bt]+' Kartenpunkte gemacht.</p>'+
+      tabelle([['Karten', G.pp[0], G.pp[1]], ['Weis', G.weisPunkte[0], G.weisPunkte[1]], ['Stöck', G.stoeckPunkte[0], G.stoeckPunkte[1]],
+               ['Gebot', erfuellt&&bt===0||!erfuellt&&bt===1 ? wert:0, erfuellt&&bt===1||!erfuellt&&bt===0 ? wert:0]], 1)+zeilen.join('<br>');
+    if(G.score[0]>=2000 || G.score[1]>=2000){ if(G.score[0]!==G.score[1]) G.sieger = G.score[0]>G.score[1]?0:1; }
+  }
+  if(G.spiel==='coiffeur' && !abgebrochen){
+    var t=G.declTeam, z=G.coifZeile;
+    var roh=G.pp[t]+G.weisPunkte[t]+G.stoeckPunkte[t];
+    G.coif.zellen[t][z.id]=roh*z.f;
+    txt='<h3>'+modeName(z.m)+' ×'+z.f+'</h3><p>'+TEAMNAME[t]+' macht '+roh+' Punkte'+(G.tricks[t]===9?' (Match)':G.tricks[t]===0?' (kein Stich)':'')+
+        ' → <b>'+(roh*z.f).toLocaleString('de-CH')+'</b> in der Tabelle.</p>'+zeilen.join('<br>');
+    if(coifOffen()===0){ G.coifFertig=true; var su=coifSummen(); G.sieger = su[0]===su[1] ? 2 : (su[0]>su[1]?0:1); }
+  }
+  zeichneKopf();
+  G.verlauf.push({nr:G.handNr, m:G.m, decl:G.declSeat, pp:G.pp.slice()});
+  G.dealer=(G.dealer+1)%4; G.erste=false;
+  if(G.sieger>=0) return;
+  zeigeDialog(txt+'<div class="dknopf"><button class="btn prim" id="dWeiter">Nächste Runde</button></div>');
+  await frage('weiter'); pruefe(g);
+  schliesseDialog();
+}
+function tabelle(reihen,f){
+  var h='<table class="abr"><tr><th></th><th>'+TEAMNAME[0]+'</th><th>'+TEAMNAME[1]+'</th></tr>';
+  var sum=[0,0];
+  reihen.forEach(function(r){ if(!r[1]&&!r[2]&&r[0]!=='Stiche'&&r[0]!=='Karten') return; h+='<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>'; sum[0]+=r[1]; sum[1]+=r[2]; });
+  if(f>1) h+='<tr class="f"><td>× '+f+'</td><td>'+sum[0]*f+'</td><td>'+sum[1]*f+'</td></tr>';
+  return h+'</table>';
+}
+
+/* =====================================================================
+   SPIELART WÄHLEN (Schieber, Coiffeur)
+   ===================================================================== */
+function erlaubteModi(team){
+  if(G.spiel==='coiffeur'){
+    return coifOffenTeam(team).map(function(z){ var m=JSON.parse(JSON.stringify(z.m)); m.zeile=z; m.gew=z.f/4+0.6; return m; });
+  }
+  return J.allModes(false).map(function(m){ m.gew=1; return m; });
+}
+async function waehlen(vorhand){
+  var g=gen, chooser=vorhand;
+  if(G.spiel==='coiffeur' && coifOffenTeam(J.team(chooser)).length===0) chooser=(chooser+1)%4;
+  var team=J.team(chooser), modi=erlaubteModi(team);
+  var kannSchieben = !(G.spiel==='coiffeur' && modi.length===0);
+  var res=await einerWaehlt(chooser, modi, true); pruefe(g);
+  var geschoben=false, seat=chooser;
+  if(res==='schieben'){
+    geschoben=true; seat=(chooser+2)%4;
+    blase(chooser, 'Ich schiebe.', 1600);
+    info(NAMEN[chooser]+(chooser===0?' schieben':' schiebt')+' an '+NAMEN[seat]+'.');
+    await warte(TEMPO[E.tempo][0]+200); pruefe(g);
+    res=await einerWaehlt(seat, modi, false); pruefe(g);
+  }
+  var m=res, zeile=m.zeile||null;
+  if(m.k==='sl' && seat!==0 && !m.first) m.first='o';
+  var clean = m.k==='t' ? {k:'t',s:m.s} : m.k==='sl' ? {k:'sl',first:m.first||'o'} : {k:m.k};
+  if(seat!==0) blase(seat, modeName(clean)+(clean.k==='sl'?' ('+(clean.first==='o'?'oben':'unten')+' beginnen)':''), 1800);
+  return {m:clean, seat:seat, chooser:chooser, geschoben:geschoben, zeile:zeile};
+}
+async function einerWaehlt(seat, modi, kannSchieben){
+  if(seat===0){
+    zeigeWahl(modi, kannSchieben);
+    var r=await frage('wahl'); $('wahl').hidden=true; return r;
+  }
+  await warte(TEMPO[E.tempo][0]+250);
+  var cand=modi.map(function(m){ return m; });
+  /* Slalom: Computer wählt den besseren Anfang */
+  cand.forEach(function(m){ if(m.k==='sl'){ m.first = J.strength(G.hands[seat],{k:'o'})>=J.strength(G.hands[seat],{k:'u'}) ? 'o':'u'; } });
+  var r;
+  if(G.spiel==='coiffeur'){
+    /* Coiffeur: die Zeile nehmen, in der die Hand am meisten über dem Durchschnitt liegt, gewichtet mit dem Faktor */
+    var best=null, bw=-1e9;
+    cand.forEach(function(m){ var w=(J.estimate(G.hands[seat],m)-80)*m.zeile.f; if(w>bw){ bw=w; best=m; } });
+    r = (kannSchieben && bw<0 && cand.length>1) ? 'schieben' : best;
+  } else r=J.aiChoose(G.hands[seat], cand, kannSchieben);
+  /* Coiffeur: wenn nur noch eine Zeile offen ist, gibt es nichts zu wählen */
+  return r;
+}
+function zeigeWahl(modi, kannSchieben){
+  var w=$('wahl'), h='<div class="wtitel">Welches Spiel '+(kannSchieben?'machen Sie?':'– Vreni hat geschoben:')+'</div><div class="wknoepfe">';
+  modi.forEach(function(m,i){
+    var f = G.spiel==='schieber' ? faktorSchieber(m) : (m.zeile?m.zeile.f:1);
+    if(m.k==='sl'){
+      h+='<button class="wk" data-i="'+i+'" data-first="o">'+modeIcon(m,22)+'<span>Slalom<small>oben beginnen</small></span>'+(f>1?'<em>×'+f+'</em>':'')+'</button>';
+      h+='<button class="wk" data-i="'+i+'" data-first="u">'+modeIcon(m,22)+'<span>Slalom<small>unten beginnen</small></span>'+(f>1?'<em>×'+f+'</em>':'')+'</button>';
+    } else h+='<button class="wk" data-i="'+i+'">'+modeIcon(m,22)+'<span>'+modeName(m)+'</span>'+(f>1?'<em>×'+f+'</em>':'')+'</button>';
+  });
+  if(kannSchieben) h+='<button class="wk schieb" data-i="-1"><span class="mico">↪︎</span><span>Schieben<small>Vreni wählt</small></span></button>';
+  w.innerHTML=h+'</div>'; w.hidden=false;
+  w.querySelectorAll('.wk').forEach(function(b){
+    b.addEventListener('click', function(){
+      if(!eingabe || eingabe.typ!=='wahl') return;
+      var i=+b.dataset.i;
+      if(i<0) return eingabe.resolve('schieben');
+      var m=modi[i]; if(b.dataset.first) m.first=b.dataset.first;
+      eingabe.resolve(m);
+    });
+  });
+  info(kannSchieben ? 'Sie sind Vorhand: Wählen Sie das Spiel oder schieben Sie an Vreni.' : 'Vreni hat an Sie geschoben – Sie müssen wählen.');
+}
+
+/* =====================================================================
+   REIZEN (Sidi Barrani)
+   ===================================================================== */
+async function reizen(start){
+  var g=gen, bid=0, bidSeat=-1, bidMode=null, passIn=0, seat=start, gesprochen=0, kontra=false;
+  var log=[];
+  while(true){
+    var antwort;
+    if(seat===0){
+      zeigeReizen(bid, bidSeat, bidMode);
+      antwort=await frage('reiz'); pruefe(g); $('wahl').hidden=true;
+    } else {
+      await warte(TEMPO[E.tempo][0]+300); pruefe(g);
+      antwort=aiReiz(seat, bid, bidSeat, bidMode);
+    }
+    gesprochen++;
+    if(antwort.typ==='pass'){ blase(seat,'Passe',1400); passIn++; log.push(NAMEN[seat]+': passe'); }
+    else if(antwort.typ==='kontra'){ blase(seat,'Kontra!',2000); kontra=true; log.push(NAMEN[seat]+': Kontra'); break; }
+    else { bid=antwort.zahl; bidMode=antwort.m; bidSeat=seat; passIn=0; blase(seat, bid+' '+modeName(bidMode), 1800); log.push(NAMEN[seat]+': '+bid+' '+modeName(bidMode)); if(bid===257) break; }
+    info(log.slice(-4).join(' · '));
+    if(bidSeat<0 && gesprochen===4) return null;
+    if(bidSeat>=0 && passIn===3) break;
+    seat=(seat+1)%4;
+  }
+  return {bid:bid, seat:bidSeat, m:bidMode, kontra:kontra};
+}
+function naechsteGebote(bid){ return GEBOTE.filter(function(x){ return x>bid; }); }
+function aiReiz(seat, bid, bidSeat, bidMode){
+  var hand=G.hands[seat], modi=J.allModes(false), best=null, be=-1;
+  modi.forEach(function(m){
+    var e=J.estimate(hand,m);
+    if(bidSeat>=0 && J.team(bidSeat)===J.team(seat) && bidMode && J.modeId(bidMode)===J.modeId(m)) e+=22;   // Partner unterstützt
+    if(e>be){ be=e; best=m; }
+  });
+  /* Kontra, wenn der Gegner hoch geboten hat und ich in seinem Spiel stark bin */
+  if(bidSeat>=0 && J.team(bidSeat)!==J.team(seat) && bid>=110){
+    var abwehr=J.estimate(hand,bidMode);
+    if(abwehr>=78 && Math.random()<0.7) return {typ:'kontra'};
+  }
+  var cap = be>=235 ? 257 : be>=168 ? 157 : Math.floor((be-12)/10)*10;
+  if(bidSeat>=0 && J.team(bidSeat)===J.team(seat)) cap = Math.min(cap, be>=bid+30 ? cap : 0);
+  var next=naechsteGebote(bid).filter(function(x){ return x<=cap; });
+  if(!next.length) return {typ:'pass'};
+  return {typ:'bid', zahl:next[0], m:best};
+}
+function zeigeReizen(bid, bidSeat, bidMode){
+  var w=$('wahl'), next=naechsteGebote(bid);
+  var h='<div class="wtitel">'+(bidSeat<0?'Noch kein Gebot.':'Höchstes Gebot: <b>'+bid+' '+modeName(bidMode)+'</b> von '+NAMEN[bidSeat]+'.')+' Ihr Gebot:</div>';
+  h+='<div class="reizzeile"><label>Punkte <select id="reizZahl">'+next.map(function(x){return '<option>'+x+'</option>';}).join('')+'</select></label></div><div class="wknoepfe">';
+  J.allModes(false).forEach(function(m,i){ h+='<button class="wk" data-i="'+i+'">'+modeIcon(m,22)+'<span>'+modeName(m)+'</span></button>'; });
+  h+='<button class="wk schieb" data-p="1"><span class="mico">✋</span><span>Passen</span></button>';
+  if(bidSeat>=0 && J.team(bidSeat)===1) h+='<button class="wk kontra" data-k="1"><span class="mico">⚡</span><span>Kontra<small>Gebot zählt doppelt</small></span></button>';
+  w.innerHTML=h+'</div>'; w.hidden=false;
+  if(!next.length){ w.querySelectorAll('.wk[data-i]').forEach(function(b){ b.disabled=true; }); }
+  w.querySelectorAll('.wk').forEach(function(b){
+    b.addEventListener('click', function(){
+      if(!eingabe || eingabe.typ!=='reiz') return;
+      if(b.dataset.p) return eingabe.resolve({typ:'pass'});
+      if(b.dataset.k) return eingabe.resolve({typ:'kontra'});
+      var m=J.allModes(false)[+b.dataset.i];
+      eingabe.resolve({typ:'bid', zahl:+$('reizZahl').value, m:m});
+    });
+  });
+  info('Reizen: Wie viele Kartenpunkte macht Ihr Team mindestens – und in welchem Spiel? Weis und Stöck zählen nicht dazu.');
+}
+
+/* =====================================================================
+   DIALOGE
+   ===================================================================== */
+function zeigeDialog(html){ $('dlgInhalt').innerHTML=html; $('dlg').hidden=false; var b=$('dWeiter'); if(b){ b.addEventListener('click', function(){ if(eingabe&&eingabe.typ==='weiter') eingabe.resolve(); }); b.focus(); } }
+function schliesseDialog(){ $('dlg').hidden=true; }
+function zeigeEnde(){
+  var sp=G.spiel, pkt = sp==='coiffeur' ? coifSummen() : G.score, s=G.sieger;
+  var titel = s===2 ? 'Unentschieden!' : s===0 ? '🏆 Gewonnen!' : 'Verloren – Revanche?';
+  var zeile = s===2 ? 'Beide Teams haben gleich viele Punkte.' : '<b>'+TEAMNAME[s]+'</b> '+(sp==='schieber'&&G.siegGrund?'bedankt sich ('+G.siegGrund+') und ':'')+'gewinnt.';
+  var extra='';
+  if(sp==='schieber' && s<2 && pkt[1-s] < E.ziel/2) extra='<p class="schneider">Schneider! Die Verlierer haben nicht einmal die Hälfte des Ziels erreicht.</p>';
+  if(sp==='sidi' && s<2 && pkt[1-s] < 1000) extra='<p class="schneider">Doppelspiel! Die Verlierer haben weniger als 1000 Punkte.</p>';
+  zeigeDialog('<h3>'+titel+'</h3><p>'+zeile+'</p><table class="abr"><tr><th>'+TEAMNAME[0]+'</th><th>'+TEAMNAME[1]+'</th></tr><tr><td>'+pkt[0].toLocaleString('de-CH')+'</td><td>'+pkt[1].toLocaleString('de-CH')+'</td></tr></table>'+extra+
+    '<div class="dknopf"><button class="btn prim" id="dNeu">Neues Spiel</button></div>');
+  $('dNeu').addEventListener('click', function(){ schliesseDialog(); starte(); });
+}
+
+/* =====================================================================
+   START
+   ===================================================================== */
+async function starte(){
+  gen++; var g=gen;
+  eingabe=null; schliesseDialog(); $('wahl').hidden=true;
+  G=neuerZustand(); G.spiel=E.spiel;
+  zeichneKopf();
+  try{
+    while(G.sieger<0){ await spieleHand(); pruefe(g); }
+    zeichneKopf(); zeigeEnde();
+  }catch(e){ if(e!==ABBRUCH) { console.error(e); info('Fehler: '+e.message); } }
+}
+
+/* ---------- Bedienung ---------- */
+$('hand').addEventListener('click', function(ev){
+  var k=ev.target.closest('.karte'); if(!k || !eingabe || eingabe.typ!=='karte') return;
+  var c=+k.dataset.c;
+  if(eingabe.daten.indexOf(c)<0){
+    k.classList.remove('wackel'); void k.offsetWidth; k.classList.add('wackel');
+    info(regelHinweis(c)); return;
+  }
+  eingabe.resolve(c);
+});
+function regelHinweis(c){
+  var lead=G.trick.length?J.suit(G.trick[0].c):-1;
+  if(lead>=0 && J.suit(c)!==lead){
+    if(G.m.k==='t' && J.suit(c)===G.m.s) return 'Untertrumpfen ist nicht erlaubt: Spielen Sie einen höheren Trumpf oder eine andere Karte.';
+    return 'Bitte Farbe angeben: '+KARTE.farbName(lead,E.deck)+' ist ausgespielt.'+(G.m.k==='t'?' Stechen mit Trumpf wäre auch erlaubt.':'');
+  }
+  if(G.m.k==='t' && lead===G.m.s) return 'Trumpf ist ausgespielt – Sie müssen Trumpf geben (der Puur muss nie).';
+  return 'Diese Karte ist jetzt nicht erlaubt.';
+}
+document.addEventListener('keydown', function(ev){
+  if(ev.key===' ' || ev.key==='Enter'){ if(weiterFn && !eingabe){ ev.preventDefault(); weiterFn(); } }
+});
+$('tisch').addEventListener('click', function(ev){ if(weiterFn && !eingabe && !ev.target.closest('button')) weiterFn(); });
+$('btnLetzter').addEventListener('click', function(){
+  if(!G || !G.letzter) return;
+  zeigeDialog('<h3>Letzter Stich</h3><div class="letzter">'+G.letzter.trick.map(function(t){ return '<div><span>'+NAMEN[t.seat]+'</span>'+karteHTML(t.c, t.seat===G.letzter.winner?'sieger':'')+'</div>'; }).join('')+
+    '</div><p>Gewonnen hat '+NAMEN[G.letzter.winner]+'.</p><div class="dknopf"><button class="btn" id="dZu">Schliessen</button></div>');
+  $('dZu').addEventListener('click', schliesseDialog);
+});
+$('btnNeu').addEventListener('click', function(){ starte(); });
+$('spielWahl').addEventListener('click', function(ev){
+  var b=ev.target.closest('button[data-s]'); if(!b) return;
+  E.spiel=b.dataset.s; merke(); markiereSpiel(); starte();
+});
+function markiereSpiel(){ document.querySelectorAll('#spielWahl button').forEach(function(b){ b.classList.toggle('an', b.dataset.s===E.spiel); }); }
+/* Einstellungen */
+function bindeEinst(){
+  var f=$('einst');
+  f.deck.value=E.deck; f.tempo.value=E.tempo; f.ziel.value=String(E.ziel); f.mult.value=E.mult; f.weis.checked=E.weis; f.coifWeis.checked=E.coifWeis;
+  f.addEventListener('change', function(){
+    var neuStart = (+f.ziel.value!==E.ziel) || f.mult.value!==E.mult || f.weis.checked!==E.weis || f.coifWeis.checked!==E.coifWeis;
+    E.deck=f.deck.value; E.tempo=f.tempo.value; E.ziel=+f.ziel.value; E.mult=f.mult.value; E.weis=f.weis.checked; E.coifWeis=f.coifWeis.checked;
+    merke();
+    if(G){ if(G.hands) { zeichneHand(eingabe&&eingabe.typ==='karte'?eingabe.daten:null); zeichneGegner(); zeichneStich(); } zeichneKopf(); }
+    $('einstHinweis').textContent = neuStart ? 'Ziel, Faktoren und Weis gelten ab dem nächsten neuen Spiel.' : '';
+  });
+}
+$('btnEinst').addEventListener('click', function(){ var p=$('einstPanel'); p.hidden=!p.hidden; $('regeln').hidden=true; });
+$('btnRegeln').addEventListener('click', function(){ var p=$('regeln'); p.hidden=!p.hidden; $('einstPanel').hidden=true; if(!p.hidden) p.scrollIntoView({behavior:'smooth',block:'start'}); });
+
+window.__jass={ turbo:function(){ TEMPO.test=[2,2]; E.tempo='test'; }, G:function(){return G;}, E:E, J:J, starte:starte, eingabe:function(){return eingabe;}, weiter:function(){ if(weiterFn) weiterFn(); } };
+bindeEinst(); markiereSpiel(); starte();
+})();
+
+/* ==================== Zoomleiste ==================== */
+(function(){
+  var z = (window.self !== window.top) ? 0.85 : 1;
+  var leiste = document.createElement('div');
+  leiste.className = 'zoomleiste';
+  function setZ(nz){
+    z = Math.max(0.5, Math.min(1.4, Math.round(nz * 100) / 100));
+    document.body.style.zoom = z;
+    leiste.style.zoom = 1 / z;
+    window.dispatchEvent(new Event('resize'));
+  }
+  function mk(txt, titel, fn){
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = txt; b.title = titel;
+    b.setAttribute('aria-label', titel);
+    b.addEventListener('click', fn);
+    leiste.appendChild(b);
+  }
+  mk('−', 'Kleiner', function(){ setZ(z - 0.1); });
+  mk('+', 'Grösser', function(){ setZ(z + 0.1); });
+  mk('⛶', 'Vollbild (Esc beendet)', function(){
+    var drin = document.fullscreenElement || document.webkitFullscreenElement;
+    if(drin){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+    else {
+      var e = document.documentElement;
+      var p = e.requestFullscreen ? e.requestFullscreen() : e.webkitRequestFullscreen ? e.webkitRequestFullscreen() : null;
+      if(p && p.catch) p.catch(function(){});
+    }
+  });
+  document.body.appendChild(leiste);
+  setZ(z);
+})();
+
+</script>
+
+<script>
+/* ---- abu-tools.ch: eine Oeffnung dieses Werkzeugs melden ----
+   Gezaehlt wird nur, was wirklich auf abu-tools.ch laeuft; lokal per
+   Doppelklick geoeffnete Dateien bleiben draussen. Faellt der Aufruf aus,
+   passiert nichts. Der Schluessel ist oeffentlich und darf nur diese eine
+   Funktion aufrufen. Dieser Block ist in allen Werkzeugen zeichengleich —
+   bitte nur per Suchen-und-Ersetzen ueber alle Dateien aendern.        */
+(function(){
+  try{
+    if(location.protocol === 'file:') return;
+    if(!/(^|\.)abu-tools\.ch$/i.test(location.hostname)) return;
+    var n = (location.pathname.split('/').pop() || '');
+    if(!/^[a-z0-9][a-z0-9_.-]{2,59}\.html$/.test(n) || n === 'index.html') return;
+    var k = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVlYm1ueXhxbHViaXJ3eXlrb2ZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgxODA2MDYsImV4cCI6MjEwMzc1NjYwNn0.GhjZy-ZSQcRfdpUx1Jm3Yayk0iYhuiswpRuQILL1F7Q';
+    fetch('https://eebmnyxqlubirwyykofo.supabase.co/rest/v1/rpc/kachel_klick', {
+      method: 'POST',
+      headers: { 'apikey': k, 'Authorization': 'Bearer ' + k,
+                 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+      body: '{"p_kachel":"' + n + '"}',
+      keepalive: true
+    }).catch(function(){});
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

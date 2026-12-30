@@ -74,7 +74,24 @@ html.eingebettet .karte.aussen{border:0;padding:4px 0}
 .end h2{margin:0 0 4px;color:var(--hkv);font-size:21px}
 .end ul{margin:8px 0 0;padding-left:20px}
 .end li{margin-bottom:5px}
+.fachwahl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--grau)}
+.fachwahl button{font:inherit;font-size:13px;font-weight:700;border:1.5px solid var(--linie);background:var(--karte);color:var(--tinte);border-radius:20px;padding:4px 12px;cursor:pointer}
+.fachwahl button[aria-pressed="true"]{background:var(--hkv);border-color:var(--hkv);color:var(--karte)}
 </style>
+<script>
+/* Fachwahl: einmal waehlen, gilt fuer alle eingebetteten Tools (gleiche Herkunft) */
+window.FACH=(function(){
+  var K='hkv_ki_fach', L=[['abu','ABU'],['en','Englisch'],['wi','Wirtschaft']], cbs=[];
+  function get(){var v=null;try{v=localStorage.getItem(K);}catch(e){}return L.some(function(x){return x[0]===v;})?v:'abu';}
+  var cur=get();
+  function fire(){cbs.forEach(function(f){f(cur);});document.querySelectorAll('.fachwahl button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.f===cur);});}
+  function set(v){cur=v;try{localStorage.setItem(K,v);}catch(e){}fire();}
+  window.addEventListener('storage',function(e){if(e.key===K){cur=get();fire();}});
+  function bar(el){el.innerHTML='<span>Dein Fach:</span>'+L.map(function(x){return '<button type="button" data-f="'+x[0]+'" aria-pressed="'+(x[0]===cur)+'">'+x[1]+'</button>';}).join('');el.querySelectorAll('button').forEach(function(b){b.onclick=function(){set(b.dataset.f);};});}
+  return {get:function(){return cur;},set:set,on:function(f){cbs.push(f);},bar:bar};
+})();
+</script>
+
 </head>
 <body>
 <script>try{if(window.self!==window.top)document.documentElement.classList.add('eingebettet');}catch(e){document.documentElement.classList.add('eingebettet');}</script>
@@ -100,10 +117,10 @@ html.eingebettet .karte.aussen{border:0;padding:4px 0}
     <div class="end" id="end" hidden>
       <h2 id="ergebnis"></h2>
       <ul>
-        <li><b>Nur freigegebene Tools:</b> Auch Grünes gehört in ein von der Schule freigegebenes KI-Tool.</li>
-        <li><b>Keine Personendaten:</b> Namen, Noten, Absenzen, Gesundheit, Fotos bleiben draussen.</li>
+        <li><b>Nur freigegebene Tools (Schulregel):</b> Auch Grünes gehört in ein von der Schule freigegebenes KI-Tool.</li>
+        <li><b>Personendaten grundsätzlich nicht (Schulregel):</b> Namen, Noten, Absenzen, Gesundheit und Fotos gibst du grundsätzlich nicht ein. Eine Ausnahme kommt nur infrage, wenn die Schule den konkreten Einsatz ausdrücklich freigegeben hat und die Datenschutzvorgaben eingehalten werden.</li>
         <li><b>Anonymisieren reicht nicht immer:</b> Ort, Betrieb und Situation zusammen machen Personen erkennbar.</li>
-        <li><b>Urheberrecht:</b> aus Lehrmitteln nur kurze Ausschnitte oder eigene Stichworte, Nutzungsbedingungen beachten.</li>
+        <li><b>Urheberrecht (Gesetz):</b> aus Lehrmitteln nur kurze Ausschnitte oder eigene Stichworte, Nutzungsbedingungen beachten.</li>
       </ul>
       <div class="weiter" style="justify-content:flex-start"><button class="btn" id="neu" type="button">Nochmals</button></div>
     </div>

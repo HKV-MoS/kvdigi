@@ -66,7 +66,24 @@ html.eingebettet .karte.aussen{border:0;padding:4px 0}
 .end .zahl{font-size:46px;font-weight:800;color:var(--hkv);line-height:1}
 .end ul{text-align:left;max-width:640px;margin:14px auto 0;padding-left:20px}
 .end li{margin-bottom:6px}
+.fachwahl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--grau)}
+.fachwahl button{font:inherit;font-size:13px;font-weight:700;border:1.5px solid var(--linie);background:var(--karte);color:var(--tinte);border-radius:20px;padding:4px 12px;cursor:pointer}
+.fachwahl button[aria-pressed="true"]{background:var(--hkv);border-color:var(--hkv);color:var(--karte)}
 </style>
+<script>
+/* Fachwahl: einmal waehlen, gilt fuer alle eingebetteten Tools (gleiche Herkunft) */
+window.FACH=(function(){
+  var K='hkv_ki_fach', L=[['abu','ABU'],['en','Englisch'],['wi','Wirtschaft']], cbs=[];
+  function get(){var v=null;try{v=localStorage.getItem(K);}catch(e){}return L.some(function(x){return x[0]===v;})?v:'abu';}
+  var cur=get();
+  function fire(){cbs.forEach(function(f){f(cur);});document.querySelectorAll('.fachwahl button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.f===cur);});}
+  function set(v){cur=v;try{localStorage.setItem(K,v);}catch(e){}fire();}
+  window.addEventListener('storage',function(e){if(e.key===K){cur=get();fire();}});
+  function bar(el){el.innerHTML='<span>Dein Fach:</span>'+L.map(function(x){return '<button type="button" data-f="'+x[0]+'" aria-pressed="'+(x[0]===cur)+'">'+x[1]+'</button>';}).join('');el.querySelectorAll('button').forEach(function(b){b.onclick=function(){set(b.dataset.f);};});}
+  return {get:function(){return cur;},set:set,on:function(f){cbs.push(f);},bar:bar};
+})();
+</script>
+
 </head>
 <body>
 <script>try{if(window.self!==window.top)document.documentElement.classList.add('eingebettet');}catch(e){document.documentElement.classList.add('eingebettet');}</script>
@@ -94,7 +111,7 @@ html.eingebettet .karte.aussen{border:0;padding:4px 0}
       <li>KI schreibt Wort für Wort das Wahrscheinlichste, sie schlägt nicht nach.</li>
       <li>Sicher klingend heisst nicht richtig: Fakten und Artikel prüfst du selbst.</li>
       <li>Ein klarer Auftrag mit Kontext macht das Ergebnis besser.</li>
-      <li>Nur von der Schule freigegebene Tools, keine Personendaten.</li>
+      <li>Nur von der Schule freigegebene Tools, grundsätzlich keine Personendaten.</li>
     </ul>
     <div class="weiter" style="justify-content:center"><button class="btn" id="neu" type="button">Nochmals</button></div>
   </div>
@@ -120,7 +137,7 @@ const A = [
   e:"Genau dafür gibt es die Prompt-Formel: Rolle, Auftrag, Kontext, Format, Grenzen. Ohne Kontext liefert die KI etwas Durchschnittliches für irgendeine Klasse.",
   m:"Guter Auftrag, besserer Entwurf."},
  {t:"Was ich in ein KI-Tool eingebe, bleibt in jedem Fall privat.", w:false,
-  e:"Je nach Tool und Einstellung werden Eingaben gespeichert, ausgewertet oder zum Training genutzt. Darum: nur von der Schule freigegebene Tools und keine Personendaten eingeben.",
+  e:"Je nach Tool und Einstellung werden Eingaben gespeichert, ausgewertet oder zum Training genutzt. Darum gilt als Schulregel: nur von der Schule freigegebene Tools und grundsätzlich keine Personendaten eingeben.",
   m:"Im Zweifel gehört es nicht in den Prompt."}
 ];
 const $ = id => document.getElementById(id);
