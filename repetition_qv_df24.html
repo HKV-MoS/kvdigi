@@ -68,6 +68,7 @@ h1{margin:2px 0 0;font-size:1.45rem;line-height:1.1;font-weight:700}
 .tag .tg{font-size:1.08rem;font-weight:700}
 .tag.weg{border-color:var(--rot)} .tag.weg .tg{color:var(--rot);text-decoration:line-through}
 .tag .gr{font-size:.74rem;color:var(--rot);max-width:210px}
+.tag .hw{font-size:.74rem;color:var(--leise);max-width:210px}
 .sprache{margin:0;background:#fff;border-radius:10px;padding:8px 12px;font-size:.96rem}
 .sprache b{display:block;font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--leise)}
 .unten{margin-top:auto;border-top:1px dashed #e2cf98;padding-top:10px;display:flex;flex-direction:column;gap:8px}
@@ -148,8 +149,8 @@ h1{margin:2px 0 0;font-size:1.45rem;line-height:1.1;font-weight:700}
       return '<div class="'+c.join(' ')+'" data-i="'+z.von+'" role="button" tabindex="0"><span class="k">'+kw+'</span><span class="d">'+dt+'</span><span class="t" title="'+esc(x.titel)+'">'+esc(x.titel)+'</span></div>';
     }).join('');
     var x=w[fi], tage='';
-    if(x.daten){ var gr=[]; kl.forEach(function(k){ var y=x.daten[k], g=null; gr.forEach(function(q){ if(q.datum===y.datum&&q.aus===y.aus) g=q; }); if(g) g.namen.push(doc.klassen[k]); else gr.push({datum:y.datum,aus:y.aus,namen:[doc.klassen[k]]}); });
-      tage=gr.map(function(y){ return '<div class="tag'+(y.aus?' weg':'')+'"><div class="kl">'+esc(y.namen.join(' · '))+'</div><div class="tg">'+fmt(y.datum)+'</div>'+(y.aus?'<div class="gr">'+esc(y.aus)+'</div>':'')+'</div>'; }).join(''); }
+    if(x.daten){ var gr=[]; kl.forEach(function(k){ var y=x.daten[k], g=null; gr.forEach(function(q){ if(q.datum===y.datum&&q.aus===y.aus&&q.hinweis===(y.hinweis||'')) g=q; }); if(g) g.namen.push(doc.klassen[k]); else gr.push({datum:y.datum,aus:y.aus,hinweis:y.hinweis||'',namen:[doc.klassen[k]]}); });
+      tage=gr.map(function(y){ return '<div class="tag'+(y.aus?' weg':'')+'"><div class="kl">'+esc(y.namen.join(' · '))+'</div><div class="tg">'+fmt(y.datum)+'</div>'+(y.aus?'<div class="gr">'+esc(y.aus)+'</div>':'')+(y.hinweis?'<div class="hw">'+esc(y.hinweis)+'</div>':'')+'</div>'; }).join(''); }
     else tage='<div class="tag"><div class="kl">Woche</div><div class="tg">'+fmt(x.von)+' bis '+fmt(x.bis)+'</div></div>';
     var nach=null; for(var n=fi+1;n<w.length;n++){ if(w[n].daten||w[n].art==='qv'){ nach=w[n]; break; } }
     var prozent=total?Math.round(mitDiesem/total*100):0, BIS=doc.bis||'bis zum QV', ende=(x.art==='qv'&&fi===w.length-1);
