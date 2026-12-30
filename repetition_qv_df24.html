@@ -80,6 +80,10 @@ h1{margin:2px 0 0;font-size:1.45rem;line-height:1.1;font-weight:700}
 .stand{font-size:.64rem;color:var(--leise);margin:0;text-align:right}
 .stand.rueck{color:var(--fokus-tinte);font-weight:600}
 .karte.vorschau{border-style:dashed}
+/* Beim Öffnen und nach dem Neuladen blinkt die Woche im Programm zweimal */
+@keyframes blinken{0%,100%{opacity:1}50%{opacity:.2}}
+.z.fokus.blink{animation:blinken .55s ease-in-out .7s 2}
+@media (prefers-reduced-motion:reduce){ .z.fokus.blink{animation:none} }
 .z{cursor:pointer}
 .z:hover{box-shadow:inset 0 0 0 2px var(--fokus)}
 .z:focus-visible{outline:2px solid var(--hkv);outline-offset:1px}
@@ -118,7 +122,7 @@ h1{margin:2px 0 0;font-size:1.45rem;line-height:1.1;font-weight:700}
   function heute(){ var t=new Date(); t.setHours(0,0,0,0); return t; }
   function aktuell(w){ var h=heute(); for(var i=0;i<w.length;i++){ if(d(w[i].bis)>=h) return i; } return w.length-1; }
 
-  var DOC=null, TIMER=null, TICK=null;
+  var DOC=null, TIMER=null, TICK=null, ERST=true;
   function zeichne(doc,wahl){
     DOC=doc;
     var w=doc.wochen, kl=KL&&doc.klassen[KL]?[KL]:Object.keys(doc.klassen), ia=aktuell(w), fi=ia;
@@ -140,7 +144,7 @@ h1{margin:2px 0 0;font-size:1.45rem;line-height:1.1;font-weight:700}
       var x=w[z.von], fok=(fi>=z.von&&fi<=z.bis), vorbei=z.bis<basis&&x.daten&&!fok, kw=z.von===z.bis?'KW '+x.kw:'KW '+x.kw+'–'+w[z.bis].kw, dt;
       if(x.daten) dt=kl.map(function(k){ var y=x.daten[k]; return y.aus?'<s>'+fmt(y.datum,kl.length>1)+'</s>':fmt(y.datum,kl.length>1); }).filter(function(v,n,a){ return a.indexOf(v)===n; }).join(' / ');
       else dt=fmt(x.von,true)+' bis '+fmt(w[z.bis].bis,true);
-      var c=['z','art-'+x.art]; if(!x.daten) c.push(x.art); if(fok) c.push('fokus'); else if(vorbei) c.push('vorbei');
+      var c=['z','art-'+x.art]; if(!x.daten) c.push(x.art); if(fok){ c.push('fokus'); if(ERST) c.push('blink'); } else if(vorbei) c.push('vorbei');
       return '<div class="'+c.join(' ')+'" data-i="'+z.von+'" role="button" tabindex="0"><span class="k">'+kw+'</span><span class="d">'+dt+'</span><span class="t" title="'+esc(x.titel)+'">'+esc(x.titel)+'</span></div>';
     }).join('');
     var x=w[fi], tage='';
@@ -161,7 +165,7 @@ h1{margin:2px 0 0;font-size:1.45rem;line-height:1.1;font-weight:700}
     var leg=(doc.legende||LEG).map(function(a){ return '<span class="art-'+a[0]+'"><i></i>'+a[1]+'</span>'; }).join('');
     document.getElementById('rahmen').innerHTML='<header class="kopf"><div><p class="ueber">'+esc(doc.titel)+(KL&&doc.klassen[KL]?' · '+esc(doc.klassen[KL]):'')+'</p><h1>'+esc(doc.h1||'Programm bis zum QV')+'</h1></div><div class="legende">'+leg+'</div></header>'+
       '<div class="haupt"><div class="liste">'+liste+'</div>'+karte+'</div>';
-    einpassen();
+    einpassen(); ERST=false;
     var bar=document.getElementById('bar'); setTimeout(function(){ bar.style.width=(ende?100:prozent)+'%'; },120);
   }
   // Zeile im Plan anklicken: Woche als Vorschau zeigen, nach 10 Sekunden zurück zur Woche im Programm
