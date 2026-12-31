@@ -8,7 +8,8 @@
 <style>
 /* Folie für kv digital (976 × 720). Kopfband in HKV-Grün wie das Programm (repetition_qv_df24.html).
    Links der Fall (Ausgangslage und Auftrag), rechts Ablauf, Uhr und Bewertung. Der Lösungsvorschlag legt sich über den Fall.
-   Pro Woche zwei Fälle (E = einfach, P = schwer), die Woche folgt dem Datum; fest mit ?kw=1 bis 4, Fall mit &fall=1 oder 2.
+   Pro Woche zwei Fälle (E = einfach, P = schwer). Ohne Zusatz: alle Wochen wählbar, die Woche folgt dem Datum (Übersicht für die Lehrperson).
+   Mit ?kw=1 bis 4: nur diese Woche, die Wochenknöpfe fehlen (so wird die Folie in kv digital eingebettet). Fall mit &fall=1 oder 2.
    Eigene Übungsfälle, nicht aus dem Prüfungspool. Stand 31.12.2026. */
 :root{ --bg:#f4f3ee; --karte:#ffffff; --tinte:#1c2b22; --leise:#66736a; --linie:#dfe3dc;
   --hkv:#1f4a38; --hkv-hell:#2c6650; --gruen:#4a7a2e; --gold:#c08a1c; --rot:#b23a30;
@@ -65,7 +66,7 @@ table.loe td:first-child{width:44%;font-weight:600}
 <body>
 <div class="rahmen" id="rahmen">
   <header class="kopf">
-    <div><p class="ueber">ABU Detailhandel · Schlussspurt</p><h1 id="titel">Minicases wie am QV</h1></div>
+    <div><p class="ueber" id="ueber">ABU Detailhandel · Schlussspurt</p><h1 id="titel">Minicases wie am QV</h1></div>
     <div class="wahl" id="wahl" aria-label="Woche und Fall wählen"></div>
   </header>
   <main class="haupt">
@@ -167,13 +168,16 @@ table.loe td:first-child{width:44%;font-weight:600}
   var wi=0;
   W.forEach(function(w,i){ if(heute>=d(w.von)) wi=i; });
   if(q.get('kw')){ W.forEach(function(w,i){ if(String(w.kw)===q.get('kw')) wi=i; }); }
+  var fest=false;
+  if(q.get('kw')){ W.forEach(function(w,i){ if(String(w.kw)===q.get('kw')){ wi=i; fest=true; } }); }
   var fi=(q.get('fall')==='2')?1:0, offen=false;
+  if(fest) document.getElementById('ueber').textContent='ABU Detailhandel · Schlussspurt · Woche '+W[wi].kw;
 
   var fall=document.getElementById('fall'), wahl=document.getElementById('wahl'), zeig=document.getElementById('zeig'), bew=document.getElementById('bew');
   function zeichne(){
     var w=W[wi], f=w.f[fi], kopf=f.kopf||['Schritt','Begründung'];
-    wahl.innerHTML=W.map(function(x,i){ return '<button type="button" data-w="'+i+'" aria-pressed="'+(i===wi)+'">KW '+x.kw+'</button>'; }).join('')
-      +'<span class="trenn"></span>'+w.f.map(function(x,i){ return '<button type="button" data-f="'+i+'" aria-pressed="'+(i===fi)+'">Fall '+(i+1)+' ('+x.grad+')</button>'; }).join('');
+    wahl.innerHTML=(fest?'':W.map(function(x,i){ return '<button type="button" data-w="'+i+'" aria-pressed="'+(i===wi)+'">KW '+x.kw+'</button>'; }).join('')
+      +'<span class="trenn"></span>')+w.f.map(function(x,i){ return '<button type="button" data-f="'+i+'" aria-pressed="'+(i===fi)+'">Fall '+(i+1)+' ('+x.grad+')</button>'; }).join('');
     fall.innerHTML='<div class="marke"><span class="grad '+(f.grad==='P'?'p':'')+'" title="'+(f.grad==='P'?'schwer':'einfach')+'">'+f.grad+'</span><span>'+esc(f.thema)+' · '+esc(w.kap)+'</span></div>'
       +'<h2>'+esc(f.titel)+'</h2><h3>Ausgangslage</h3><p>'+esc(f.a)+'</p><h3>Auftrag</h3><p class="auftrag">'+esc(f.u)+'</p>'
       +'<div class="loesung'+(offen?' offen':'')+'" id="loesung"><div class="marke"><span class="grad '+(f.grad==='P'?'p':'')+'">'+f.grad+'</span><span>Lösungsvorschlag · '+esc(f.titel)+'</span></div>'
