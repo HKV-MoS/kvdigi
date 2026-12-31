@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Minicases ABU Detailhandel DF24</title>
+<style>
+/* Folie für kv digital (976 × 720). Kopfband in HKV-Grün wie das Programm (repetition_qv_df24.html).
+   Links der Fall (Ausgangslage und Auftrag), rechts Ablauf, Uhr und Bewertung. Der Lösungsvorschlag legt sich über den Fall.
+   Pro Woche zwei Fälle (E = einfach, P = schwer), die Woche folgt dem Datum; fest mit ?kw=1 bis 4, Fall mit &fall=1 oder 2.
+   Eigene Übungsfälle, nicht aus dem Prüfungspool. Stand 31.12.2026. */
+:root{ --bg:#f4f3ee; --karte:#ffffff; --tinte:#1c2b22; --leise:#66736a; --linie:#dfe3dc;
+  --hkv:#1f4a38; --hkv-hell:#2c6650; --gruen:#4a7a2e; --gold:#c08a1c; --rot:#b23a30;
+  --fokus:#f2c14e; --fokus-hell:#fff6dc; --fokus-tinte:#3d2c00;
+  --schrift:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif; }
+*{box-sizing:border-box}
+html,body{margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--tinte);font-family:var(--schrift);font-size:15px;line-height:1.38}
+.rahmen{width:940px;height:690px;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--bg)}
+.kopf{background:var(--hkv);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 20px;border-radius:0 0 14px 14px}
+.kopf p{margin:0}
+.ueber{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:#cfe1d6}
+h1{margin:2px 0 0;font-size:1.4rem;line-height:1.1;font-weight:700}
+.wahl{display:flex;gap:6px;align-items:center}
+.wahl button{font:inherit;font-size:.8rem;font-weight:700;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:5px 12px;cursor:pointer}
+.wahl button[aria-pressed="true"]{background:var(--fokus);color:var(--fokus-tinte);border-color:var(--fokus)}
+.wahl .trenn{width:1px;height:22px;background:rgba(255,255,255,.3);margin:0 4px}
+button:focus-visible{outline:3px solid var(--fokus);outline-offset:2px}
+.haupt{display:grid;grid-template-columns:minmax(0,1fr) 262px;gap:16px;padding:14px 18px 16px;min-height:0}
+.fall{position:relative;background:var(--karte);border-radius:14px;padding:18px 22px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden;box-shadow:0 6px 18px rgba(28,43,34,.08)}
+.marke{display:flex;align-items:center;gap:10px;font-size:.76rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--hkv-hell)}
+.grad{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;font-size:.95rem;letter-spacing:0;background:var(--gruen)}
+.grad.p{background:var(--gold)}
+h2{margin:0;font-size:1.5rem;line-height:1.15}
+h3{margin:6px 0 0;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--leise)}
+.fall p{margin:0;font-size:1.06rem}
+.auftrag{background:var(--fokus-hell);border-left:5px solid var(--fokus);border-radius:0 10px 10px 0;padding:10px 14px;font-weight:600}
+.seite{display:flex;flex-direction:column;gap:12px;min-height:0}
+.box{background:var(--karte);border-radius:12px;padding:12px 14px}
+.box h3{margin:0 0 6px}
+.box ol{margin:0;padding-left:1.2em;font-size:.88rem}
+.box li{margin:2px 0}
+.uhr{font-variant-numeric:tabular-nums;font-size:2.5rem;font-weight:700;text-align:center;line-height:1;margin:4px 0 8px}
+.uhr.aus{color:var(--rot)}
+.reihe{display:flex;gap:6px;flex-wrap:wrap}
+.reihe button{flex:1 1 auto;font:inherit;font-size:.8rem;font-weight:600;border-radius:8px;border:1px solid var(--hkv);background:#fff;color:var(--hkv);padding:6px 8px;cursor:pointer}
+.reihe button.voll{background:var(--hkv);color:#fff}
+table.bew{width:100%;border-collapse:collapse;font-size:.84rem}
+table.bew td{padding:4px 0;vertical-align:top;border-top:1px solid var(--linie)}
+table.bew tr:first-child td{border-top:0}
+table.bew td:last-child{text-align:right;white-space:nowrap;font-weight:700;padding-left:8px}
+.zeig{margin-top:auto;font:inherit;font-weight:700;font-size:.92rem;border-radius:10px;border:0;background:var(--fokus);color:var(--fokus-tinte);padding:11px 12px;cursor:pointer}
+.loesung{position:absolute;inset:0;background:var(--karte);padding:16px 20px;display:none;flex-direction:column;gap:8px;overflow:hidden}
+.loesung.offen{display:flex}
+.loesung h2{font-size:1.15rem}
+table.loe{width:100%;border-collapse:collapse;font-size:.86rem;line-height:1.3}
+table.loe th{text-align:left;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--leise);padding:0 8px 4px 0}
+table.loe td{vertical-align:top;padding:6px 10px 6px 0;border-top:1px solid var(--linie)}
+table.loe td:first-child{width:44%;font-weight:600}
+.fall p.hinweis{font-size:.74rem;color:var(--leise);margin:0}
+.leer{padding:40px;font-size:1.1rem}
+</style>
+</head>
+<body>
+<div class="rahmen" id="rahmen">
+  <header class="kopf">
+    <div><p class="ueber">ABU Detailhandel · Schlussspurt</p><h1 id="titel">Minicases wie am QV</h1></div>
+    <div class="wahl" id="wahl" aria-label="Woche und Fall wählen"></div>
+  </header>
+  <main class="haupt">
+    <section class="fall" id="fall" aria-live="polite"></section>
+    <aside class="seite">
+      <div class="box"><h3>Ablauf pro Fall</h3>
+        <ol><li>Einlesen und Notizen: höchstens 3 Minuten</li><li>Antworten: 4 bis 5 Minuten</li><li>Rückmeldung mit dem Raster</li></ol></div>
+      <div class="box"><h3>Uhr</h3><div class="uhr" id="uhr" role="timer" aria-live="off">3:00</div>
+        <div class="reihe"><button type="button" class="voll" data-sek="180">Einlesen 3:00</button><button type="button" class="voll" data-sek="300">Antwort 5:00</button><button type="button" id="stopp">Stopp</button></div></div>
+      <div class="box"><h3>Bewertung</h3>
+        <table class="bew"><tbody id="bew"></tbody></table></div>
+      <button type="button" class="zeig" id="zeig" aria-expanded="false">Lösungsvorschlag zeigen</button>
+    </aside>
+  </main>
+</div>
+<script>
+(function(){
+  // kw, von, bis (Montag bis Sonntag), Kapitel der Woche, zwei Fälle: thema, grad, titel, a (Ausgangslage), u (Auftrag), b (Bewertung, zwei Zeilen), kopf, l (Lösung: Schritt, Begründung)
+  var STD=["Mindestens drei sinnvolle Schritte beschrieben","Vorgehen korrekt begründet"];
+  var W=[
+   {kw:1, von:"2027-01-04", bis:"2027-01-10", kap:"Kapitel A bis D", f:[
+    {thema:"Lehrbeginn", grad:"E", titel:"Nur noch Regale auffüllen",
+     a:"Sie sind im dritten Lehrjahr als Detailhandelsfachfrau oder Detailhandelsfachmann. Seit einigen Wochen werden Sie fast nur noch zum Auffüllen der Regale und zum Putzen eingeteilt. Sie beraten kaum mehr Kundinnen und Kunden und stehen selten an der Kasse. In wenigen Monaten findet die praktische Prüfung statt, und Sie haben Angst, dafür zu wenig Übung zu haben.",
+     u:"Beschreiben Sie mindestens drei Schritte, wie Sie vorgehen, damit Sie bis zum QV richtig ausgebildet werden. Begründen Sie Ihre Schritte.",
+     b:STD,
+     l:[["Mit dem Bildungsplan und der Lerndokumentation festhalten, was Ihnen noch fehlt.","Mit konkreten Beispielen bleibt das Gespräch sachlich, und der Betrieb sieht, wo Sie Übung brauchen."],
+        ["Das Gespräch mit der Berufsbildnerin oder dem Berufsbildner suchen und einen Vorschlag machen, zum Beispiel feste Zeiten in der Beratung und an der Kasse.","Der Lehrbetrieb muss Sie fachgemäss und nach Bildungsplan ausbilden (OR Art. 344). Auffüllen gehört zum Beruf, darf aber die übrige Ausbildung nicht verdrängen."],
+        ["Die Abmachungen schriftlich festhalten und nach zwei Wochen gemeinsam prüfen.","Was schriftlich festgehalten ist, wird eher eingehalten und lässt sich später belegen."],
+        ["Ändert sich nichts: die Filialleitung ansprechen, die Klassenlehrperson informieren und die kantonale Lehraufsicht beiziehen.","Der Kanton beaufsichtigt die Lehre. Die Lehraufsicht berät und vermittelt zwischen Lernenden und Betrieb."]]},
+    {thema:"Lebensgestaltung", grad:"P", titel:"Zusammenziehen ohne Trauschein",
+     a:"Sie und Ihre Partnerin oder Ihr Partner sind seit zwei Jahren ein Paar und möchten nach dem Lehrabschluss zusammenziehen. Heiraten wollen Sie vorerst nicht. Sie bringen die Möbel mit, verdienen aber deutlich weniger. Eine Kollegin warnt: «Im Konkubinat seid ihr rechtlich fast wie Fremde.»",
+     u:"Erklären Sie, was die Kollegin mit ihrer Warnung meint. Beschreiben Sie mindestens drei Dinge, die Sie vor dem Zusammenziehen gemeinsam regeln, und begründen Sie diese.",
+     b:["Rechtslage im Konkubinat erklärt und mindestens drei Regelungen beschrieben","Regelungen korrekt begründet"],
+     l:[["Rechtslage: Das Konkubinat ist im Gesetz nicht eigens geregelt.","Anders als in der Ehe gibt es kein gesetzliches Erbrecht, keine Unterhaltspflicht zwischen den Partnern und keine Witwen- oder Witwerrente der AHV."],
+        ["Den Mietvertrag gemeinsam unterschreiben oder klären, wer Mieterin oder Mieter ist.","Unterschreiben beide, haften beide solidarisch für den ganzen Mietzins. Wer nicht unterschreibt, hat gegenüber der Vermieterschaft keine Rechte."],
+        ["Einen Konkubinatsvertrag aufsetzen: Wer bezahlt was, wem gehört was (Inventarliste).","Bei einer Trennung lässt sich so belegen, wem die Möbel gehören und wie die Kosten geteilt wurden."],
+        ["Versicherungen anpassen: gemeinsame Hausrat- und Privathaftpflichtversicherung.","Eine gemeinsame Police ist meist günstiger und vermeidet Lücken oder doppelte Versicherungen."],
+        ["Für den Todesfall vorsorgen: Testament schreiben, bei Pensionskasse und Säule 3a nach der Begünstigung fragen.","Ohne Testament erbt die Partnerin oder der Partner nichts. Bei der Vorsorge gilt die Begünstigung oft erst nach fünf Jahren Zusammenleben und mit Meldung."]],
+     kopf:["Erwartete Antwort","Begründung"]}]},
+   {kw:2, von:"2027-01-11", bis:"2027-01-17", kap:"Kapitel E bis J", f:[
+    {thema:"Kunst", grad:"E", titel:"Zum ersten Mal ins Kunsthaus",
+     a:"Ihre Schwester wünscht sich zum Geburtstag einen gemeinsamen Besuch im Aargauer Kunsthaus. Sie selbst waren noch nie in einem Kunstmuseum und befürchten, dass Sie sich langweilen und nicht wissen, was Sie zu den Bildern sagen sollen. Sie möchten ihr trotzdem einen schönen Nachmittag schenken.",
+     u:"Beschreiben Sie mindestens drei Schritte, wie Sie den Besuch vorbereiten und gestalten, damit er für beide ein Erlebnis wird. Begründen Sie Ihre Schritte.",
+     b:STD,
+     l:[["Sich vorher informieren: aktuelle Ausstellung, Öffnungszeiten, Eintritt und Ermässigung für Lernende.","Wer weiss, was gezeigt wird, kann eine Ausstellung wählen, die beide interessiert, und das Budget planen."],
+        ["Eine Führung, einen Audioguide oder die Texte in den Sälen nutzen.","Hintergrundwissen zu Künstlerin oder Künstler und zur Entstehungszeit hilft, ein Werk zu verstehen."],
+        ["Wenige Werke auswählen und genau hinschauen: Was sehe ich? Was löst es bei mir aus? Wie ist es gemacht?","Kunst erleben heisst wahrnehmen und beschreiben. Drei Werke genau zu betrachten bringt mehr, als an allen vorbeizugehen."],
+        ["Danach miteinander über Lieblingswerk und Eindrücke sprechen.","Im Austausch entdeckt man andere Sichtweisen, und es gibt kein «richtig» oder «falsch»."]]},
+    {thema:"Megatrends", grad:"P", titel:"Die Filiale soll klimafreundlicher werden",
+     a:"Die Leiterin Ihrer Filiale will den CO₂-Ausstoss des Geschäfts in den nächsten zwei Jahren deutlich senken. Sie bittet auch die Lernenden um Vorschläge. Die Kundschaft achtet stark auf den Preis, und das Budget der Filiale ist knapp.",
+     u:"Schlagen Sie mindestens drei Massnahmen vor, mit denen ein Detailhandelsgeschäft klimafreundlicher wird, und begründen Sie deren Wirkung. Nennen Sie zusätzlich einen Zielkonflikt, der dabei entstehen kann.",
+     b:["Mindestens drei wirksame Massnahmen und ein Zielkonflikt genannt","Wirkung der Massnahmen und Zielkonflikt korrekt begründet"],
+     l:[["Energie sparen: LED-Beleuchtung, Kühlmöbel mit Türen, Heizung und Licht ausserhalb der Öffnungszeiten senken.","Heizung, Kühlung und Beleuchtung sind der grösste Teil der Emissionen, die eine Filiale selbst beeinflussen kann. Die Massnahmen senken zugleich die Kosten."],
+        ["Sortiment anpassen: saisonale Ware aus der Region, weniger Flugware, langlebige und reparierbare Produkte.","Flugtransporte und beheizte Gewächshäuser verursachen viel Treibhausgase. Was lange hält, muss seltener neu hergestellt werden."],
+        ["Abfall und Verpackung verringern: Ware kurz vor Ablauf vergünstigen oder spenden, Mehrweg anbieten, Retouren senken.","Was weggeworfen wird, wurde umsonst hergestellt und transportiert."],
+        ["Transporte bündeln und die Kundschaft informieren, zum Beispiel mit Hinweisen am Regal.","Weniger Lieferfahrten sparen Treibstoff. Informierte Kundinnen und Kunden entscheiden sich eher für die klimafreundliche Variante."],
+        ["Zielkonflikt: Klimaschutz gegen Kosten und Kundenwünsche.","Investitionen kosten zuerst Geld, nachhaltige Produkte sind oft teurer, und die Kundschaft erwartet das gewohnte Angebot zum tiefen Preis."]],
+     kopf:["Erwartete Antwort","Begründung"]}]},
+   {kw:3, von:"2027-01-18", bis:"2027-01-24", kap:"Kapitel I bis N", f:[
+    {thema:"Lebenslanges Lernen", grad:"E", titel:"Nach der Lehre ohne Stelle",
+     a:"Ihr Lehrbetrieb teilt Ihnen im Januar mit, dass er Sie nach dem Lehrabschluss im Sommer nicht weiterbeschäftigen kann. Sie hatten fest damit gerechnet, bleiben zu können. Ihre Lehre endet am 31. Juli, und Sie haben noch nie eine Bewerbung für eine feste Stelle geschrieben.",
+     u:"Beschreiben Sie mindestens drei Schritte, wie Sie vorgehen, damit Sie nach der Lehre möglichst nahtlos eine Stelle haben und finanziell abgesichert sind. Begründen Sie Ihre Schritte.",
+     b:["Mindestens drei sinnvolle Schritte beschrieben, davon einer zur finanziellen Absicherung",STD[1]],
+     l:[["Sofort mit der Stellensuche beginnen: Bewerbungsdossier erstellen, Stellenportale, Firmenwebsites und Bekannte nutzen.","Je früher die Suche beginnt, desto grösser ist die Auswahl. Viele Stellen werden über Kontakte besetzt."],
+        ["Vom Lehrbetrieb ein Zwischenzeugnis verlangen und um Unterstützung bitten.","Ein gutes Zeugnis ist bei Bewerbungen wichtig. Am Ende der Lehre besteht Anspruch auf ein Lehrzeugnis; Angaben zu Leistung und Verhalten stehen nur auf Verlangen darin (OR Art. 346a)."],
+        ["Alle Bewerbungen mit Datum festhalten.","Die Arbeitslosenversicherung verlangt den Nachweis, dass man sich schon vor dem Ende der Anstellung um Arbeit bemüht hat."],
+        ["Ist bis im Sommer keine Stelle in Sicht: sich früh beim RAV anmelden, spätestens am ersten Tag ohne Stelle.","Erst ab der Anmeldung besteht Anspruch auf Taggelder, in der Regel nach einigen Wartetagen. Die Lehre zählt als Beitragszeit. Das RAV berät und vermittelt."]]},
+    {thema:"Demokratie", grad:"P", titel:"Der Jugendtreff soll schliessen",
+     a:"Der Gemeinderat Ihrer Wohngemeinde will aus Spargründen den Jugendtreff schliessen. Über das Budget entscheidet die nächste Gemeindeversammlung. Sie sind 19 Jahre alt und Schweizerin oder Schweizer. Ihr bester Kollege ist gleich alt, hat aber keinen Schweizer Pass. Sie beide möchten den Jugendtreff retten.",
+     u:"Beschreiben Sie mindestens drei politische Mittel, mit denen Sie sich gegen die Schliessung wehren können, und begründen Sie diese. Erklären Sie, welche dieser Mittel auch Ihrem Kollegen offenstehen.",
+     b:["Mindestens drei passende politische Mittel beschrieben","Mittel begründet und korrekt unterschieden, was mit und ohne Stimmrecht möglich ist"],
+     l:[["Eine Petition lancieren und Unterschriften sammeln.","Das Petitionsrecht steht allen zu, unabhängig von Alter und Pass (BV Art. 33). Die Behörde muss die Petition zur Kenntnis nehmen, im Kanton Aargau auch beantworten. Der Kollege kann unterschreiben und sammeln."],
+        ["An der Gemeindeversammlung teilnehmen, das Wort ergreifen, einen Antrag stellen und abstimmen.","In Gemeindeangelegenheiten sind Schweizerinnen und Schweizer ab 18 Jahren stimmberechtigt. Im Kanton Aargau hat der Kollege ohne Schweizer Pass kein Stimmrecht; er kann höchstens als Gast zuhören."],
+        ["Öffentlichkeit schaffen: Leserbrief, soziale Medien, Gespräch mit Gemeinderat und Parteien.","Die Meinungsfreiheit gilt für alle. Öffentlicher Druck beeinflusst die Stimmberechtigten vor der Versammlung."],
+        ["Verbündete suchen und einen Gegenvorschlag machen, zum Beispiel kürzere Öffnungszeiten oder einen Trägerverein.","Wer eine bezahlbare Lösung vorschlägt, findet eher eine Mehrheit als mit einem blossen Nein."]]}]},
+   {kw:4, von:"2027-01-25", bis:"2027-01-31", kap:"Kapitel O bis R", f:[
+    {thema:"Finanzen", grad:"E", titel:"Das E-Bike ist weg",
+     a:"Sie fahren jeden Tag mit Ihrem E-Bike zum Bahnhof. Als Sie am Abend zurückkommen, ist es verschwunden, obwohl Sie es abgeschlossen hatten. Das E-Bike hat vor einem Jahr 2800 Franken gekostet. Sie wohnen in einer eigenen Wohnung und haben eine Hausratversicherung, wissen aber nicht genau, was sie deckt.",
+     u:"Beschreiben Sie mindestens drei Schritte, die Sie nach dem Diebstahl unternehmen. Begründen Sie Ihre Schritte.",
+     b:STD,
+     l:[["Den Diebstahl sofort bei der Polizei anzeigen, mit Rahmennummer und Foto.","Die Versicherung verlangt in der Regel eine Anzeige. Mit der Rahmennummer kann ein gefundenes Velo zugeordnet werden."],
+        ["Die Police prüfen: Ist «einfacher Diebstahl auswärts» mitversichert, und bis zu welchem Betrag?","Die Hausratversicherung deckt Diebstahl zu Hause. Für Diebstahl unterwegs braucht es meist diesen Zusatz, und die Summe ist oft begrenzt."],
+        ["Den Schaden der Versicherung melden, mit Kaufbeleg und Anzeigebestätigung.","Ohne Belege kann die Versicherung den Wert nicht beurteilen. Den Selbstbehalt trägt man selbst."],
+        ["Für die Zukunft: Versicherungsschutz anpassen, gutes Schloss verwenden, Velo an einem festen Gegenstand anschliessen.","Wer vorbeugt, senkt das Risiko. Der Zusatz kostet wenig im Vergleich zum Wert des E-Bikes."]]},
+    {thema:"Finanzen", grad:"P", titel:"Säule 3a: jetzt schon?",
+     a:"Sie haben die Lehre abgeschlossen, sind 20 Jahre alt und verdienen 4400 Franken brutto im Monat. Eine Arbeitskollegin rät Ihnen, sofort eine Säule 3a zu eröffnen. Sie möchten aber auch für eine grosse Reise sparen und haben erst 1500 Franken auf dem Sparkonto.",
+     u:"Erklären Sie kurz das Drei-Säulen-Prinzip. Nennen Sie zwei Vorteile und einen Nachteil der Säule 3a und beschreiben Sie, wie Sie in Ihrer Situation entscheiden.",
+     b:["Drei-Säulen-Prinzip erklärt, zwei Vorteile und ein Nachteil der Säule 3a genannt","Eigener Entscheid nachvollziehbar begründet"],
+     l:[["Drei Säulen: 1. Säule AHV/IV (staatlich), 2. Säule Pensionskasse (beruflich), 3. Säule private Vorsorge.","Die 1. Säule sichert die Existenz, die 2. Säule die gewohnte Lebenshaltung, die 3. Säule schliesst Lücken und erfüllt eigene Wünsche."],
+        ["Vorteil: Einzahlungen in die Säule 3a können bis zum Höchstbetrag vom steuerbaren Einkommen abgezogen werden.","Wer einzahlt, bezahlt weniger Steuern."],
+        ["Vorteil: Zinsen und Erträge sind bis zur Auszahlung steuerfrei, und es fällt keine Vermögenssteuer an.","Wer mit 20 beginnt, spart rund 45 Jahre lang. Auch kleine Beträge können in dieser Zeit deutlich wachsen."],
+        ["Nachteil: Das Geld ist gebunden.","Ein Bezug ist frühestens fünf Jahre vor dem Referenzalter möglich, also mit 60, vorher nur in Ausnahmen wie Wohneigentum, Selbständigkeit oder Auswanderung. Für die Reise steht es nicht zur Verfügung."],
+        ["Entscheid: zuerst eine Reserve aufbauen, dann mit einem kleinen Dauerauftrag in die Säule 3a starten und Angebote vergleichen.","Mit 1500 Franken fehlt die Reserve für Unerwartetes. Beide Ziele sind vertretbar, wenn das Budget beachtet wird."]],
+     kopf:["Erwartete Antwort","Begründung"]}]}];
+
+  var q=new URLSearchParams(location.search), heute=new Date();
+  function d(iso){ var p=iso.split('-'); return new Date(+p[0],+p[1]-1,+p[2]); }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  var wi=0;
+  W.forEach(function(w,i){ if(heute>=d(w.von)) wi=i; });
+  if(q.get('kw')){ W.forEach(function(w,i){ if(String(w.kw)===q.get('kw')) wi=i; }); }
+  var fi=(q.get('fall')==='2')?1:0, offen=false;
+
+  var fall=document.getElementById('fall'), wahl=document.getElementById('wahl'), zeig=document.getElementById('zeig'), bew=document.getElementById('bew');
+  function zeichne(){
+    var w=W[wi], f=w.f[fi], kopf=f.kopf||['Schritt','Begründung'];
+    wahl.innerHTML=W.map(function(x,i){ return '<button type="button" data-w="'+i+'" aria-pressed="'+(i===wi)+'">KW '+x.kw+'</button>'; }).join('')
+      +'<span class="trenn"></span>'+w.f.map(function(x,i){ return '<button type="button" data-f="'+i+'" aria-pressed="'+(i===fi)+'">Fall '+(i+1)+' ('+x.grad+')</button>'; }).join('');
+    fall.innerHTML='<div class="marke"><span class="grad '+(f.grad==='P'?'p':'')+'" title="'+(f.grad==='P'?'schwer':'einfach')+'">'+f.grad+'</span><span>'+esc(f.thema)+' · '+esc(w.kap)+'</span></div>'
+      +'<h2>'+esc(f.titel)+'</h2><h3>Ausgangslage</h3><p>'+esc(f.a)+'</p><h3>Auftrag</h3><p class="auftrag">'+esc(f.u)+'</p>'
+      +'<div class="loesung'+(offen?' offen':'')+'" id="loesung"><div class="marke"><span class="grad '+(f.grad==='P'?'p':'')+'">'+f.grad+'</span><span>Lösungsvorschlag · '+esc(f.titel)+'</span></div>'
+      +'<table class="loe"><thead><tr><th>'+esc(kopf[0])+'</th><th>'+esc(kopf[1])+'</th></tr></thead><tbody>'
+      +f.l.map(function(z){ return '<tr><td>'+esc(z[0])+'</td><td>'+esc(z[1])+'</td></tr>'; }).join('')+'</tbody></table>'
+      +'<p class="hinweis">Andere sinnvolle und begründete Antworten gelten ebenfalls.</p></div>';
+    bew.innerHTML='<tr><td>'+esc(f.b[0])+'</td><td>0–3 P</td></tr><tr><td>'+esc(f.b[1])+'</td><td>0–3 P</td></tr>';
+    zeig.textContent=offen?'Zurück zum Fall':'Lösungsvorschlag zeigen'; zeig.setAttribute('aria-expanded',offen);
+  }
+  wahl.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.w!==undefined){ wi=+b.dataset.w; fi=0; } else { fi=+b.dataset.f; }
+    offen=false; zeichne(); });
+  zeig.addEventListener('click',function(){ offen=!offen; zeichne(); });
+
+  // Uhr
+  var uhr=document.getElementById('uhr'), rest=180, lauf=null;
+  function zeigeUhr(){ var m=Math.floor(rest/60), s=rest%60; uhr.textContent=m+':'+(s<10?'0':'')+s; uhr.classList.toggle('aus',rest===0); }
+  function stopp(){ if(lauf){ clearInterval(lauf); lauf=null; } }
+  document.querySelectorAll('[data-sek]').forEach(function(b){ b.addEventListener('click',function(){ stopp(); rest=+b.dataset.sek; zeigeUhr();
+    lauf=setInterval(function(){ rest=Math.max(0,rest-1); zeigeUhr(); if(rest===0) stopp(); },1000); }); });
+  document.getElementById('stopp').addEventListener('click',stopp);
+
+  function passe(){ var r=document.getElementById('rahmen'); r.style.zoom=1;
+    var f=Math.min(1.4, window.innerWidth/r.offsetWidth, window.innerHeight/r.offsetHeight);
+    if('zoom' in r.style) r.style.zoom=f; else { r.style.transform='scale('+f+')'; r.style.transformOrigin='top center'; } }
+  zeichne(); zeigeUhr(); passe();
+  window.addEventListener('resize',passe); window.addEventListener('load',passe);
+})();
+</script>
+</body>
+</html>
