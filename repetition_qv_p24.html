@@ -113,6 +113,7 @@ h1{margin:2px 0 0;font-size:1.45rem;line-height:1.1;font-weight:700}
     unterricht:'<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/>',
     pruefung:'<path d="M9 4h6v3H9z"/><path d="M7 5H5v16h14V5h-2"/><path d="M8.5 13l2.5 2.5 4.5-4.5"/>',
     frei:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    ski:'<circle cx="15.5" cy="4.6" r="1.9"/><path d="M13.6 8.4l-4.2 4 4.3 2.6-2.3 4.3"/><path d="M13.6 8.4l3.6 3 3.3-1.2"/><path d="M9.6 9.8l-3.4 2.6"/><path d="M3 16.6l15.8 4.6c1 .3 1.9 0 2.6-.9"/>',
     qv:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>'};
   var LEG=[['repetition','Repetition'],['training','Prüfungstraining'],['selbststudium','Selbststudium'],['unterricht','Unterricht'],['frei','Ferien']];
   function heute(){ var t=new Date(); t.setHours(0,0,0,0); return t; }
@@ -143,16 +144,17 @@ h1{margin:2px 0 0;font-size:1.45rem;line-height:1.1;font-weight:700}
       var c=['z','art-'+x.art]; if(!x.daten) c.push(x.art); if(fok){ c.push('fokus'); if(ERST) c.push('blink'); } else if(vorbei) c.push('vorbei');
       return '<div class="'+c.join(' ')+'" data-i="'+z.von+'" role="button" tabindex="0"><span class="k">'+kw+'</span><span class="d">'+dt+'</span><span class="t" title="'+esc(x.titel)+'">'+esc(x.titel)+'</span></div>';
     }).join('');
-    var x=w[fi], tage='';
+    var x=w[fi], tage='', grp={von:fi,bis:fi}; zeilen.forEach(function(z){ if(fi>=z.von&&fi<=z.bis) grp=z; });
+    var mehr=grp.bis>grp.von, kwText=mehr?w[grp.von].kw+'–'+w[grp.bis].kw:x.kw, ik=(x.art==='frei'&&/sport|ski/i.test(x.titel))?'ski':x.art;
     if(x.daten) tage=kl.map(function(k){ var y=x.daten[k]; return '<div class="tag'+(y.aus?' weg':'')+'"><div class="kl">'+esc(doc.klassen[k])+'</div><div class="tg">'+fmt(y.datum)+'</div>'+(y.aus?'<div class="gr">'+esc(y.aus)+'</div>':'')+(y.hinweis?'<div class="hw">'+esc(y.hinweis)+'</div>':'')+'</div>'; }).join('');
-    else tage='<div class="tag"><div class="kl">Woche</div><div class="tg">'+fmt(x.von)+' bis '+fmt(x.bis)+'</div></div>';
+    else tage='<div class="tag"><div class="kl">'+(mehr?'Wochen':'Woche')+'</div><div class="tg">'+fmt(w[grp.von].von)+' bis '+fmt(w[grp.bis].bis)+'</div></div>';
     var nach=null; for(var n=fi+1;n<w.length;n++){ if(w[n].daten||w[n].art==='qv'){ nach=w[n]; break; } }
     var prozent=total?Math.round(mitDiesem/total*100):0;
     var fort=x.art==='qv'?'<div class="fort"><span>Alle ABU-Termine sind vorbei.</span><b>Viel Erfolg!</b></div>'
       :termin(x)?'<div class="fort"><span>Termin <b>'+mitDiesem+'</b> von '+total+' bis zum QV</span><span>'+(rest>0?'noch '+rest+' danach':'letzter Termin')+'</span></div>'
-      :'<div class="fort"><span>Diese Woche kein ABU-Termin</span><span><b>'+vorher+'</b> von '+total+' vorbei, noch '+(total-vorher)+'</span></div>';
-    var karte='<section class="karte art-'+x.art+(vorschau?' vorschau':'')+'"><div class="oben"><div class="art"><div class="ikon"><svg viewBox="0 0 24 24" aria-hidden="true">'+(IKON[x.art]||'')+'</svg></div><span>'+esc(ARTEN[x.art]||'')+'</span></div>'+
-      '<div class="kwg"><div><small>Programm</small><b>KW '+x.kw+'</b></div></div></div>'+
+      :'<div class="fort"><span>'+(mehr?'Diese Wochen':'Diese Woche')+' kein ABU-Termin</span><span><b>'+vorher+'</b> von '+total+' vorbei, noch '+(total-vorher)+'</span></div>';
+    var karte='<section class="karte art-'+x.art+(vorschau?' vorschau':'')+'"><div class="oben"><div class="art"><div class="ikon"><svg viewBox="0 0 24 24" aria-hidden="true">'+(IKON[ik]||'')+'</svg></div><span>'+esc(ARTEN[x.art]||'')+'</span></div>'+
+      '<div class="kwg"><div><small>Programm</small><b>KW '+kwText+'</b></div></div></div>'+
       '<h2>'+esc(x.titel)+'</h2><p class="inhalt">'+esc(x.inhalt)+'</p><div class="tage">'+tage+'</div>'+
       (x.sprache?'<p class="sprache"><b>Sprache und Kommunikation</b>'+esc(x.sprache)+'</p>':'')+
       '<div class="unten">'+fort+'<div class="balken"><i id="bar"></i></div>'+
